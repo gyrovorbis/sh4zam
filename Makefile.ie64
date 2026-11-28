@@ -1,0 +1,221 @@
+# Build, check and install the SH4ZAM C library with the Intuition Engine Host SDK.
+
+.DEFAULT_GOAL := all
+.DELETE_ON_ERROR:
+
+# Goals that use only the host tools run without an SDK.
+SDK_FREE_GOALS := clean fixtures-names fixtures-host
+ifeq ($(strip $(IE64_SDK)),)
+ifneq ($(or $(filter-out $(SDK_FREE_GOALS),$(MAKECMDGOALS)),$(if $(MAKECMDGOALS),,all)),)
+$(error IE64_SDK is required and must point to the IE64 SDK directory)
+endif
+endif
+
+ifneq ($(filter check jit-smoke fixtures,$(MAKECMDGOALS)),)
+ifeq ($(strip $(IE64_ENGINE)),)
+$(error IE64_ENGINE is required to run the checks and must point to the headless engine)
+endif
+endif
+
+# PREFIX has no default, so a plain make install cannot overwrite a host copy
+# of libsh4zam.a and its headers in /usr/local.
+ifneq ($(filter install,$(MAKECMDGOALS)),)
+ifeq ($(strip $(PREFIX)),)
+$(error PREFIX is required for install, for example PREFIX=$$HOME/.local/ie64)
+endif
+endif
+
+OPT ?= -O2
+CFLAGS = $(OPT) $(EXTRA_CFLAGS)
+# BUILD comes only from the command line, even under make -e, because clean removes it.
+ifneq ($(origin BUILD),command line)
+override BUILD := build-ie64
+endif
+# Trailing / and /. would hide a symbolic link from the check below.
+strip_tail = $(if $(filter-out /,$(filter %/ %/.,$(1))),$(call strip_tail,$(patsubst %/,%,$(patsubst %/.,%,$(1)))),$(1))
+override BUILD := $(call strip_tail,$(BUILD))
+ifneq ($(words $(BUILD)),1)
+$(error BUILD must be one path without spaces)
+endif
+# A .. after a directory that does not exist yet would let the marker land in
+# an existing directory, which clean would then remove.
+ifneq ($(filter ..,$(subst /, ,$(BUILD))),)
+$(error BUILD must not contain a .. component)
+endif
+# clean would race the other goals' jobs.
+ifneq ($(and $(filter clean,$(MAKECMDGOALS)),$(filter-out clean,$(MAKECMDGOALS))),)
+$(error Run clean on its own, not with other goals)
+endif
+
+# Preserve shell quoting in values passed to the shell.
+shell_quote = '$(subst ','"'"',$(1))'
+
+# clean would remove only the link, and leave the outputs in its target.
+ifneq ($(shell test -L $(call shell_quote,$(BUILD)) && echo link),)
+$(error BUILD must not be a symbolic link)
+endif
+# The SDK checksum would include the build's own outputs, and clean would
+# remove an SDK inside BUILD. realpath -m resolves symbolic links and .. as
+# the file system does, also for a directory that does not exist yet, and the
+# shell keeps any spaces in the paths.
+ifneq ($(strip $(IE64_SDK)),)
+sdk_real := $(shell realpath -m -- $(call shell_quote,$(IE64_SDK)))
+build_real := $(shell realpath -m -- $(call shell_quote,$(BUILD)))
+ifeq ($(and $(sdk_real),$(build_real)),)
+$(error realpath -m failed; the build needs GNU coreutils realpath)
+endif
+# $(call path_within,a,b) is non-empty when a is b or lies inside it.
+path_within = $(shell case $(call shell_quote,$(1)/) in ($(call shell_quote,$(patsubst %/,%,$(2)))/*) echo yes;; esac)
+ifneq ($(call path_within,$(build_real),$(sdk_real)),)
+$(error BUILD must not be inside IE64_SDK)
+endif
+ifneq ($(call path_within,$(sdk_real),$(build_real)),)
+$(error IE64_SDK must not be inside BUILD)
+endif
+endif
+
+IE64_CC = "$(IE64_SDK)/bin/ie64-cproc" -std=c23 -Iinclude $(CFLAGS)
+LIB_CC = $(IE64_CC) $(LIB_CPPFLAGS)
+TEST_CC = $(IE64_CC) $(TEST_CPPFLAGS)
+
+LIB_SRCS = source/shz_version.c
+# The software back-end sources, which the CMake build compiles on every platform.
+LIB_FULL_SRCS = source/sw/shz_matrix_sw.c source/sw/shz_xmtrx_sw.c source/sw/shz_complex_sw.c
+LIB_SRCS += $(LIB_FULL_SRCS)
+
+LIB = $(BUILD)/libsh4zam.a
+LIB_OBJS = $(addprefix $(BUILD)/,$(LIB_SRCS:.c=.o))
+CHECK_SRC = test/ie64/version_check.c
+CHECK_OBJ_DIR = $(BUILD)/test/ie64
+CHECK_NAMES = version_check version_check_fail
+CHECK_OBJS = $(addprefix $(CHECK_OBJ_DIR)/,$(CHECK_NAMES:=.o))
+CHECK_IMAGES = $(addprefix $(BUILD)/,$(CHECK_NAMES:=.ie64))
+CHECK_CPPFLAGS_version_check_fail = -DSHZ_IE64_EXPECT_FAIL
+FLAG_STAMP = $(BUILD)/cflags.stamp
+BUILD_MARK = $(BUILD)/.sh4zam-ie64-build
+
+PUBLIC_HEADERS = $(filter-out include/sh4zam/shz_mem.h,$(wildcard include/sh4zam/*.h))
+INLINE_HEADERS = $(filter-out include/sh4zam/inline/shz_mem.inl.h,$(wildcard include/sh4zam/inline/*.inl.h))
+SW_HEADERS = $(filter-out include/sh4zam/inline/sw/shz_mem_sw.inl.h,$(wildcard include/sh4zam/inline/sw/*.inl.h))
+INSTALL_ROOT = $(DESTDIR)$(PREFIX)
+INSTALL_HEADERS = $(INSTALL_ROOT)/include/sh4zam
+INSTALL_LICENCE = $(INSTALL_ROOT)/share/licenses/sh4zam
+
+.PHONY: all check install clean FORCE
+all: $(LIB)
+
+compile = $(1) -MMD -MP -c -MF "$(2:.o=.d)" -o "$(2)" "$(3)"
+compile_lib = $(call compile,$(LIB_CC),$(BUILD)/$(1:.c=.o),$(1))
+compile_check = $(call compile,$(TEST_CC) $(CHECK_CPPFLAGS_$(1)),$(CHECK_OBJ_DIR)/$(1).o,$(CHECK_SRC))
+link_check = $(TEST_CC) --map "$(BUILD)/$(1).map" -o "$(BUILD)/$(1).ie64" "$(CHECK_OBJ_DIR)/$(1).o" "$(LIB)"
+archive = "$(IE64_SDK)/bin/ie64-ar" rcs "$(LIB)" $(foreach object,$(LIB_OBJS),"$(object)")
+
+# The stamps also record the checkout's path and a checksum of every SDK
+# file, following symbolic links, so building another checkout or changing
+# the SDK in place rebuilds everything. The dependency files do not list the
+# SDK headers.
+sdk_identity = cd "$(IE64_SDK)" && find -L . -type f | LC_ALL=C sort | \
+	while IFS= read -r file; do printf '%s\n' "$$file"; cat "$$file"; done | cksum
+
+# BUILD must be new or empty on first use. The marker shows that this
+# Makefile made it, so clean removes nothing else.
+$(BUILD_MARK):
+	@if test -d "$(BUILD)"; then entries=$$(ls -A "$(BUILD)") || exit 1; \
+		if test -n "$$entries"; then \
+			echo $(call shell_quote,BUILD=$(BUILD) is not empty and was not made by Makefile.ie64) >&2; exit 1; fi; fi
+	@mkdir -p "$(BUILD)" && : > "$@"
+
+$(FLAG_STAMP): FORCE | $(BUILD_MARK)
+	@mkdir -p "$(@D)"
+	@printf '%s\n' \
+		$(foreach src,$(LIB_SRCS),$(call shell_quote,$(call compile_lib,$(src)))) \
+		$(foreach name,$(CHECK_NAMES),$(call shell_quote,$(call compile_check,$(name))) \
+			$(call shell_quote,$(call link_check,$(name)))) \
+		$(call shell_quote,$(archive)) $(call shell_quote,$(CURDIR)) > "$@.tmp"
+	@($(sdk_identity)) >> "$@.tmp"
+	@if cmp -s "$@.tmp" "$@"; then rm -f "$@.tmp"; else mv -f "$@.tmp" "$@"; fi
+
+$(LIB_OBJS): $(BUILD)/%.o: %.c $(FLAG_STAMP)
+	@mkdir -p "$(@D)"
+	$(call compile_lib,$<)
+
+$(LIB): $(LIB_OBJS)
+	rm -f "$@"
+	$(archive)
+
+$(CHECK_OBJS): $(CHECK_SRC) $(FLAG_STAMP)
+	@mkdir -p "$(@D)"
+	$(call compile_check,$(@F:.o=))
+
+$(BUILD)/%.ie64 $(BUILD)/%.map &: $(CHECK_OBJ_DIR)/%.o $(LIB)
+	@$(fp_same)
+	$(call link_check,$*)
+
+check: $(CHECK_IMAGES) $(CHECK_IMAGES:.ie64=.map) jit-smoke
+	sh test/ie64/run_guest.sh "$(IE64_ENGINE)" "$(BUILD)/version_check.ie64" 73
+	sh test/ie64/run_guest.sh "$(IE64_ENGINE)" "$(BUILD)/version_check.ie64" 73 -nojit
+	sh test/ie64/run_guest.sh "$(IE64_ENGINE)" "$(BUILD)/version_check_fail.ie64" 74
+	sh test/ie64/run_guest.sh "$(IE64_ENGINE)" "$(BUILD)/version_check_fail.ie64" 74 -nojit
+
+install: $(LIB)
+	install -d "$(INSTALL_ROOT)/lib" "$(INSTALL_HEADERS)/inline/sw" "$(INSTALL_LICENCE)"
+	install -m 644 "$<" "$(INSTALL_ROOT)/lib/"
+	install -m 644 $(PUBLIC_HEADERS) "$(INSTALL_HEADERS)/"
+	install -m 644 $(INLINE_HEADERS) "$(INSTALL_HEADERS)/inline/"
+	install -m 644 $(SW_HEADERS) "$(INSTALL_HEADERS)/inline/sw/"
+	install -m 644 LICENSE "$(INSTALL_LICENCE)/LICENSE"
+
+clean:
+	@test ! -e "$(BUILD)" || test -e "$(BUILD_MARK)" || \
+		{ echo $(call shell_quote,clean: $(BUILD) was not made by Makefile.ie64 and is not removed) >&2; exit 1; }
+	rm -rf -- "$(BUILD)"
+
+-include $(LIB_OBJS:.o=.d) $(CHECK_OBJS:.o=.d)
+
+.PHONY: jit-smoke
+jit-smoke: $(CHECK_IMAGES) $(CHECK_IMAGES:.ie64=.map)
+	@status=0; sh test/ie64/run_jit_smoke.sh "$(IE64_ENGINE)" "$(BUILD)/version_check.ie64" || status=$$?; \
+		test "$$status" -eq 73 || { echo "Version check exited $$status, expected 73" >&2; exit 1; }
+	@status=0; sh test/ie64/run_jit_smoke.sh "$(IE64_ENGINE)" "$(BUILD)/version_check_fail.ie64" || status=$$?; \
+		test "$$status" -eq 74 || { echo "Failing version check exited $$status, expected 74" >&2; exit 1; }
+
+include test/ie64/fixtures/fixtures.mk
+
+.PHONY: size-check
+check: size-check
+size-check: $(LIB)
+	@$(fp_same)
+	python3 test/ie64/size/check_sizes.py "$(BUILD)/size" "$(LIB)" $(TEST_CC)
+
+# When the compiler defines __IE64_FPVEC__, which follows -mfpvec, -mno-fpvec
+# or the compiler's default, FIPR and FTRV must each appear in the archive or
+# the images, and the archive must contain FTRV. Otherwise neither may appear.
+# FRSQRT, FMIN, FMAX and FSINCOS follow __IE64_FPEXT__ in the same way, with
+# FRSQRT and FSINCOS in the archive. The archive and the test images use
+# different flag variables, and both must have the same -mfpvec and -mfpext
+# settings, because the images check the feature bits for both. Each probe
+# runs once, when first needed.
+fp_probe = $(shell $(1) -E test/ie64/fp_modes.c 2>&1)
+fp_mode = $(if $(findstring shz_$(1)_present,$(2)),present,$(if \
+          $(findstring shz_$(1)_absent,$(2)),absent,$(error \
+          Cannot preprocess test/ie64/fp_modes.c: $(2))))
+LIB_PROBE = $(eval LIB_PROBE := $$(call fp_probe,$$(LIB_CC)))$(LIB_PROBE)
+TEST_PROBE = $(eval TEST_PROBE := $$(call fp_probe,$$(TEST_CC)))$(TEST_PROBE)
+FP_LIB = $(call fp_mode,fpvec,$(LIB_PROBE)) $(call fp_mode,fpext,$(LIB_PROBE))
+FP_TEST = $(call fp_mode,fpvec,$(TEST_PROBE)) $(call fp_mode,fpext,$(TEST_PROBE))
+FPVEC_EXPECT ?= $(firstword $(FP_LIB))
+FPEXT_EXPECT ?= $(lastword $(FP_LIB))
+fp_modes = fpvec $(word 1,$(1)), fpext $(word 2,$(1))
+fp_mismatch = The archive ($(call fp_modes,$(FP_LIB))) and the test images ($(call fp_modes,$(FP_TEST))) must use the same -mfpvec and -mfpext settings
+fp_same = test "$(FP_LIB)" = "$(FP_TEST)" || { echo '$(fp_mismatch)' >&2; exit 1; }
+ifneq ($(filter check scan-fpvec size-check fixtures fixtures-images,$(MAKECMDGOALS)),)
+ifneq ($(FP_LIB),$(FP_TEST))
+$(error $(fp_mismatch))
+endif
+endif
+
+.PHONY: scan-fpvec
+check: scan-fpvec
+scan-fpvec: $(LIB) $(CHECK_IMAGES) $(CHECK_IMAGES:.ie64=.map) $(FX_IMAGES) $(FX_MAPS)
+	@$(fp_same)
+	python3 test/ie64/scan_fpvec.py $(FPVEC_EXPECT) $(FPEXT_EXPECT) "$(LIB)" $(foreach image,$(CHECK_IMAGES) $(FX_IMAGES),"$(image)")

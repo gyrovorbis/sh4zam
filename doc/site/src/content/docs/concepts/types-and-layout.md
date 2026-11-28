@@ -54,6 +54,8 @@ shz_mat4x4_t  64 bytes, 8-byte aligned
 
 `shz_mat4x4_t` and `shz_mat2x2_t` are declared `SHZ_ALIGNAS(8)` and must stay 8-byte aligned, because the SH4 routines move them with 64-bit paired `FMOV`. If a matrix comes from somewhere that doesn't guarantee that (a packed file format, another library's struct), use the `_unaligned` routines such as `shz_xmtrx_load_unaligned_4x4()`.
 
+On IE64, where cproc does not support the alignment attribute, both types have natural 4-byte alignment.
+
 The 2x2, 3x3, 3x4 and 4x3 types sit in a block upstream marks as undocumented "until API is complete"; they are usable, but expect them to change.
 
 ## Small types

@@ -112,6 +112,15 @@ typedef struct shz_sincos {
 //! Alternate C shz_sincos_t typedef for those who hate POSIX style.
 typedef shz_sincos_t shz_sincos;
 
+#ifdef SHZ_CPROC
+#   include <stddef.h>
+
+static_assert(sizeof(shz_sincos_t) == 8, "shz_sincos_t size");
+static_assert(alignof(shz_sincos_t) == 4, "shz_sincos_t alignment");
+static_assert(offsetof(shz_sincos_t, sin) == 0, "shz_sincos_t.sin offset");
+static_assert(offsetof(shz_sincos_t, cos) == 4, "shz_sincos_t.cos offset");
+#endif
+
 /*! \name  Sin/Cos Pairs
     \brief Routines involving precomputed sine + cosine pairs.
     @{

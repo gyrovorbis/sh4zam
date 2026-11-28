@@ -68,7 +68,7 @@ shz::vec3 bounce(const shz::vec3& v, const shz::vec3& n) {
 
 ## Language levels
 
-- C: C11 minimum, with extra API features supported for C23. GNU extensions are required, so use a GNU dialect such as `-std=gnu11` rather than a strict ISO mode like `-std=c11`: the headers use GNU statement expressions, and the SH4 back-end uses inline `asm`, which strict ISO modes disable.
+- C: C11 minimum, with extra API features supported for C23. GNU extensions are required, so use a GNU dialect such as `-std=gnu11` rather than a strict ISO mode like `-std=c11`: the headers use GNU statement expressions, and the SH4 back-end uses inline `asm`, which strict ISO modes disable. The IE64 build is the exception: `ie64-cproc` accepts only `-std=c23`, and the headers avoid statement expressions there.
 - C++: C++17 minimum, with extra API features for C++20 and C++23 (such as the ones above).
 
 ## Related
