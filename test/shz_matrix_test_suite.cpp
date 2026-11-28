@@ -512,6 +512,149 @@ GBL_TEST_CASE(transform_vec4_transpose)
     );
 GBL_TEST_CASE_END
 
+GBL_TEST_CASE(translate)
+    alignas(32) shz_glm_mat4 mat;
+
+    {
+        mat.shz.init_identity();
+        shz_glm_vec3 v = { shz::vec3(10.0f, -20.0f, 30.0f) };
+        mat.shz.translate(10.0f, -20.0f, 30.0f);
+
+        shz_glm_mat4 expected;
+        glm_translate_make(expected.glm, v.glm);
+
+        GBL_TEST_VERIFY(mat.shz == expected.shz);
+    }
+
+    {
+        mat.shz.init_identity();
+        mat.shz.rotate_x(shz::deg_to_rad(42.0f));
+        mat.shz.scale_3x3(2.0f, 3.0f, 4.0f);
+        mat.shz.add_translation(1.0f, 2.0f, 3.0f);
+
+        shz_glm_mat4 expected;
+        expected.shz = mat.shz;
+
+        shz_glm_vec3 v = { shz::vec3(10.0f, -20.0f, 30.0f) };
+        mat.shz.translate(v.shz);
+        glm_translate(expected.glm, v.glm);
+
+        GBL_TEST_VERIFY(mat.shz == expected.shz);
+    }
+
+    GBL_TEST_VERIFY(
+        (benchmark_cmp<void>)("shz::mat4x4::translate",
+                              [](shz_glm_mat4& m, float x, float y, float z) {
+                                  m.shz.translate(x, y, z);
+                              },
+                              "glm_translate",
+                              [](shz_glm_mat4& m, float x, float y, float z) {
+                                  shz_glm_vec3 v = { shz::vec3(x, y, z) };
+                                  glm_translate(m.glm, v.glm);
+                              },
+                              mat, 100.0f, 200.0f, 300.0f)
+    );
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(scale)
+    alignas(32) shz_glm_mat4 mat;
+
+    {
+        mat.shz.init_identity();
+        shz_glm_vec3 v = { shz::vec3(2.0f, -3.0f, 4.5f) };
+        mat.shz.scale(2.0f, -3.0f, 4.5f);
+
+        shz_glm_mat4 expected;
+        glm_scale_make(expected.glm, v.glm);
+
+        GBL_TEST_VERIFY(mat.shz == expected.shz);
+    }
+
+    {
+        mat.shz.init_identity();
+        mat.shz.rotate_x(shz::deg_to_rad(42.0f));
+        mat.shz.scale_3x3(2.0f, 3.0f, 4.0f);
+        mat.shz.add_translation(1.0f, 2.0f, 3.0f);
+
+        shz_glm_mat4 expected;
+        expected.shz = mat.shz;
+
+        shz_glm_vec3 v = { shz::vec3(2.0f, -3.0f, 4.5f) };
+        mat.shz.scale(v.shz);
+        glm_scale(expected.glm, v.glm);
+
+        GBL_TEST_VERIFY(mat.shz == expected.shz);
+        GBL_TEST_VERIFY(mat.shz.get_translation() == shz::vec3(1.0f, 2.0f, 3.0f));
+    }
+
+    GBL_TEST_VERIFY(
+        (benchmark_cmp<void>)("shz::mat4x4::scale",
+                              [](shz_glm_mat4& m, float x, float y, float z) {
+                                  m.shz.scale(x, y, z);
+                              },
+                              "glm_scale",
+                              [](shz_glm_mat4& m, float x, float y, float z) {
+                                  shz_glm_vec3 v = { shz::vec3(x, y, z) };
+                                  glm_scale(m.glm, v.glm);
+                              },
+                              mat, 2.0f, 3.0f, 4.0f)
+    );
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(scale_3x3)
+    alignas(32) shz_glm_mat4 mat;
+
+    {
+        mat.shz.init_identity();
+        mat.shz.scale_3x3(2.0f, -3.0f, 4.5f);
+
+        shz_glm_mat4 expected;
+        shz_glm_vec3 v = { shz::vec3(2.0f, -3.0f, 4.5f) };
+        glm_scale_make(expected.glm, v.glm);
+
+        GBL_TEST_VERIFY(mat.shz == expected.shz);
+    }
+
+    {
+        mat.shz.init_identity();
+        mat.shz.rotate_x(shz::deg_to_rad(42.0f));
+        mat.shz.add_translation(1.0f, 2.0f, 3.0f);
+        mat.shz.elem2D[0][3] = 5.0f;
+        mat.shz.elem2D[1][3] = 6.0f;
+        mat.shz.elem2D[2][3] = 7.0f;
+
+        shz_glm_mat4 expected;
+        expected.shz = mat.shz;
+
+        const float s[3] = { 2.0f, -3.0f, 4.5f };
+        for(unsigned c = 0; c < 3; ++c)
+            for(unsigned r = 0; r < 3; ++r)
+                expected.glm[c][r] *= s[c];
+
+        mat.shz.scale_3x3(shz::vec3(2.0f, -3.0f, 4.5f));
+
+        GBL_TEST_VERIFY(mat.shz == expected.shz);
+        GBL_TEST_VERIFY(mat.shz.elem2D[0][3] == 5.0f);
+        GBL_TEST_VERIFY(mat.shz.elem2D[1][3] == 6.0f);
+        GBL_TEST_VERIFY(mat.shz.elem2D[2][3] == 7.0f);
+        GBL_TEST_VERIFY(mat.shz.get_translation() == shz::vec3(1.0f, 2.0f, 3.0f));
+    }
+
+    GBL_TEST_VERIFY(
+        (benchmark_cmp<void>)("shz::mat4x4::scale_3x3",
+                              [](shz_glm_mat4& m, float x, float y, float z) {
+                                  m.shz.scale_3x3(x, y, z);
+                              },
+                              "glm_vec3_scale x3",
+                              [](shz_glm_mat4& m, float x, float y, float z) {
+                                  glm_vec3_scale(m.glm[0], x, m.glm[0]);
+                                  glm_vec3_scale(m.glm[1], y, m.glm[1]);
+                                  glm_vec3_scale(m.glm[2], z, m.glm[2]);
+                              },
+                              mat, 2.0f, 3.0f, 4.0f)
+    );
+GBL_TEST_CASE_END
+
 GBL_TEST_CASE(translate_reverse)
     alignas(32) shz_glm_mat4 mat;
 
@@ -2039,6 +2182,9 @@ GBL_TEST_REGISTER(init_identity,
                   transform_vec4,
                   transform_vec3_transpose,
                   transform_vec4_transpose,
+                  translate,
+                  scale,
+                  scale_3x3,
                   translate_reverse,
                   scale_reverse,
                   set_scale,

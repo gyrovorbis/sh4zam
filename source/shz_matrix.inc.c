@@ -145,7 +145,7 @@ void SHZ_IMPL_FN(shz_mat4x4_decompose)(const shz_mat4x4_t* mat,
     shz_vec3_t s = shz_mat4x4_get_scale(mat);
 
     /* DON'T handle negative determinant (reflection). */
-    assert(shz_mat4x4_3x3_determinant(mat) >= 0.0f);
+    assert(shz_mat4x4_determinant_3x3(mat) >= 0.0f);
 
     if(scale)
         *scale = s;

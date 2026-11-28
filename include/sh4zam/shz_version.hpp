@@ -16,8 +16,6 @@
 
 #include "shz_version.h"
 
-#include <string>
-
 namespace shz {
     
     //! Class representing a full SH4ZAM API version.
@@ -57,6 +55,11 @@ namespace shz {
 
     //! Alias for those who prefer POSIX-style.
     using version_t = version;
+
+    //! C++ wrapper for shz_backend_linked().
+    SHZ_FORCE_INLINE int backend_linked(void) noexcept {
+        return shz_backend_linked();
+    }
 }
 
 #endif

@@ -324,14 +324,18 @@ SHZ_FORCE_INLINE void shz_mat4x4_apply_translation(shz_mat4x4_t* mat, float x, f
     shz_mat4x4_add_translation(mat, x, y, z);
 }
 
-SHZ_INLINE void shz_mat4x4_3x3_scale(shz_mat4x4_t* mat, float x, float y, float z) SHZ_NOEXCEPT {
-    shz_xmtrx_load_4x4(mat);
-    shz_xmtrx_scale_3x3(x, y, z);
-    shz_xmtrx_store_4x4(mat);
+SHZ_INLINE void shz_mat4x4_scale_3x3(shz_mat4x4_t* mat, float x, float y, float z) SHZ_NOEXCEPT {
+    mat->col[0].xyz = shz_vec3_scale(mat->col[0].xyz, x);
+    mat->col[1].xyz = shz_vec3_scale(mat->col[1].xyz, y);
+    mat->col[2].xyz = shz_vec3_scale(mat->col[2].xyz, z);
 }
 
 SHZ_INLINE void shz_mat4x4_apply_scale(shz_mat4x4_t* mat, float x, float y, float z) SHZ_NOEXCEPT {
-    shz_mat4x4_3x3_scale(mat, x, y, z);
+    shz_mat4x4_scale_3x3(mat, x, y, z);
+}
+
+SHZ_INLINE void shz_mat4x4_3x3_scale(shz_mat4x4_t* mat, float x, float y, float z) SHZ_NOEXCEPT {
+    shz_mat4x4_scale_3x3(mat, x, y, z);
 }
 
 SHZ_INLINE void shz_mat4x4_apply_rotation_x(shz_mat4x4_t* mat, float xAngle) SHZ_NOEXCEPT {
@@ -469,9 +473,7 @@ SHZ_INLINE void shz_mat4x4_apply_self(shz_mat4x4_t* mat) SHZ_NOEXCEPT {
 }
 
 SHZ_INLINE void shz_mat4x4_translate(shz_mat4x4_t* mat, float x, float y, float z) SHZ_NOEXCEPT {
-    shz_xmtrx_load_4x4(mat);
-    shz_xmtrx_translate(x, y, z);
-    shz_xmtrx_store_4x4(mat);
+    mat->pos.xyz = shz_mat4x4_transform_vec4(mat, shz_vec4_init(x, y, z, 1.0f)).xyz;
 }
 
 SHZ_INLINE void shz_mat4x4_translate_reverse(shz_mat4x4_t* mat, float x, float y, float z) SHZ_NOEXCEPT {
@@ -480,9 +482,9 @@ SHZ_INLINE void shz_mat4x4_translate_reverse(shz_mat4x4_t* mat, float x, float y
 }
 
 SHZ_INLINE void shz_mat4x4_scale(shz_mat4x4_t* mat, float x, float y, float z) SHZ_NOEXCEPT {
-    shz_xmtrx_load_4x4(mat);
-    shz_xmtrx_scale(x, y, z);
-    shz_xmtrx_store_4x4(mat);
+    mat->col[0] = shz_vec4_scale(mat->col[0], x);
+    mat->col[1] = shz_vec4_scale(mat->col[1], y);
+    mat->col[2] = shz_vec4_scale(mat->col[2], z);
 }
 
 SHZ_INLINE void shz_mat4x4_scale_reverse(shz_mat4x4_t* mat, float x, float y, float z) SHZ_NOEXCEPT {
@@ -930,29 +932,41 @@ SHZ_INLINE shz_vec3_t shz_mat3x3_transform_vec3_transpose(const shz_mat3x3_t* ma
 #endif
 }
 
-SHZ_INLINE float shz_mat4x4_3x3_determinant(const shz_mat4x4_t* mat) SHZ_NOEXCEPT {
+SHZ_INLINE float shz_mat4x4_determinant_3x3(const shz_mat4x4_t* mat) SHZ_NOEXCEPT {
     return shz_vec3_dot(mat->col[0].xyz, shz_vec3_cross(mat->col[1].xyz, mat->col[2].xyz));
 }
 
-SHZ_INLINE void shz_mat4x4_3x3_adjugate(const shz_mat4x4_t* mat4, shz_mat3x3_t* mat3) SHZ_NOEXCEPT {
+SHZ_INLINE void shz_mat4x4_adjugate_3x3(const shz_mat4x4_t* mat4, shz_mat3x3_t* mat3) SHZ_NOEXCEPT {
     mat3->col[0] = shz_vec3_cross(shz_mat4x4_row(mat4, 1).xyz, shz_mat4x4_row(mat4, 2).xyz);
     mat3->col[1] = shz_vec3_cross(shz_mat4x4_row(mat4, 2).xyz, shz_mat4x4_row(mat4, 0).xyz);
     mat3->col[2] = shz_vec3_cross(shz_mat4x4_row(mat4, 0).xyz, shz_mat4x4_row(mat4, 1).xyz);
 }
 
 SHZ_INLINE void shz_mat4x4_3x3_inverse_unscaled(const shz_mat4x4_t* mat4, shz_mat3x3_t* mat3) SHZ_NOEXCEPT {
-    shz_mat4x4_3x3_adjugate(mat4, mat3);
+    shz_mat4x4_adjugate_3x3(mat4, mat3);
 }
 
-SHZ_INLINE void shz_mat4x4_3x3_inverse(const shz_mat4x4_t* mat4, shz_mat3x3_t* invmat3) SHZ_NOEXCEPT {
-    const float determinant = shz_mat4x4_3x3_determinant(mat4);
+SHZ_INLINE void shz_mat4x4_inverse_3x3(const shz_mat4x4_t* mat4, shz_mat3x3_t* invmat3) SHZ_NOEXCEPT {
+    const float determinant = shz_mat4x4_determinant_3x3(mat4);
 
-    assert(determinant != 0.0f && "shz_mat4x4_3x3_inverse(): matrix is singular, noninvertible!");
+    assert(determinant != 0.0f && "shz_mat4x4_inverse_3x3(): matrix is singular, noninvertible!");
 
     const float inv_det = shz_invf(determinant);
 
-    shz_mat4x4_3x3_adjugate(mat4, invmat3);
+    shz_mat4x4_adjugate_3x3(mat4, invmat3);
     shz_mat3x3_scale(invmat3, invmat3, inv_det);
+}
+
+SHZ_INLINE float shz_mat4x4_3x3_determinant(const shz_mat4x4_t* mat) SHZ_NOEXCEPT {
+    return shz_mat4x4_determinant_3x3(mat);
+}
+
+SHZ_INLINE void shz_mat4x4_3x3_adjugate(const shz_mat4x4_t* mat4, shz_mat3x3_t* mat3) SHZ_NOEXCEPT {
+    shz_mat4x4_adjugate_3x3(mat4, mat3);
+}
+
+SHZ_INLINE void shz_mat4x4_3x3_inverse(const shz_mat4x4_t* mat4, shz_mat3x3_t* invmat3) SHZ_NOEXCEPT {
+    shz_mat4x4_inverse_3x3(mat4, invmat3);
 }
 
 SHZ_INLINE void shz_mat4x4_inverse_rigid(const shz_mat4x4_t* mtx, shz_mat4x4_t* out) SHZ_NOEXCEPT {
@@ -1010,7 +1024,7 @@ SHZ_INLINE void shz_mat4x4_inverse_block_triangular(const shz_mat4x4_t* mtrx, sh
     //shz_dcache_alloc_line(&invM);
     //SHZ_MEMORY_BARRIER_SOFT();
 
-    shz_mat4x4_3x3_inverse(mtrx, &invM);
+    shz_mat4x4_inverse_3x3(mtrx, &invM);
     inv_w = shz_invf(mtrx->col[3].w);
 
     out->col[0] = shz_vec3_vec4(invM.col[0], 0.0f);

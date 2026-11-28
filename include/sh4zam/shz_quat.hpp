@@ -148,6 +148,33 @@ namespace shz {
 
         //! @}
 
+        /*! \name  Loading and Storing
+            \brief Routines for converting to and from layout-compatible memory.
+            @{
+        */
+
+        //! C++ wrapper around shz_quat_load_wxyz().
+        SHZ_FORCE_INLINE static quat load_wxyz(const void* data) noexcept {
+            return shz_quat_load_wxyz(data);
+        }
+
+        //! C++ wrapper around shz_quat_load_xyzw().
+        SHZ_FORCE_INLINE static quat load_xyzw(const void* data) noexcept {
+            return shz_quat_load_xyzw(data);
+        }
+
+        //! C++ wrapper around shz_quat_store_wxyz().
+        SHZ_FORCE_INLINE void store_wxyz(void* data) const noexcept {
+            shz_quat_store_wxyz(*this, data);
+        }
+
+        //! C++ wrapper around shz_quat_store_xyzw().
+        SHZ_FORCE_INLINE void store_xyzw(void* data) const noexcept {
+            shz_quat_store_xyzw(*this, data);
+        }
+
+        //! @}
+
 #ifdef SHZ_CPP23
 
         /*! \name  Component Accessors

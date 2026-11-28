@@ -16,6 +16,8 @@
 
 #include <stdint.h>
 
+#include "shz_cdefs.h"
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -65,6 +67,9 @@ shz_version_t shz_version_linked(void);
 
 //! Extracts the individual version component values from a full version.
 void shz_version_fields(shz_version_t version, uint8_t* major, uint16_t* minor, uint8_t* patch);
+
+//! Returns the integer ID for which SHZ_BACKEND the linked-to library was built with.
+int shz_backend_linked(void);
 
 //! @}
 

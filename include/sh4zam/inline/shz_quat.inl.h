@@ -363,5 +363,29 @@ SHZ_INLINE shz_vec3_t shz_quat_transform_vec3(shz_quat_t q, shz_vec3_t v) SHZ_NO
 #endif
 }
 
+SHZ_FORCE_INLINE shz_quat_t shz_quat_load_wxyz(const void* data) SHZ_NOEXCEPT {
+    const shz_alias_float_t* flt = (const shz_alias_float_t*)data;
+
+    return shz_quat_init(flt[0], flt[1], flt[2], flt[3]);
+}
+
+SHZ_FORCE_INLINE shz_quat_t shz_quat_load_xyzw(const void* data) SHZ_NOEXCEPT {
+    const shz_alias_float_t* flt = (const shz_alias_float_t*)data;
+
+    return shz_quat_init(flt[3], flt[0], flt[1], flt[2]);
+}
+
+SHZ_FORCE_INLINE void shz_quat_store_wxyz(shz_quat_t quat, void* data) SHZ_NOEXCEPT {
+    shz_alias_float_t* flt = (shz_alias_float_t*)data;
+
+    flt[0] = quat.w; flt[1] = quat.x; flt[2] = quat.y; flt[3] = quat.z;
+}
+
+SHZ_FORCE_INLINE void shz_quat_store_xyzw(shz_quat_t quat, void* data) SHZ_NOEXCEPT {
+    shz_alias_float_t* flt = (shz_alias_float_t*)data;
+
+    flt[0] = quat.x; flt[1] = quat.y; flt[2] = quat.z; flt[3] = quat.w;
+}
+
 //! \endcond
 

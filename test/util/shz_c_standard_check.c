@@ -14,7 +14,7 @@ float shz_c_standard_check(const float* values) {
     shz_mat4x4_init_identity(&m);
     shz_mat4x4_rotate_x(&m, values[0]);
     shz_mat4x4_add_translation(&m, a.x, a.y, a.z);
-    shz_mat4x4_3x3_scale(&m, b.x, b.y, b.z);
+    shz_mat4x4_scale_3x3(&m, b.x, b.y, b.z);
     shz_mat4x4_permute_wzyx(&m);
     shz_mat4x4_inverse(&m, &inv);
     shz_mat4x4_decompose(&inv, &t, &r, &s);

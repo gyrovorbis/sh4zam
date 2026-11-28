@@ -51,6 +51,9 @@ typedef struct shz_quat {
 //! Alternate shz_quat_t C typedef for those who hate POSIX style.
 typedef shz_quat_t shz_quat;
 
+//! Structure which may safely alias arbitrary memory as a shz_quat_t.
+SHZ_DEFINE_ALIASING_STRUCT(shz_alias_quat_t, shz_quat_t);
+
 /*! \name  Initialization
     \brief Routines for creating and initializing quaternions.
     @{
@@ -422,6 +425,78 @@ SHZ_INLINE shz_quat_t shz_quat_rotate_towards(shz_quat_t from, shz_quat_t to, fl
     \sa shz_xmtrx_rotate_quat()
 */
 SHZ_INLINE shz_vec3_t shz_quat_transform_vec3(shz_quat_t q, shz_vec3_t v) SHZ_NOEXCEPT;
+
+//! @}
+
+/*! \name  Adapters
+    \brief API for converting SH4ZAM quaternions to other quaternion types.
+    @{
+*/
+
+/*! Loads a layout-compatible chunk of memory as a shz_quat_t in WXYZ order.
+
+    \note This is a zero-overhead conversion, typically.
+
+    \warning
+    \p data must be a 4-byte aligned set of 4 contiguous floats in-memory.
+
+    \param  data    Memory chunk to be loaded as a shz_quat_t.
+    \returns        \p data loaded into a shz_quat_t.
+
+    \sa shz_quat_store_wxyz(), shz_quat_load_xyzw()
+*/
+SHZ_INLINE shz_quat_t shz_quat_load_wxyz(const void* data) SHZ_NOEXCEPT;
+
+/*! Loads a layout-compatible chunk of memory as a shz_quat_t in XYZW order.
+
+    \note This is a zero-overhead conversion, typically.
+
+    \warning
+    \p data must be a 4-byte aligned set of 4 contiguous floats in-memory.
+
+    \param  data    Memory chunk to be loaded as a shz_quat_t.
+    \returns        \p data loaded into a shz_quat_t.
+
+    \sa shz_quat_store_xyzw(), shz_quat_load_wxyz()
+*/
+SHZ_INLINE shz_quat_t shz_quat_load_xyzw(const void* data) SHZ_NOEXCEPT;
+
+/*! Stores a shz_quat_t into a layout-compatible chunk of memory in WXYZ order.
+
+    \note This is a zero-overhead conversion, typically.
+
+    \warning
+    \p data must 4-byte aligned!
+
+    \param  quat    shz_quat_t type to store into \p data.
+    \param  data    Memory chunk to store \p quat into.
+
+    \sa shz_quat_load_wxyz(), shz_quat_store_xyzw()
+*/
+SHZ_INLINE void shz_quat_store_wxyz(shz_quat_t quat, void* data) SHZ_NOEXCEPT;
+
+/*! Stores a shz_quat_t into a layout-compatible chunk of memory in XYZW order.
+
+    \note This is a zero-overhead conversion, typically.
+
+    \warning
+    \p data must 4-byte aligned!
+
+    \param  quat    shz_quat_t type to store into \p data.
+    \param  data    Memory chunk to store \p quat into.
+
+    \sa shz_quat_load_xyzw(), shz_quat_store_wxyz()
+*/
+SHZ_INLINE void shz_quat_store_xyzw(shz_quat_t quat, void* data) SHZ_NOEXCEPT;
+
+//! Dereferences the given pointer to a sequence of 4 floats (in WXYZ order) as a shz_quat_t.
+#define shz_quat_deref(ptr)         ((*((shz_alias_quat_t*)(ptr))).value)
+
+//! Conversion operator for converting any value of a compatible-type into a shz_quat_t.
+#define shz_quat_from(value)        SHZ_CONVERT(shz_quat_t, value)
+
+//! Conversion operator for converting a shz_quat_t into any compatible-type value.
+#define shz_quat_to(type, quat)     SHZ_CONVERT(type, quat)
 
 //! @}
 

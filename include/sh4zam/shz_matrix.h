@@ -398,9 +398,9 @@ SHZ_INLINE void shz_mat4x4_init_perspective(shz_mat4x4_t* mat, float fov, float 
     \warning This routine clobbers XMTRX.
 */
 SHZ_INLINE void shz_mat4x4_decompose(const shz_mat4x4_t* mat,
-                                     shz_vec3_t* translation,
-                                     shz_quat_t* rotation,
-                                     shz_vec3_t* scale) SHZ_NOEXCEPT;
+                                           shz_vec3_t*   translation,
+                                           shz_quat_t*   rotation,
+                                           shz_vec3_t*   scale) SHZ_NOEXCEPT;
 
 //! @}
 
@@ -444,15 +444,15 @@ SHZ_INLINE void shz_mat4x4_3x3(const shz_mat4x4_t* mat4, shz_mat3x3_t* mat3) SHZ
 
 /*! Extracts the top-left 3x3 of the given 4x4 matrix and computes its adjugate.
 
-    \sa shz_mat3x3_adjugate(), shz_mat4x4_3x3_inverse()
+    \sa shz_mat3x3_adjugate(), shz_mat4x4_inverse_3x3()
 */
-SHZ_INLINE void shz_mat4x4_3x3_adjugate(const shz_mat4x4_t* mat4, shz_mat3x3_t* adjmat3) SHZ_NOEXCEPT;
+SHZ_INLINE void shz_mat4x4_adjugate_3x3(const shz_mat4x4_t* mat4, shz_mat3x3_t* adjmat3) SHZ_NOEXCEPT;
 
 //! Extracts and inverts the top-level 3x3 (which may be scaled) of the given 4x4 matrix.
-SHZ_INLINE void shz_mat4x4_3x3_inverse(const shz_mat4x4_t* mat4, shz_mat3x3_t* invmat3) SHZ_NOEXCEPT;
+SHZ_INLINE void shz_mat4x4_inverse_3x3(const shz_mat4x4_t* mat4, shz_mat3x3_t* invmat3) SHZ_NOEXCEPT;
 
 //! Returns the determinant of the given 4x4 matrix's internal top-level 3x3 matrix.
-SHZ_INLINE float shz_mat4x4_3x3_determinant(const shz_mat4x4_t* mat) SHZ_NOEXCEPT;
+SHZ_INLINE float shz_mat4x4_determinant_3x3(const shz_mat4x4_t* mat) SHZ_NOEXCEPT;
 
 //! @}
 
@@ -522,11 +522,8 @@ SHZ_INLINE void shz_mat4x4_apply_transpose_unaligned(shz_mat4x4_t* dst, const fl
 */
 SHZ_INLINE void shz_mat4x4_add_translation(shz_mat4x4_t* mat, float x, float y, float z) SHZ_NOEXCEPT;
 
-/*! Multiplies and accumulates the scale-related elements of the given matrix by the given 3D components.
-
-    \warning This routine clobbers XMTRX.
-*/
-SHZ_INLINE void shz_mat4x4_3x3_scale(shz_mat4x4_t* mat, float x, float y, float z) SHZ_NOEXCEPT;
+//! Multiplies and accumulates the scale-related elements of the given matrix by the given 3D components.
+SHZ_INLINE void shz_mat4x4_scale_3x3(shz_mat4x4_t* mat, float x, float y, float z) SHZ_NOEXCEPT;
 
 /*! Multiplies and accumulates the given matrix with a rotation matrix whose orientation is given by a quaternion.
 
@@ -604,14 +601,12 @@ SHZ_INLINE void shz_mat4x4_apply_self(shz_mat4x4_t* mat) SHZ_NOEXCEPT;
 /*! Multiplies and accumulates \p mat by a 3D translation matrix with the given components.
 
     \note glTranslatef() equivalent.
-    \warning This routine clobbers XMTRX.
 */
 SHZ_INLINE void shz_mat4x4_translate(shz_mat4x4_t* mat, float x, float y, float z) SHZ_NOEXCEPT;
 
 /*! Multiplies and accumulates \p mat by a 3D scaling matrix with the given components.
 
     \note glScalef() equivalent.
-    \warning This routine clobbers XMTRX.
 */
 SHZ_INLINE void shz_mat4x4_scale(shz_mat4x4_t* mat, float x, float y, float z) SHZ_NOEXCEPT;
 
@@ -1284,11 +1279,11 @@ SHZ_INLINE void shz_mat4x4_init_identity_safe(shz_mat4x4_t* mat) SHZ_NOEXCEPT;
 
     \deprecated
     Misnamed. This routine computes the adjugate, not an inverse, and simply calls directly into
-    shz_mat4x4_3x3_adjugate().
+    shz_mat4x4_adjugate_3x3().
 
-    \sa shz_mat4x4_3x3_adjugate()
+    \sa shz_mat4x4_adjugate_3x3()
 */
-SHZ_DEPRECATED("Misnamed. Use shz_mat4x4_3x3_adjugate().")
+SHZ_DEPRECATED("Misnamed. Use shz_mat4x4_adjugate_3x3().")
 SHZ_INLINE void shz_mat4x4_3x3_inverse_unscaled(const shz_mat4x4_t* mat4, shz_mat3x3_t* invmat3) SHZ_NOEXCEPT;
 
 /*! Deprecated way to add the given 3D vector components to the translational values of the given matrix.
@@ -1304,12 +1299,52 @@ SHZ_INLINE void shz_mat4x4_apply_translation(shz_mat4x4_t* mat, float x, float y
 /*! Deprecated way to multiply and accumulate the scale-related elements of the given matrix by the given 3D components.
 
     \deprecated
-    This routine has been renamed to shz_mat4x4_3x3_scale(), which it now forwards to.
+    This routine has been renamed to shz_mat4x4_scale_3x3(), which it now forwards to.
 
-    \sa shz_mat4x4_3x3_scale()
+    \sa shz_mat4x4_scale_3x3()
 */
-SHZ_DEPRECATED("Renamed to shz_mat4x4_3x3_scale().")
+SHZ_DEPRECATED("Renamed to shz_mat4x4_scale_3x3().")
 SHZ_INLINE void shz_mat4x4_apply_scale(shz_mat4x4_t* mat, float x, float y, float z) SHZ_NOEXCEPT;
+
+/*! Deprecated way to multiply and accumulate the scale-related elements of the given matrix by the given 3D components.
+
+    \deprecated
+    This routine has been renamed to shz_mat4x4_scale_3x3(), which it now forwards to.
+
+    \sa shz_mat4x4_scale_3x3()
+*/
+SHZ_DEPRECATED("Renamed to shz_mat4x4_scale_3x3().")
+SHZ_INLINE void shz_mat4x4_3x3_scale(shz_mat4x4_t* mat, float x, float y, float z) SHZ_NOEXCEPT;
+
+/*! Deprecated way to extract the top-left 3x3 of the given 4x4 matrix and compute its adjugate.
+
+    \deprecated
+    This routine has been renamed to shz_mat4x4_adjugate_3x3(), which it now forwards to.
+
+    \sa shz_mat4x4_adjugate_3x3()
+*/
+SHZ_DEPRECATED("Renamed to shz_mat4x4_adjugate_3x3().")
+SHZ_INLINE void shz_mat4x4_3x3_adjugate(const shz_mat4x4_t* mat4, shz_mat3x3_t* adjmat3) SHZ_NOEXCEPT;
+
+/*! Deprecated way to extract and invert the top-level 3x3 (which may be scaled) of the given 4x4 matrix.
+
+    \deprecated
+    This routine has been renamed to shz_mat4x4_inverse_3x3(), which it now forwards to.
+
+    \sa shz_mat4x4_inverse_3x3()
+*/
+SHZ_DEPRECATED("Renamed to shz_mat4x4_inverse_3x3().")
+SHZ_INLINE void shz_mat4x4_3x3_inverse(const shz_mat4x4_t* mat4, shz_mat3x3_t* invmat3) SHZ_NOEXCEPT;
+
+/*! Deprecated way to return the determinant of the given 4x4 matrix's internal top-level 3x3 matrix.
+
+    \deprecated
+    This routine has been renamed to shz_mat4x4_determinant_3x3(), which it now forwards to.
+
+    \sa shz_mat4x4_determinant_3x3()
+*/
+SHZ_DEPRECATED("Renamed to shz_mat4x4_determinant_3x3().")
+SHZ_INLINE float shz_mat4x4_3x3_determinant(const shz_mat4x4_t* mat) SHZ_NOEXCEPT;
 
 /*! Deprecated way to multiply \p mat by a rotation about the X axis.
 

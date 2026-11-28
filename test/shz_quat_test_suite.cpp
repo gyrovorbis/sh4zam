@@ -1010,6 +1010,56 @@ GBL_TEST_CASE(invert)
     GBL_TEST_VERIFY(q2 == shz::quat(0.04f, -0.08f, -0.08f, -0.16f));
 GBL_TEST_CASE_END
 
+GBL_TEST_CASE(load_wxyz)
+    volatile float comp = 4.0f;
+
+    const float data1[4] = { 1.0f, 2.0f, 3.0f, 4.0f };
+    const float data2[4] = { 1.0f, 2.0f, 3.0f, comp };
+
+    GBL_TEST_VERIFY(shz::quat::load_wxyz(data1) == shz::quat(1.0f, 2.0f, 3.0f, 4.0f));
+    GBL_TEST_VERIFY(shz::quat::load_wxyz(data2) == shz::quat(1.0f, 2.0f, 3.0f, 4.0f));
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(load_xyzw)
+    volatile float comp = 4.0f;
+
+    const float data1[4] = { 1.0f, 2.0f, 3.0f, 4.0f };
+    const float data2[4] = { 1.0f, 2.0f, 3.0f, comp };
+
+    GBL_TEST_VERIFY(shz::quat::load_xyzw(data1) == shz::quat(4.0f, 1.0f, 2.0f, 3.0f));
+    GBL_TEST_VERIFY(shz::quat::load_xyzw(data2) == shz::quat(4.0f, 1.0f, 2.0f, 3.0f));
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(store_wxyz)
+    volatile float comp = 4.0f;
+
+    float data1[6] = { -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, -1.0f };
+    float data2[6] = { -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, -1.0f };
+
+    shz::quat(1.0f, 2.0f, 3.0f, 4.0f).store_wxyz(&data1[1]);
+    shz::quat(1.0f, 2.0f, 3.0f, comp).store_wxyz(&data2[1]);
+
+    GBL_TEST_VERIFY(data1[0] == -1.0f && data1[1] == 1.0f && data1[2] == 2.0f &&
+                    data1[3] ==  3.0f && data1[4] == 4.0f && data1[5] == -1.0f);
+    GBL_TEST_VERIFY(data2[0] == -1.0f && data2[1] == 1.0f && data2[2] == 2.0f &&
+                    data2[3] ==  3.0f && data2[4] == 4.0f && data2[5] == -1.0f);
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(store_xyzw)
+    volatile float comp = 4.0f;
+
+    float data1[6] = { -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, -1.0f };
+    float data2[6] = { -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, -1.0f };
+
+    shz::quat(1.0f, 2.0f, 3.0f, 4.0f).store_xyzw(&data1[1]);
+    shz::quat(1.0f, 2.0f, 3.0f, comp).store_xyzw(&data2[1]);
+
+    GBL_TEST_VERIFY(data1[0] == -1.0f && data1[1] == 2.0f && data1[2] == 3.0f &&
+                    data1[3] ==  4.0f && data1[4] == 1.0f && data1[5] == -1.0f);
+    GBL_TEST_VERIFY(data2[0] == -1.0f && data2[1] == 2.0f && data2[2] == 3.0f &&
+                    data2[3] ==  4.0f && data2[4] == 1.0f && data2[5] == -1.0f);
+GBL_TEST_CASE_END
+
 GBL_TEST_REGISTER(identity,
                   from_axis_angle,
                   from_rotation_xyz,
@@ -1037,4 +1087,8 @@ GBL_TEST_REGISTER(identity,
                   to_angles_xyz,
                   to_angles_zyx,
                   to_angles_zxy,
-                  to_angles_yxz)
+                  to_angles_yxz,
+                  load_wxyz,
+                  load_xyzw,
+                  store_wxyz,
+                  store_xyzw)

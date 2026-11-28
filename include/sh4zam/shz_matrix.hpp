@@ -451,7 +451,7 @@ namespace shz {
         }
 
         SHZ_FORCE_INLINE void scale_3x3(float x, float y, float z) noexcept {
-            shz_mat4x4_3x3_scale(this, x, y, z);
+            shz_mat4x4_scale_3x3(this, x, y, z);
         }
 
         SHZ_FORCE_INLINE void scale_3x3(const vec3& v) noexcept {
