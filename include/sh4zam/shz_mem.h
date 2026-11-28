@@ -26,6 +26,10 @@
 
 #include "shz_cdefs.h"
 
+#if SHZ_TARGET == SHZ_IE64
+#   error "shz_mem.h is not available on IE64."
+#endif
+
 #include <stdbool.h>
 #include <stddef.h>
 

@@ -60,6 +60,14 @@ typedef struct shz_complex {
 //! shz_complex_t alias for those who don't like POSIX-style.
 typedef shz_complex_t shz_complex;
 
+#ifdef SHZ_CPROC
+static_assert(sizeof(shz_complex_t) == 8, "shz_complex_t size");
+static_assert(alignof(shz_complex_t) == 4, "shz_complex_t alignment");
+static_assert(offsetof(shz_complex_t, e) == 0, "shz_complex_t.e offset");
+static_assert(offsetof(shz_complex_t, real) == 0, "shz_complex_t.real offset");
+static_assert(offsetof(shz_complex_t, imag) == 4, "shz_complex_t.imag offset");
+#endif
+
 /*! \name  Basic
     \brief Basic operations on complex numbers.
     @{
@@ -258,6 +266,7 @@ SHZ_INLINE shz_complex_t shz_cacothf(shz_complex_t c) SHZ_NOEXCEPT;
 
     \warning \p size must be a power-of-two!
     \warning \p s must be aligned to 8-byte boundaries!
+             On IE64, its natural 4-byte alignment is enough.
     \warning This routine clobbers `XMTRX`!
 */
 SHZ_INLINE void shz_fft(shz_complex_t* s, size_t size) SHZ_NOEXCEPT;

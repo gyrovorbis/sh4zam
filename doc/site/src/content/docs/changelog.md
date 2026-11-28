@@ -7,6 +7,7 @@ Release notes summarized from the upstream tags and release commits. The full hi
 
 ## Since v0.9.1 (unreleased)
 
+- Intuition Engine IE64 target (`SHZ_IE64`) on the software back-end, built with `Makefile.ie64` and the Intuition Engine Host SDK, with the FIPR and FTRV instructions under `-mfpvec`, and FMIN, FMAX, FRSQRT and FSINCOS under `-mfpext`.
 - Initial Cell Broadband Engine SPU back-end (`SHZ_BACKEND=SHZ_SPU`), vector routines only, added to CMake and to `SHZ_TLS_MODEL` auto-detection.
 - `shz_vec_inv_sqrtf()` and `shz_vec_sqrtf()` added to the type-generic routines and the C++ wrappers.
 - XMTRX, `shz_fmodf()` and `shz_memcpyN()` bug fixes; fixes to `load_apply_store_4x4` and `store_aligned32_4x4`.

@@ -17,7 +17,7 @@ Each function's API page shows its "Back-ends" line: whether a dedicated SH4 or 
 
 ## Targets are not back-ends
 
-`SHZ_TARGET` is the architecture the compiler is building for, auto-detected from compiler macros: `SHZ_SH4`, `SHZ_PPC`, `SHZ_MIPS`, `SHZ_ARM`, `SHZ_X86_64`, `SHZ_SPU` or `SHZ_WASM`. `SHZ_BACKEND` is the implementation. Since v0.9.1 they are decoupled: PowerPC, MIPS, ARM, x86_64 and WebAssembly are detected targets, but they all use the software back-end. There are no optimized back-ends for them.
+`SHZ_TARGET` is the architecture the compiler is building for, auto-detected from compiler macros: `SHZ_SH4`, `SHZ_PPC`, `SHZ_MIPS`, `SHZ_ARM`, `SHZ_X86_64`, `SHZ_SPU`, `SHZ_WASM` or `SHZ_IE64`. `SHZ_BACKEND` is the implementation. Since v0.9.1 they are decoupled: PowerPC, MIPS, ARM, x86_64, WebAssembly and IE64 are detected targets, but they all use the software back-end. There are no optimized back-ends for them.
 
 Both macros are only auto-detected when not already defined, so you can force either one. With CMake, set the `SHZ_BACKEND` cache variable (`SH4`, `SPU` or `SW`); the build exports the matching `SHZ_BACKEND=SHZ_<value>` definition to everything that links it. With the KOS Makefile, `make SHZ_BACKEND=SW`.
 
@@ -27,8 +27,8 @@ The software back-end is built for all targets, including Dreamcast, so a Dreamc
 
 ## What the software back-end guarantees
 
-- Same API, same types, same layouts. Code compiles unchanged.
-- XMTRX is a block of 16 floats in thread-local storage (see `SHZ_TLS_MODEL` below), so the XMTRX API behaves the same.
+- Same API, same types, same layouts. Code compiles unchanged. IE64 is the exception: it lacks some APIs and uses natural alignment (see [Install for Intuition Engine IE64](/guides/install-ie64/#using-the-library)).
+- XMTRX is a block of 16 floats in thread-local storage (see `SHZ_TLS_MODEL` below), so the XMTRX API behaves the same. With `SHZ_TLS_DISABLED`, as on IE64, the block is one global object shared by all threads.
 - Results are computed with ordinary C float math, so they are not bit-identical to the SH4 hardware approximations. Store queue routines fall back to `memcpy()` plus barriers.
 
 ## Precision differences
@@ -43,7 +43,7 @@ That is why `SHZ_FLT_EPSILON` is a deliberately loose `0.01f`, and why `shz_equa
 
 ## TLS model
 
-`SHZ_TLS_MODEL` controls how per-thread state (the emulated XMTRX) is stored. CMake always defines it. Without CMake, `shz_cdefs.h` picks `SHZ_TLS_IMPLICIT` for an SH4 target and `SHZ_TLS_DISABLED` for SPU; on other targets nothing is picked, which leaves the model at `SHZ_TLS_DISABLED`, so define `SHZ_TLS_MODEL` yourself (or build with CMake) if more than one thread uses XMTRX.
+`SHZ_TLS_MODEL` controls how per-thread state (the emulated XMTRX) is stored. CMake always defines it. Without CMake, `shz_cdefs.h` picks `SHZ_TLS_IMPLICIT` for an SH4 target, `SHZ_TLS_DISABLED` for SPU, PPC and IE64, and `SHZ_TLS_PTHREAD` for every other target. Define `SHZ_TLS_MODEL` yourself to choose another model that your toolchain supports.
 
 | Value | Mechanism | CMake default for |
 | --- | --- | --- |

@@ -16,6 +16,10 @@
 #ifndef SHZ_MATRIX_SW_INL_H
 #define SHZ_MATRIX_SW_INL_H
 
+#if SHZ_TARGET == SHZ_IE64 // Other targets multiply through XMTRX.
+void shz_mat4x4_mult_sw(shz_mat4x4_t* mat, const shz_mat4x4_t* lhs, const shz_mat4x4_t* rhs) SHZ_NOEXCEPT;
+#endif
+
 SHZ_INLINE shz_vec3_t shz_mat4x4_transform_vec3_sw(const shz_mat4x4_t* mat, shz_vec3_t v) SHZ_NOEXCEPT {
     return shz_vec3_add(shz_vec3_scale(mat->col[0].xyz, v.x),
            shz_vec3_add(shz_vec3_scale(mat->col[1].xyz, v.y),
@@ -23,6 +27,13 @@ SHZ_INLINE shz_vec3_t shz_mat4x4_transform_vec3_sw(const shz_mat4x4_t* mat, shz_
 }
 
 SHZ_INLINE shz_vec4_t shz_mat4x4_transform_vec4_sw(const shz_mat4x4_t* mat, shz_vec4_t in) SHZ_NOEXCEPT {
+#if defined(SHZ_CPROC) && defined(__IE64_FPVEC__)
+    /* FTRV transforms the copy in place and sums each row from left to right,
+       as the software path below does. */
+    shz_vec4_t r = in;
+    __builtin_ie64_ftrv(mat->elem, r.e);
+    return r;
+#else
     shz_vec4_t r = shz_vec4_scale(mat->col[0], in.x);
 
     r = shz_vec4_add(r, shz_vec4_scale(mat->col[1], in.y));
@@ -30,6 +41,7 @@ SHZ_INLINE shz_vec4_t shz_mat4x4_transform_vec4_sw(const shz_mat4x4_t* mat, shz_
     r = shz_vec4_add(r, shz_vec4_scale(mat->col[3], in.w));
 
     return r;
+#endif
 }
 
 SHZ_INLINE shz_vec4_t shz_mat4x4_transform_vec4_transpose_sw(const shz_mat4x4_t* mat, shz_vec4_t in) SHZ_NOEXCEPT {

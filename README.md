@@ -44,6 +44,7 @@ Since then, SH4ZAM has grown into a complete, general-purpose math library in th
 - Rigorously unit tested and validated on physical hardware
 - Heavily documented header files and external Doxygen site
 - Software back-end for using SH4ZAM in cross-platform codebases
+- [Intuition Engine IE64](#intuition-engine-ie64) support through the software back-end
 
 # APIs
 - **Scalar** math operations, including faster `<math.h>` replacements
@@ -78,6 +79,7 @@ Windows       | MSVC                        | SW
 Windows       | MinGW-w64 GCC               | SW
 macOS         | Apple Clang                 | SW
 WebAssembly   | Emscripten, run under Node.js | SW
+Intuition Engine IE64 | cproc (Intuition Engine Host SDK) | SW, C fixture suite and benchmark, under the JIT and the interpreter
 
 Any other platform with a C11 or C++17 compiler should work through the SW back-end. If it doesn't, please [open an issue](https://github.com/gyrovorbis/sh4zam/issues).
 
@@ -172,6 +174,17 @@ Then add it to your CMake build and link against the `sh4zam` target, which expo
 add_subdirectory(external/sh4zam)
 target_link_libraries(<your_target> PRIVATE sh4zam)
 ```
+
+## Intuition Engine IE64
+SH4ZAM builds for the Intuition Engine's IE64 CPU on the software back-end, with `Makefile.ie64` and the Intuition Engine Host SDK from [intuitionengine.io](https://intuitionengine.io). Set `IE64_SDK` to the extracted SDK and `IE64_ENGINE` to its headless engine, then run the following from the repo root:
+```sh
+export IE64_SDK=/path/to/ie64-sdk
+export IE64_ENGINE="$IE64_SDK/bin/ie_headless"
+make -f Makefile.ie64 all
+make -f Makefile.ie64 check
+make -f Makefile.ie64 install PREFIX="$HOME/.local/ie64"
+```
+See [Install for Intuition Engine IE64](https://sh4zam.com/guides/install-ie64/) for the requirements, the build options, the FIPR, FTRV and FP extension instructions and the API differences on IE64.
 
 # Examples
 Examples can be found within the `example` subdirectory. New examples are always welcome to be contributed!

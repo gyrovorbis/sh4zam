@@ -71,6 +71,7 @@ SHZ_DECLARE_STRUCT        (shz_mat3x4, shz_mat3x4_t);
 
     \warning
     This structure MUST be aligned on 8-byte boundaries!
+    On IE64, its natural 4-byte alignment is enough.
 */
 typedef struct SHZ_ALIGNAS(8) shz_mat4x4 {
     union {                     //!< Inner convenience union.
@@ -489,7 +490,7 @@ SHZ_INLINE void shz_mat4x4_set_diagonal(shz_mat4x4_t* mat, float x, float y, flo
 
 /*! Multiplies and accumulates the \p src 4x4 matrix onto the \p dst 4x4 matrix.
 
-    \warning This routine clobbers XMTRX.
+    \warning This routine clobbers XMTRX, except on IE64, where it leaves XMTRX unchanged.
 */
 SHZ_INLINE void shz_mat4x4_apply(shz_mat4x4_t* dst, const shz_mat4x4_t* src) SHZ_NOEXCEPT;
 
@@ -879,7 +880,7 @@ SHZ_INLINE void shz_mat4x4_scale_reverse(shz_mat4x4_t* mat, float x, float y, fl
 
 /*! Multiplies two 4x4 matrices together, storing the result into a third.
 
-    \warning This routine clobbers XMTRX.
+    \warning This routine clobbers XMTRX, except on IE64, where it leaves XMTRX unchanged.
 */
 SHZ_INLINE void shz_mat4x4_mult(shz_mat4x4_t* mat, const shz_mat4x4_t* lhs, const shz_mat4x4_t* rhs) SHZ_NOEXCEPT;
 
@@ -938,6 +939,10 @@ SHZ_INLINE shz_vec3_t shz_mat4x4_transform_vec3(const shz_mat4x4_t* m, shz_vec3_
     \note
     For batch transforming multiple 4D vectors against the same 4x4 matrix,
     preload the matrix into XMTRX, then use shz_xmtrx_transform_vec4().
+
+    \warning
+    In IE64 builds that use FTRV (-mfpvec), \p mat must be in RAM, not in
+    memory-mapped I/O, because FTRV faults there.
 
     \sa shz_mat4x4_transform_vec3(), shz_xmtrx_transform_vec4()
 */
@@ -1012,7 +1017,12 @@ SHZ_INLINE shz_vec2_t shz_mat4x4_transform_point2(const shz_mat4x4_t* mat, shz_v
     For batch transforming multiple 3D points against the same 4x4 matrix,
     preload the matrix into XMTRX, then use shz_xmtrx_transform_point3().
 
-    \sa shz_xmtrx_transform_point3()
+    \warning
+    In IE64 builds that use FTRV (-mfpvec), \p mat must be in RAM, not in
+    memory-mapped I/O, because this routine uses shz_mat4x4_transform_vec4()
+    and FTRV faults there.
+
+    \sa shz_xmtrx_transform_point3(), shz_mat4x4_transform_vec4()
 */
 SHZ_INLINE shz_vec3_t shz_mat4x4_transform_point3(const shz_mat4x4_t* mat, shz_vec3_t pt) SHZ_NOEXCEPT;
 
@@ -1152,6 +1162,7 @@ SHZ_INLINE void shz_mat4x4_blend(shz_mat4x4_t* dst, const shz_mat4x4_t* matrix, 
 
     \warning
     This structure MUST be aligned on 8-byte boundaries!
+    On IE64, its natural 4-byte alignment is enough.
 */
 typedef struct SHZ_ALIGNAS(8) shz_mat2x2 {
     union {
@@ -1203,6 +1214,54 @@ typedef struct shz_mat4x3 {
         };
     };
 } shz_mat4x3_t;
+
+#ifdef SHZ_CPROC
+#   include <stddef.h>
+
+static_assert(sizeof(shz_mat2x2_t) == 16, "shz_mat2x2_t size");
+static_assert(alignof(shz_mat2x2_t) == 4, "shz_mat2x2_t alignment");
+static_assert(offsetof(shz_mat2x2_t, elem) == 0, "shz_mat2x2_t.elem offset");
+static_assert(offsetof(shz_mat2x2_t, elem2D) == 0, "shz_mat2x2_t.elem2D offset");
+static_assert(offsetof(shz_mat2x2_t, col) == 0, "shz_mat2x2_t.col offset");
+
+static_assert(sizeof(shz_mat3x3_t) == 36, "shz_mat3x3_t size");
+static_assert(alignof(shz_mat3x3_t) == 4, "shz_mat3x3_t alignment");
+static_assert(offsetof(shz_mat3x3_t, elem) == 0, "shz_mat3x3_t.elem offset");
+static_assert(offsetof(shz_mat3x3_t, elem2D) == 0, "shz_mat3x3_t.elem2D offset");
+static_assert(offsetof(shz_mat3x3_t, col) == 0, "shz_mat3x3_t.col offset");
+static_assert(offsetof(shz_mat3x3_t, left) == 0, "shz_mat3x3_t.left offset");
+static_assert(offsetof(shz_mat3x3_t, up) == 12, "shz_mat3x3_t.up offset");
+static_assert(offsetof(shz_mat3x3_t, forward) == 24, "shz_mat3x3_t.forward offset");
+
+static_assert(sizeof(shz_mat3x4_t) == 48, "shz_mat3x4_t size");
+static_assert(alignof(shz_mat3x4_t) == 4, "shz_mat3x4_t alignment");
+static_assert(offsetof(shz_mat3x4_t, elem) == 0, "shz_mat3x4_t.elem offset");
+static_assert(offsetof(shz_mat3x4_t, elem2D) == 0, "shz_mat3x4_t.elem2D offset");
+static_assert(offsetof(shz_mat3x4_t, col) == 0, "shz_mat3x4_t.col offset");
+static_assert(offsetof(shz_mat3x4_t, left) == 0, "shz_mat3x4_t.left offset");
+static_assert(offsetof(shz_mat3x4_t, up) == 12, "shz_mat3x4_t.up offset");
+static_assert(offsetof(shz_mat3x4_t, forward) == 24, "shz_mat3x4_t.forward offset");
+static_assert(offsetof(shz_mat3x4_t, pos) == 36, "shz_mat3x4_t.pos offset");
+
+static_assert(sizeof(shz_mat4x3_t) == 48, "shz_mat4x3_t size");
+static_assert(alignof(shz_mat4x3_t) == 4, "shz_mat4x3_t alignment");
+static_assert(offsetof(shz_mat4x3_t, elem) == 0, "shz_mat4x3_t.elem offset");
+static_assert(offsetof(shz_mat4x3_t, elem2D) == 0, "shz_mat4x3_t.elem2D offset");
+static_assert(offsetof(shz_mat4x3_t, col) == 0, "shz_mat4x3_t.col offset");
+static_assert(offsetof(shz_mat4x3_t, left) == 0, "shz_mat4x3_t.left offset");
+static_assert(offsetof(shz_mat4x3_t, up) == 16, "shz_mat4x3_t.up offset");
+static_assert(offsetof(shz_mat4x3_t, forward) == 32, "shz_mat4x3_t.forward offset");
+
+static_assert(sizeof(shz_mat4x4_t) == 64, "shz_mat4x4_t size");
+static_assert(alignof(shz_mat4x4_t) == 4, "shz_mat4x4_t alignment");
+static_assert(offsetof(shz_mat4x4_t, elem) == 0, "shz_mat4x4_t.elem offset");
+static_assert(offsetof(shz_mat4x4_t, elem2D) == 0, "shz_mat4x4_t.elem2D offset");
+static_assert(offsetof(shz_mat4x4_t, col) == 0, "shz_mat4x4_t.col offset");
+static_assert(offsetof(shz_mat4x4_t, left) == 0, "shz_mat4x4_t.left offset");
+static_assert(offsetof(shz_mat4x4_t, up) == 16, "shz_mat4x4_t.up offset");
+static_assert(offsetof(shz_mat4x4_t, forward) == 32, "shz_mat4x4_t.forward offset");
+static_assert(offsetof(shz_mat4x4_t, pos) == 48, "shz_mat4x4_t.pos offset");
+#endif
 
 /*! Stores the transpose of 3x3 matrix \p mat within \p out.
 

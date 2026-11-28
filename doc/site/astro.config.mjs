@@ -87,7 +87,7 @@ export default defineConfig({
 			sidebar: [
 				{
 					label: 'Start',
-					items: ['guides/getting-started', 'guides/install-kallistios', 'guides/install-cmake', 'guides/using-in-a-project'],
+					items: ['guides/getting-started', 'guides/install-kallistios', 'guides/install-cmake', 'guides/install-ie64', 'guides/using-in-a-project'],
 				},
 				{
 					label: 'Guides',

@@ -1,0 +1,52 @@
+-- The runner supplies BENCH_REPORT from the image's linker map.
+-- IE_SYSINFO_FEATURES and IE_SYSINFO_FEATURE_EXIT from <intuitionengine.h>.
+local IE_SYSINFO_FEATURES = 0x000F2410
+local IE_SYSINFO_FEATURE_EXIT = 0x20
+
+if bit32.band(mem.read32(IE_SYSINFO_FEATURES), IE_SYSINFO_FEATURE_EXIT) == 0 then
+    error("Machine exit is unavailable")
+end
+if cpu.execution_mode() ~= BENCH_MODE then
+    error("IE64 benchmark did not start in " .. BENCH_MODE .. " mode")
+end
+
+local status = sys.exit_status()
+while status == nil do
+    sys.wait_ms(10)
+    status = sys.exit_status()
+end
+
+-- The guest halts after reporting, so the counters below cover the whole run.
+local waited = 0
+while cpu.is_running() do
+    if waited == 1000 then
+        error("IE64 benchmark did not halt after reporting its status")
+    end
+    sys.wait_ms(1)
+    waited = waited + 1
+end
+cpu.stop()
+if status ~= 73 then
+    sys.print(string.format("Benchmark guest exited with status %d; check the monotonic clock", status))
+    sys.exit(status)
+    return
+end
+
+local native, helpers = "-", "-"
+if BENCH_MODE == "jit" then
+    local stats = cpu.jit_stats()
+    native = string.format("%.0f", stats.native_retired)
+    helpers = string.format("%.0f", stats.helper_exits)
+end
+
+cpu.freeze()
+local elapsed = mem.read32(BENCH_REPORT) + 4294967296 * mem.read32(BENCH_REPORT + 4)
+local warm = mem.read32(BENCH_REPORT + 8)
+local checksum = mem.read32(BENCH_REPORT + 12)
+local iterations = mem.read32(BENCH_REPORT + 16)
+local clock = mem.read32(BENCH_REPORT + 20)
+cpu.resume()
+local units = { "hook_ticks", "rtc_us" }
+sys.print(string.format("BENCH_RESULT %.0f %08x %08x %.0f %s %s %s",
+    elapsed, warm, checksum, iterations, assert(units[clock]), native, helpers))
+sys.exit(status)

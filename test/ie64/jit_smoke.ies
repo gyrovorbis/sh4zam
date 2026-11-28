@@ -1,0 +1,28 @@
+-- IE_SYSINFO_FEATURES and IE_SYSINFO_FEATURE_EXIT from <intuitionengine.h>.
+local IE_SYSINFO_FEATURES = 0x000F2410
+local IE_SYSINFO_FEATURE_EXIT = 0x20
+
+-- Wait for the guest to request machine exit.
+local features = mem.read32(IE_SYSINFO_FEATURES)
+if bit32.band(features, IE_SYSINFO_FEATURE_EXIT) == 0 then
+    sys.print(string.format("SYSINFO_FEATURES = 0x%08X: machine exit is unavailable", features))
+    sys.exit(1)
+    return
+end
+
+local status = sys.exit_status()
+while status == nil do
+    sys.wait_ms(10)
+    status = sys.exit_status()
+end
+
+cpu.stop()
+local stats = cpu.jit_stats()
+if not stats.native_retired or stats.native_retired <= 0 then
+    sys.print("IE64 JIT smoke check failed: native_retired must be greater than zero")
+    sys.exit(1)
+    return
+end
+sys.print(string.format("jit-smoke status=%d native_retired=%.0f helper_exits=%.0f",
+    status, stats.native_retired, stats.helper_exits))
+sys.exit(status)
