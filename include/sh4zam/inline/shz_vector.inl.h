@@ -791,11 +791,25 @@ SHZ_FORCE_INLINE shz_vec3_t shz_vec3_barycenter(shz_vec3_t p,
                                                 shz_vec3_t a,
                                                 shz_vec3_t b,
                                                 shz_vec3_t c) SHZ_NOEXCEPT {
-#if SHZ_BACKEND == SHZ_SH4
-    return shz_vec3_barycenter_sh4(p, a, b, c);
-#else
-    return shz_vec3_barycenter_sw(p, a, b, c);
-#endif
+    shz_vec3_t r;
+
+    shz_vec3_t v0 = shz_vec3_sub(b, a);
+    shz_vec3_t v1 = shz_vec3_sub(c, a);
+    shz_vec3_t v2 = shz_vec3_sub(p, a);
+
+    float d00 = shz_vec3_magnitude_sqr(v0);
+    float d01 = shz_vec3_dot(v0, v1);
+    float d11 = shz_vec3_magnitude_sqr(v1);
+    shz_vec2_t d2 = shz_vec3_dot2(v2, v0, v1);
+    float d20 = d2.x;
+    float d21 = d2.y;
+    float inv_denom = shz_invf(d00 * d11 - d01 * d01);
+
+    r.y = (d11 * d20 - d01 * d21) * inv_denom;
+    r.z = (d00 * d21 - d01 * d20) * inv_denom;
+    r.x = 1.0f - (r.z + r.y);
+
+    return r;
 }
 
 SHZ_INLINE shz_vec3_t shz_vec3_perp(shz_vec3_t vec) SHZ_NOEXCEPT {

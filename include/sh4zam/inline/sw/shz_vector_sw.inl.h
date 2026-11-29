@@ -23,30 +23,6 @@ SHZ_INLINE float shz_vec3_triple_sw(shz_vec3_t a, shz_vec3_t b, shz_vec3_t c) SH
            a.z * (b.x * c.y - b.y * c.x);
 }
 
-SHZ_FORCE_INLINE shz_vec3_t shz_vec3_barycenter_sw(shz_vec3_t p,
-                                                   shz_vec3_t a,
-                                                   shz_vec3_t b,
-                                                   shz_vec3_t c) SHZ_NOEXCEPT {
-    shz_vec3_t r;
-    
-    shz_vec3_t v0 = shz_vec3_sub(b, a);
-    shz_vec3_t v1 = shz_vec3_sub(c, a);
-    shz_vec3_t v2 = shz_vec3_sub(p, a);
-
-    float d00 = shz_vec3_magnitude_sqr(v0);
-    float d01 = shz_vec3_dot(v0, v1);
-    float d11 = shz_vec3_magnitude_sqr(v1);
-    float d20 = shz_vec3_dot(v2, v0);
-    float d21 = shz_vec3_dot(v2, v1);
-    float denom = d00 * d11 - d01 * d01;
-
-    r.y = (d11 * d20 - d01 * d21) / denom;
-    r.z = (d00 * d21 - d01 * d20) / denom;
-    r.x = 1.0f - (r.z + r.y);
-
-    return r;
-}
-
 SHZ_FORCE_INLINE shz_vec3_t shz_vec3_cubic_hermite_sw(shz_vec3_t vec1, shz_vec3_t tangent1, shz_vec3_t vec2, shz_vec3_t tangent2, float t) SHZ_NOEXCEPT {
     float t2 = t * t;
     float t3 = t2 * t;

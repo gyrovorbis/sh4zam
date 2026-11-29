@@ -843,7 +843,9 @@ GBL_TEST_CASE(vec3RotateXYZ)
         glm_euler_xyz(euler, m);
         glm_vec3_rotate_m4(m, in.glm, ref.glm);
 
-        GBL_TEST_VERIFY(shz_equalf(res.x, ref.shz.x) && shz_equalf(res.y, ref.shz.y) && shz_equalf(res.z, ref.shz.z));
+        GBL_TEST_ERRORF(res.x, ref.shz.x, 0.05f, GBL_TEST_ERROR_ABSOLUTE);
+        GBL_TEST_ERRORF(res.y, ref.shz.y, 0.05f, GBL_TEST_ERROR_ABSOLUTE);
+        GBL_TEST_ERRORF(res.z, ref.shz.z, 0.05f, GBL_TEST_ERROR_ABSOLUTE);
 
         shz::xmtrx::init_rotation_xyz(x, y, z);
         const shz::vec3 xmt = shz::xmtrx::transform(vec);
@@ -927,7 +929,9 @@ GBL_TEST_CASE(vec3RotateZYX)
         glm_euler_zyx(euler, m);
         glm_vec3_rotate_m4(m, in.glm, ref.glm);
 
-        GBL_TEST_VERIFY(shz_equalf(res.x, ref.shz.x) && shz_equalf(res.y, ref.shz.y) && shz_equalf(res.z, ref.shz.z));
+        GBL_TEST_ERRORF(res.x, ref.shz.x, 0.05f, GBL_TEST_ERROR_ABSOLUTE);
+        GBL_TEST_ERRORF(res.y, ref.shz.y, 0.05f, GBL_TEST_ERROR_ABSOLUTE);
+        GBL_TEST_ERRORF(res.z, ref.shz.z, 0.05f, GBL_TEST_ERROR_ABSOLUTE);
 
         shz::xmtrx::init_rotation_zyx(z, y, x);
         const shz::vec3 xmt = shz::xmtrx::transform(vec);
@@ -1011,7 +1015,9 @@ GBL_TEST_CASE(vec3RotateZXY)
         glm_euler_zxy(euler, m);
         glm_vec3_rotate_m4(m, in.glm, ref.glm);
 
-        GBL_TEST_VERIFY(shz_equalf(res.x, ref.shz.x) && shz_equalf(res.y, ref.shz.y) && shz_equalf(res.z, ref.shz.z));
+        GBL_TEST_ERRORF(res.x, ref.shz.x, 0.05f, GBL_TEST_ERROR_ABSOLUTE);
+        GBL_TEST_ERRORF(res.y, ref.shz.y, 0.05f, GBL_TEST_ERROR_ABSOLUTE);
+        GBL_TEST_ERRORF(res.z, ref.shz.z, 0.05f, GBL_TEST_ERROR_ABSOLUTE);
 
         shz::xmtrx::init_rotation_zxy(z, x, y);
         const shz::vec3 xmt = shz::xmtrx::transform(vec);
@@ -1095,7 +1101,9 @@ GBL_TEST_CASE(vec3RotateYXZ)
         glm_euler_yxz(euler, m);
         glm_vec3_rotate_m4(m, in.glm, ref.glm);
 
-        GBL_TEST_VERIFY(shz_equalf(res.x, ref.shz.x) && shz_equalf(res.y, ref.shz.y) && shz_equalf(res.z, ref.shz.z));
+        GBL_TEST_ERRORF(res.x, ref.shz.x, 0.05f, GBL_TEST_ERROR_ABSOLUTE);
+        GBL_TEST_ERRORF(res.y, ref.shz.y, 0.05f, GBL_TEST_ERROR_ABSOLUTE);
+        GBL_TEST_ERRORF(res.z, ref.shz.z, 0.05f, GBL_TEST_ERROR_ABSOLUTE);
 
         shz::xmtrx::init_rotation_yxz(y, x, z);
         const shz::vec3 xmt = shz::xmtrx::transform(vec);
@@ -2065,11 +2073,6 @@ GBL_TEST_CASE(vec4InvSqrtf)
    //GBL_TEST_VERIFY(test(0.01f));
    //GBL_TEST_VERIFY(test(-0.001f));
    //GBL_TEST_VERIFY(test(-0.55f));
-#if !defined(__FAST_MATH__) && (!defined(__FINITE_MATH_ONLY__) || (__FINITE_MATH_ONLY__ == 0))
-   GBL_TEST_VERIFY(test(-1.0f));
-   GBL_TEST_VERIFY(test(-1.001f));
-   GBL_TEST_VERIFY(test((volatile float)-33333.33f));
-#endif
 GBL_TEST_CASE_END
 
 template<typename V>

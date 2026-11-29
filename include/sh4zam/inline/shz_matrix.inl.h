@@ -118,28 +118,46 @@ SHZ_INLINE void shz_mat4x4_init_rotation_x_yz(shz_mat4x4_t* mat, float y, float 
 }
 
 SHZ_INLINE void shz_mat4x4_init_rotation_y_xz(shz_mat4x4_t* mat, float x, float z) SHZ_NOEXCEPT {
-    shz_xmtrx_init_rotation_y_xz(x, z);
-    shz_xmtrx_store_4x4(mat);
+#if SHZ_BACKEND == SHZ_SH4
+    shz_mat4x4_init_rotation_y_xz_sh4(mat, x, z);
+#else
+    shz_mat4x4_init_rotation_y_xz_sw(mat, x, z);
+#endif
 }
 
 SHZ_INLINE void shz_mat4x4_init_rotation_z_xy(shz_mat4x4_t* mat, float x, float y) SHZ_NOEXCEPT {
-    shz_xmtrx_init_rotation_z_xy(x, y);
-    shz_xmtrx_store_4x4(mat);
+#if SHZ_BACKEND == SHZ_SH4
+    shz_mat4x4_init_rotation_z_xy_sh4(mat, x, y);
+#else
+    shz_mat4x4_init_rotation_z_xy_sw(mat, x, y);
+#endif
 }
 
 SHZ_INLINE void shz_mat4x4_init_billboard_x(shz_mat4x4_t* mat, shz_vec3_t pos, shz_vec3_t eye) SHZ_NOEXCEPT {
-    shz_xmtrx_init_billboard_x(pos, eye);
-    shz_xmtrx_store_4x4(mat);
+    const shz_vec2_t d =
+        shz_vec2_normalize_or(shz_vec2_sub(shz_vec2_init(eye.y, eye.z),
+                                           shz_vec2_init(pos.y, pos.z)),
+                              shz_vec2_init(0.0f, 1.0f));
+
+    shz_mat4x4_init_rotation_x_yz(mat, d.x, d.y);
 }
 
 SHZ_INLINE void shz_mat4x4_init_billboard_y(shz_mat4x4_t* mat, shz_vec3_t pos, shz_vec3_t eye) SHZ_NOEXCEPT {
-    shz_xmtrx_init_billboard_y(pos, eye);
-    shz_xmtrx_store_4x4(mat);
+    const shz_vec2_t d =
+        shz_vec2_normalize_or(shz_vec2_sub(shz_vec2_init(eye.x, eye.z),
+                                           shz_vec2_init(pos.x, pos.z)),
+                              shz_vec2_init(0.0f, 1.0f));
+
+    shz_mat4x4_init_rotation_y_xz(mat, d.x, d.y);
 }
 
 SHZ_INLINE void shz_mat4x4_init_billboard_z(shz_mat4x4_t* mat, shz_vec3_t pos, shz_vec3_t eye) SHZ_NOEXCEPT {
-    shz_xmtrx_init_billboard_z(pos, eye);
-    shz_xmtrx_store_4x4(mat);
+    const shz_vec2_t d =
+        shz_vec2_normalize_or(shz_vec2_sub(shz_vec2_init(eye.x, eye.y),
+                                           shz_vec2_init(pos.x, pos.y)),
+                              shz_vec2_init(1.0f, 0.0f));
+
+    shz_mat4x4_init_rotation_z_xy(mat, d.x, d.y);
 }
 
 SHZ_INLINE void shz_mat4x4_init_rotation_xyz_u16(shz_mat4x4_t* mat, uint16_t xAngle, uint16_t yAngle, uint16_t zAngle) SHZ_NOEXCEPT {

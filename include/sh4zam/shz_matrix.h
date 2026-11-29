@@ -192,7 +192,6 @@ SHZ_INLINE void shz_mat4x4_init_rotation_x_yz(shz_mat4x4_t* mat, float y, float 
 /*! Initializes the given matrix to the rotation about the Y axis that turns local +Z toward the unit direction (\p x, 0, \p z).
 
     \warning (\p x, \p z) must be unit length.
-    \warning This routine clobbers XMTRX.
 
     \param  mat     The matrix to initialize.
     \param  x       X component of the unit direction.
@@ -205,7 +204,6 @@ SHZ_INLINE void shz_mat4x4_init_rotation_y_xz(shz_mat4x4_t* mat, float x, float 
 /*! Initializes the given matrix to the rotation about the Z axis that turns local +X toward the unit direction (\p x, \p y, 0).
 
     \warning (\p x, \p y) must be unit length.
-    \warning This routine clobbers XMTRX.
 
     \param  mat     The matrix to initialize.
     \param  x       X component of the unit direction.
@@ -219,7 +217,6 @@ SHZ_INLINE void shz_mat4x4_init_rotation_z_xy(shz_mat4x4_t* mat, float x, float 
 
     \note If \p eye lies on the X axis through \p pos, the facing direction is undefined and
           no rotation is applied, leaving local +Z unrotated.
-    \warning This routine clobbers XMTRX.
 
     \param  mat     The matrix to initialize.
     \param  pos     Position of the billboarded object, used only to compute the direction to \p eye.
@@ -233,7 +230,6 @@ SHZ_INLINE void shz_mat4x4_init_billboard_x(shz_mat4x4_t* mat, shz_vec3_t pos, s
 
     \note If \p eye lies on the Y axis through \p pos, the facing direction is undefined and
           no rotation is applied, leaving local +Z unrotated.
-    \warning This routine clobbers XMTRX.
 
     \param  mat     The matrix to initialize.
     \param  pos     Position of the billboarded object, used only to compute the direction to \p eye.
@@ -247,7 +243,6 @@ SHZ_INLINE void shz_mat4x4_init_billboard_y(shz_mat4x4_t* mat, shz_vec3_t pos, s
 
     \note If \p eye lies on the Z axis through \p pos, the facing direction is undefined and
           no rotation is applied, leaving local +X unrotated.
-    \warning This routine clobbers XMTRX.
 
     \param  mat     The matrix to initialize.
     \param  pos     Position of the billboarded object, used only to compute the direction to \p eye.

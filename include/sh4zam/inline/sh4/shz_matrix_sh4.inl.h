@@ -624,4 +624,78 @@ SHZ_INLINE void shz_mat4x4_init_rotation_x_yz_sh4(shz_mat4x4_t* m, float y, floa
       [m] "u" (m));
 }
 
+SHZ_INLINE void shz_mat4x4_init_rotation_y_xz_sh4(shz_mat4x4_t* m, float x, float z) SHZ_NOEXCEPT {
+    register float fr4 asm("fr4") = z;
+    register float fr5 asm("fr5") = x;
+    register float fr6 asm("fr6") = 0.0f;
+    register float fr7 asm("fr7") = 1.0f;
+
+    asm(R"(
+        add     #64, %[m]
+        fmov.s  fr7, @-%[m]
+        add     #-60, %[m]
+        pref    @%[m]
+        add     #60, %[m]
+        fmov.s  fr6, @-%[m]
+        fmov.s  fr6, @-%[m]
+        fmov.s  fr6, @-%[m]
+
+        fmov.s  fr6, @-%[m]
+        fmov.s  fr4, @-%[m]
+        fmov.s  fr6, @-%[m]
+        fmov.s  fr5, @-%[m]
+        fneg    fr5
+
+        fmov.s  fr6, @-%[m]
+        fmov.s  fr6, @-%[m]
+        fmov.s  fr7, @-%[m]
+        fmov.s  fr6, @-%[m]
+
+        fmov.s  fr6, @-%[m]
+        fmov.s  fr5, @-%[m]
+        fmov.s  fr6, @-%[m]
+        fmov.s  fr4, @-%[m]
+    )"
+    : "+f" (fr5), "=m" (*m)
+    : "f" (fr4), "f" (fr6), "f" (fr7),
+      [m] "u" (m));
+}
+
+SHZ_INLINE void shz_mat4x4_init_rotation_z_xy_sh4(shz_mat4x4_t* m, float x, float y) SHZ_NOEXCEPT {
+    register float fr4 asm("fr4") = -y;
+    register float fr5 asm("fr5") = x;
+    register float fr6 asm("fr6") = 0.0f;
+    register float fr7 asm("fr7") = 1.0f;
+
+    asm(R"(
+        add     #64, %[m]
+        fmov.s  fr7, @-%[m]
+        add     #-60, %[m]
+        pref    @%[m]
+        add     #60, %[m]
+        fmov.s  fr6, @-%[m]
+        fmov.s  fr6, @-%[m]
+        fmov.s  fr6, @-%[m]
+
+        fmov.s  fr6, @-%[m]
+        fmov.s  fr7, @-%[m]
+        fmov.s  fr6, @-%[m]
+        fmov.s  fr6, @-%[m]
+
+        fmov.s  fr6, @-%[m]
+        fmov.s  fr6, @-%[m]
+        fmov.s  fr5, @-%[m]
+        fmov.s  fr4, @-%[m]
+        fneg    fr4
+
+        fmov.s  fr6, @-%[m]
+        fmov.s  fr6, @-%[m]
+        fmov.s  fr4, @-%[m]
+        fmov.s  fr5, @-%[m]
+    )"
+    : "+f" (fr4), "=m" (*m)
+    : "f" (fr5), "f" (fr6), "f" (fr7),
+      [m] "u" (m));
+}
+
 #endif

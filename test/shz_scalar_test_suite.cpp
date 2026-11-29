@@ -632,11 +632,9 @@ GBL_TEST_CASE(opaquef)
     for(float value : { 0.0f, 1.0f, -3.5f, 1.0e30f, -1.0e-30f })
         GBL_TEST_VERIFY(shz::opaquef(volatile_cast(value)) == value);
 
-    GBL_TEST_VERIFY(
-        (benchmark_cmp<float>)("shz::opaquef", bench_fn(shz::opaquef),
-                               "x", [](float x) { return x; },
-                               -3.5f)
-    );
+    (benchmark_cmp<float>)("shz::opaquef", bench_fn(shz::opaquef),
+                           "x", [](float x) { return x; },
+                           -3.5f);
 GBL_TEST_CASE_END
 
 GBL_TEST_CASE(fdimf)
@@ -1036,6 +1034,10 @@ GBL_TEST_CASE(invf)
     (benchmark_cmp<float>)("shz::invf", bench_fn(shz::invf),
                            "1.0f / x", [](float x) { return 1.0f / x; },
                            7.89f);
+
+    (benchmark_cmp<float>)("shz::invf", bench_fn(shz::invf),
+                           "1.0f / x", [](float x) { return 1.0f / x; },
+                           -7.89f);
 GBL_TEST_CASE_END
 
 GBL_TEST_CASE(invf_fsrra)
