@@ -116,7 +116,7 @@ function writePage() {
 		'',
 		`Every number on this page was measured on a physical Dreamcast with the SH4 performance counters, using SH4ZAM ${data.version}'s own test scenario. Each SH4ZAM routine runs back-to-back, in the same test case, against the C code it replaces: newlib's libm, [cglm](https://github.com/recp/cglm), raymath, \`std::complex\`, KallistiOS, or a plain C loop.`,
 		'',
-		`The build used **${data.toolchain}** with a stock KallistiOS \`environ.sh\` (no \`-ffast-math\`, LTO or \`-mlra\`) and SH4ZAM's default CMake Release configuration, which compiles SH4ZAM and the references with \`${data.flags}\`. Speedup is reference cycles ÷ SH4ZAM cycles, so higher is better. **Cached** runs each call with warm caches; **uncached** flushes the instruction and operand caches before each call. Bold means at least 1.05× faster.`,
+		`The build used **${data.toolchain}** with a stock KallistiOS \`environ.sh\` (no \`-ffast-math\`, LTO or \`-mlra\`) and SH4ZAM's default CMake Release configuration, which compiles SH4ZAM and the references with \`${data.flags}\`. Speedup is reference cycles ÷ SH4ZAM cycles, so higher is better. **Cached** runs each call with warm caches; **uncached** flushes the instruction and operand caches before each call. Each cell gives the speedup, then SH4ZAM's cycles vs the reference's. Bold means at least 1.05× faster.`,
 		'',
 		`| | |`,
 		`|---|--:|`,
@@ -130,19 +130,22 @@ function writePage() {
 		'',
 	];
 
+	out.push('<div class="shz-bench">', '');
 	for (const api of API_ORDER) {
 		const sel = rows.filter((r) => r.api === api).sort((a, b) => b.cac - a.cac || b.unc - a.unc);
 		if (!sel.length) continue;
 		out.push(`## ${API_TITLE[api]}`, '', `Geometric mean: ${fmt(geomean(sel.map((r) => r.cac)))} cached, ${fmt(geomean(sel.map((r) => r.unc)))} uncached.`, '');
-		out.push('| Routine | Reference | Cached (cc) | Cached | Uncached (cc) | Uncached |', '|---|---|--:|--:|--:|--:|');
+		out.push('| Routine | Reference | Cached | Uncached |', '|---|---|--:|--:|');
 		for (const r of sel) {
 			const mod = modules.get(r.routine);
 			const name = mod ? `[\`${r.routine}()\`](/api/${mod}/${r.routine}/)` : `\`${r.routine}()\``;
 			const ref = r.reference.replace(/\|/g, '\\|');
-			out.push(`| ${name}${r.variant ? ` ${r.variant.replace(/\|/g, '\\|')}` : ''} | \`${ref}\` | ${r.shz_cached} vs ${r.ref_cached} | ${bold(fmt(r.cac), r.cac >= 1.05)} | ${r.shz_uncached} vs ${r.ref_uncached} | ${bold(fmt(r.unc), r.unc >= 1.05)} |`);
+			const cell = (x, s, ref) => `${bold(fmt(x), x >= 1.05)}<br/>${s} vs ${ref} cc`;
+			out.push(`| ${name}${r.variant ? ` ${r.variant.replace(/\|/g, '\\|')}` : ''} | \`${ref}\` | ${cell(r.cac, r.shz_cached, r.ref_cached)} | ${cell(r.unc, r.shz_uncached, r.ref_uncached)} |`);
 		}
 		out.push('');
 	}
+	out.push('</div>', '');
 	out.push('## Reproducing', '', 'Build the test scenario with `make tests` and run it on a Dreamcast with `make run`; the log prints every benchmark. `node scripts/gen-benchmarks.mjs import <log> <version> <toolchain> <flags>` in `doc/site` turns that log into this page\'s data. See [Testing and Contributing](/guides/testing-and-contributing/).', '');
 	fs.writeFileSync(PAGE, out.join('\n'));
 	console.log(`gen-benchmarks: ${rows.length} benchmarks -> ${path.relative(ROOT, PAGE)}`);

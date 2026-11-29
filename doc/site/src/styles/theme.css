@@ -198,6 +198,33 @@ nav.sidebar .group-label .large {
 	background: var(--shz-bg-2);
 }
 
+/* Benchmarks page: four-column tables that fit the content column */
+.shz-bench {
+	overflow-x: auto;
+}
+.shz-bench table {
+	display: table;
+	width: 100%;
+	font-size: var(--sl-text-xs);
+}
+.shz-bench th,
+.shz-bench td {
+	padding: 0.3rem 0.5rem;
+	vertical-align: top;
+}
+.shz-bench th:nth-child(n + 3),
+.shz-bench td:nth-child(n + 3) {
+	white-space: nowrap;
+	text-align: end;
+}
+.sl-markdown-content .shz-bench td code {
+	font-size: 0.9em;
+	overflow-wrap: normal;
+}
+.sl-markdown-content .shz-bench td:nth-child(2) code {
+	white-space: normal;
+}
+
 /* Code blocks (Expressive Code frames) */
 .expressive-code .frame {
 	box-shadow: none !important;
