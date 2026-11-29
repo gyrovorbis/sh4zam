@@ -289,6 +289,8 @@ SHZ_INLINE float shz_sqrtf(float x) SHZ_NOEXCEPT;
     \note The vector forms of this routine automatically handle optimal parallelization
           of this operation across multiple lanes.
 
+    \warning No division-by-zero protection: \p x == `0.0f` returns infinity.
+
     \param  x   The signed number to reciprocate.
     \returns    The approximated value `1.0f / x`.
 
@@ -306,6 +308,7 @@ SHZ_INLINE float shz_invf(float x) SHZ_NOEXCEPT;
           of this operation across multiple lanes.
 
     \warning The result value is always positive, regardless of the sign of \p x.
+    \warning No division-by-zero protection: \p x == `0.0f` returns infinity.
 
     \param  x   The unsigned number to reciprocate.
     \returns    The approximated value `1.0f / fabsf(x)`.
@@ -321,6 +324,9 @@ SHZ_INLINE float shz_invf_fsrra(float x) SHZ_NOEXCEPT;
 
     \note The vector forms of this routine automatically handle optimal parallelization
           of this operation across multiple lanes.
+
+    \warning No division-by-zero protection: \p denom == `0.0f` returns infinity,
+             or NaN when \p num is also `0.0f`.
 
     \param  num     Numerator to divide into.
     \param  denom   Signed denominoator to divide by.
@@ -339,6 +345,8 @@ SHZ_INLINE float shz_divf(float num, float denom) SHZ_NOEXCEPT;
           of this operation across multiple lanes.
 
     \warning The denominator is treated as though it were an unsigned value.
+    \warning No division-by-zero protection: \p denom == `0.0f` returns infinity,
+             or NaN when \p num is also `0.0f`.
 
     \param  num     Numerator to divide into.
     \param  denom   Unsigned denominoator to divide by.
@@ -378,10 +386,38 @@ SHZ_INLINE float shz_mag_sqr4f(float x, float y, float z, float w) SHZ_NOEXCEPT;
     @{
 */
 
-//! Fast approximation for raising 2 to a floating-point power.
+/*! Fast approximation for raising 2 to a floating-point power.
+
+    \note Measured maximum relative error: 5.7% over the full domain.
+    \note \p p is clamped to [-126.0f, 128.0f] before evaluation.
+
+    \sa shz_expf(), shz_powf()
+*/
 SHZ_INLINE float shz_pow2f(float p) SHZ_NOEXCEPT;
 
-//! Fast approximation for C's powf().
+/*! Fast approximation for C's powf().
+
+    Computed as shz_pow2f(\p p * shz_log2f(\p x)), so the error of shz_log2f() is scaled
+    by \p p and grows with |\p p|.
+
+    \note Measured maximum relative error for \p x in [0.001f, 1000.0f]:
+
+    | \|p\|  | Max relative error |
+    |-------|--------------------|
+    | 0.25  | 3.9%               |
+    | 0.5   | 4.4%               |
+    | 1     | 5.7%               |
+    | 2     | 8.6%               |
+    | 3     | 11.5%              |
+    | 4     | 17.2%              |
+    | 8     | 40.1%              |
+    | 16    | 86.0%              |
+
+    \warning \p x must be positive. Results are not exact for exact inputs:
+              shz_powf(1.0f, \p p) is only `1.0f` when \p p is `1.0f`.
+
+    \sa shz_powif(), shz_pow2f(), shz_log2f()
+*/
 SHZ_INLINE float shz_powf(float x, float p) SHZ_NOEXCEPT;
 
 /*! Raises \p x to the integer power \p n, using exponentiation by squaring.
@@ -400,19 +436,51 @@ SHZ_INLINE float shz_powf(float x, float p) SHZ_NOEXCEPT;
 */
 SHZ_INLINE float shz_powif(float x, int n) SHZ_NOEXCEPT;
 
-//! Fast approximation of POSIX's pow10f().
+/*! Fast approximation of POSIX's pow10f().
+
+    \note Measured maximum relative error: 3.9% for \p x in [-37.0f, 38.0f].
+
+    \sa shz_pow2f(), shz_expf()
+*/
 SHZ_INLINE float shz_pow10f(float x) SHZ_NOEXCEPT;
 
-//! Fast approximation for C's log2f().
+/*! Fast approximation for C's log2f().
+
+    \note Measured maximum absolute error: 0.0573 over all positive normal floats.
+           Exact powers of two are not exact: shz_log2f(1.0f) returns ~0.0573f.
+
+    \warning \p x must be positive.
+
+    \sa shz_logf(), shz_log10f(), shz_powf()
+*/
 SHZ_INLINE float shz_log2f(float x) SHZ_NOEXCEPT;
 
-//! Fast approximation for C's logf().
+/*! Fast approximation for C's logf().
+
+    \note Measured maximum absolute error: 0.0397 over all positive normal floats.
+
+    \warning \p x must be positive.
+
+    \sa shz_log2f(), shz_log10f()
+*/
 SHZ_INLINE float shz_logf(float x) SHZ_NOEXCEPT;
 
-//! Fast approximation for C's log10f().
+/*! Fast approximation for C's log10f().
+
+    \note Measured maximum absolute error: 0.0173 over all positive normal floats.
+
+    \warning \p x must be positive.
+
+    \sa shz_log2f(), shz_logf()
+*/
 SHZ_INLINE float shz_log10f(float x) SHZ_NOEXCEPT;
 
-//! Fast approximation for C's expf().
+/*! Fast approximation for C's expf().
+
+    \note Measured maximum relative error: 3.9% for \p p in [-87.0f, 88.0f].
+
+    \sa shz_pow2f(), shz_expm1f()
+*/
 SHZ_INLINE float shz_expf(float p) SHZ_NOEXCEPT;
 
 //! Fast approximation for C's expm1f().
