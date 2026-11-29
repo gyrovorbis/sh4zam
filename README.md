@@ -4,7 +4,7 @@
   </a>
   <h3 align="center"><strong>SH4ZAM!</strong></h3>
   <p align="center">
-    Fast math library for the Sega Dreamcast's SH4 CPU
+    Fast math library for the Sega Dreamcast's SH4 CPU, and everywhere else
     <br />
     <a href="http://sh4zam.com"><strong>Explore the docs »</strong></a>
     <br />
@@ -20,6 +20,8 @@
 
 # Overview
 `SH4ZAM` is a hand-optimized, general-purpose math and linear algebra library for harnessing the floating-point power of the SH4 processor in the Sega Dreamcast. It originally began as a collection of inline assembly routines developed specifically to accelerate the math in the Grand Theft Auto 3 and Vice City DC ports. These routines, along with many others from various contributors, have been separated and combined into a single standalone library, which can be leveraged to bring gainz to the Dreamcast and SuperH communities at large.
+
+Since then, SH4ZAM has grown into a complete, general-purpose math library in the same vein as [cglm](https://github.com/recp/cglm) and [raymath](https://github.com/raysan5/raylib/blob/master/src/raymath.h), with scalar, trig, vector, matrix, quaternion, complex and memory APIs. The Dreamcast is still its home and its first priority: every routine is optimized for the SH4 and benchmarked on real hardware. But a portable C back-end implements the entire API, so the same code also builds and runs on Linux, Windows, macOS, WebAssembly and more. See [Platforms](#platforms).
 
 # Features
 - Dual, modern, interoperable C11 and C++17 APIs
@@ -42,6 +44,40 @@
 - **XMTRX** API for manipulating 4x4 back-bank of FP registers
 - **Complex** and imaginary math API, including accelerated FFT
 - **Memory** routines (memcpy(), memset(), memmove(), etc)
+
+# Platforms
+SH4ZAM is tuned for the Dreamcast, but it is not Dreamcast-only. It uses the same headers and the same API on every platform, with no configuration necessary. The back-end is chosen automatically at compile time:
+
+Back-end | Used when                                                       | Notes
+---------|-----------------------------------------------------------------|------
+SH4      | Building for SH4 in single-precision FPU mode (`-m4-single`, `-m4-single-only`) | Hand-optimized inline assembly, the reason SH4ZAM exists.
+SW       | Every other target, including SH4 in double-precision mode       | Portable C implementation of the entire API.
+SPU      | Building for the Cell Broadband Engine's SPU                     | Experimental and partial. Currently covers part of the vector API; everything else falls back to SW.
+
+You can call SH4ZAM unconditionally in a cross-platform codebase. There is no need for `#ifdef` blocks or a separate fallback for non-Dreamcast builds, because the SW back-end already is that fallback. For example, [Meese Engine](https://meese4.github.io/) uses it on the GameCube.
+
+## Continuous Integration
+Every commit is built and the full unit test suite is run on the following platforms:
+
+Platform      | Compiler                    | Back-end
+--------------|-----------------------------|---------
+Dreamcast     | SH-GCC (KallistiOS)         | SH4, tested on physical hardware
+Linux         | GCC                         | SW
+Linux         | Clang                       | SW
+Windows       | MSVC                        | SW
+Windows       | MinGW-w64 GCC               | SW
+macOS         | Apple Clang                 | SW
+WebAssembly   | Emscripten, run under Node.js | SW
+
+Any other platform with a C11 or C++17 compiler should work through the SW back-end. If it doesn't, please [open an issue](https://github.com/gyrovorbis/sh4zam/issues).
+
+## Language Standards
+Language | Minimum                | Preferred
+---------|------------------------|----------
+C        | GNU C11 (`-std=gnu11`) | GNU C23 (`-std=gnu23`)
+C++      | C++17 (`-std=gnu++17`) | C++23 (`-std=gnu++23`)
+
+GNU extensions are required for C on GCC and Clang. Newer standards enable extra API features: C++20 adds `std::bit_cast`-based conversions, and C++23 adds `operator[]` and `operator<=>` on the vector, quaternion, matrix and complex types.
 
 # Usage
 
@@ -164,6 +200,15 @@ Project                                                   | Description
 [Diddy Kong Racing DC](https://github.com/Bruceleeto/Diddy-Kong-Racing) | Rare's renowned N64 kart racer, ported to the DC. SH4ZAMed to all hell for gainz.
 [World of Warcraft DC](https://github.com/cypressru/WoWDC) | WoW DC port by CYPRESS, with SH4ZAM-based math gainz.
 [Resident Evil 4 DC](https://github.com/lamb2k/re4dc) | lamb2k's RE4 port to DC, features a build flag SH4ZAM-ing TnL.
+[Sonic Adventure](https://github.com/reshaped/sonic-adventure) | Reshaped's full decomp of SADC, can override Ninja math with SH4ZAM.
+[Sonic Adventure 2](https://github.com/reshaped/sonic-adventure-2) | Reshaped's full decompilation of SA2DC, can override Ninja math with SH4ZAM.
+[FrNES](https://github.com/maslevin/FrNES) | Maslevin's FrNES DC port; uses SH4ZAM XMTRX + FFT APIs for audio processing.
+[SH4DER-PVR](https://github.com/JiltedValkyrie/SH4DER-PVR) | Jilted Valkyrie's DC graphics pipeline library, uses SH4ZAM for math.
+[Balatro](https://www.youtube.com/watch?v=xvFDMIq4j2U) | DC port by Espouaisso, using SH4ZAM for math.
+[Scud Race](https://www.youtube.com/watch?v=zrLSY8KUcjY) | Christian Fernando Perucchi's DC port uses SH4ZAM + SH4DER-PVR for effects.
+[Final Fantasy X](https://www.youtube.com/watch?v=ccAMXXQWPpo) | SpecialK's DC port of the PS2 exclusive, using SH4ZAM for FPS GAINZ.
+[Halo DCE](https://www.youtube.com/watch?v=g1uwqZxtitE&t=485s) | Jilted Valkyrie's insane Halo: Dreamcast Evolved port is SH4ZAM'd up.
+[Global Rally Overdrive](https://www.youtube.com/watch?v=9nQG_IkO_B0) | Freakdave's incredibly ambitious DC racing homebrew, SH4ZAM accelerated.
 
 # Conventions
 The following conventions are used throughout the API by default, unless otherwise specified:

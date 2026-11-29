@@ -40,7 +40,7 @@ export default defineConfig({
 		}),
 		starlight({
 			title: 'SH4ZAM!',
-			description: "Fast math library for the Sega Dreamcast's SH4 CPU.",
+			description: "Fast math library for the Sega Dreamcast's SH4 CPU, and everywhere else.",
 			defaultLocale: 'root',
 			locales: { root: { label: 'English', lang: 'en' } },
 			favicon: '/favicon.svg',

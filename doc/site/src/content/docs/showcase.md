@@ -27,6 +27,17 @@ The following projects have been successfully accelerated with SH4ZAM and make g
 | [Monkey Ball DC](https://www.youtube.com/watch?v=277AUBanFAQ) | Reimplementation of Monkey Ball using GameCube assets from Super MB. |
 | [Elias Daler Work](https://www.youtube.com/watch?v=8S58Di7aMEk) | Renowned PS1 homebrew dev uses SH4ZAM for his beautiful DC experiments. |
 | [Diddy Kong Racing DC](https://github.com/Bruceleeto/Diddy-Kong-Racing) | Rare's renowned N64 kart racer, ported to the DC. SH4ZAMed to all hell for gainz. |
+| [World of Warcraft DC](https://github.com/cypressru/WoWDC) | WoW DC port by CYPRESS, with SH4ZAM-based math gainz. |
+| [Resident Evil 4 DC](https://github.com/lamb2k/re4dc) | lamb2k's RE4 port to DC, features a build flag SH4ZAM-ing TnL. |
+| [Sonic Adventure](https://github.com/reshaped/sonic-adventure) | Reshaped's full decomp of SADC, can override Ninja math with SH4ZAM. |
+| [Sonic Adventure 2](https://github.com/reshaped/sonic-adventure-2) | Reshaped's full decompilation of SA2DC, can override Ninja math with SH4ZAM. |
+| [FrNES](https://github.com/maslevin/FrNES) | Maslevin's FrNES DC port; uses SH4ZAM XMTRX + FFT APIs for audio processing. |
+| [SH4DER-PVR](https://github.com/JiltedValkyrie/SH4DER-PVR) | Jilted Valkyrie's DC graphics pipeline library, uses SH4ZAM for math. |
+| [Balatro](https://www.youtube.com/watch?v=xvFDMIq4j2U) | DC port by Espouaisso, using SH4ZAM for math. |
+| [Scud Race](https://www.youtube.com/watch?v=zrLSY8KUcjY) | Christian Fernando Perucchi's DC port uses SH4ZAM + SH4DER-PVR for effects. |
+| [Final Fantasy X](https://www.youtube.com/watch?v=ccAMXXQWPpo) | SpecialK's DC port of the PS2 exclusive, using SH4ZAM for FPS GAINZ. |
+| [Halo DCE](https://www.youtube.com/watch?v=g1uwqZxtitE&t=485s) | Jilted Valkyrie's insane Halo: Dreamcast Evolved port is SH4ZAM'd up. |
+| [Global Rally Overdrive](https://www.youtube.com/watch?v=9nQG_IkO_B0) | Freakdave's incredibly ambitious DC racing homebrew, SH4ZAM accelerated. |
 
 ## Examples in the repo
 

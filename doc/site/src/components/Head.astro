@@ -16,7 +16,7 @@ const MODULE_TITLES: Record<string, string> = {
 const isHome = entry.id === 'index' || entry.id === '';
 const parts = entry.id.split('/');
 const title = isHome
-	? "SH4ZAM! – Fast math library for the Sega Dreamcast's SH4 CPU"
+	? "SH4ZAM! – Fast math library for the Sega Dreamcast's SH4 CPU, and everywhere else"
 	: parts[0] === 'api' && parts.length === 3
 		? `${entry.data.title} – ${MODULE_TITLES[parts[1]] ?? parts[1]} – SH4ZAM`
 		: `${entry.data.title} – SH4ZAM`;
@@ -30,7 +30,7 @@ const software = {
 	'@id': `${siteBase}/#software`,
 	name: 'SH4ZAM',
 	alternateName: 'SH4ZAM!',
-	description: "Fast math library for the Sega Dreamcast's SH4 CPU.",
+	description: "Fast math library for the Sega Dreamcast's SH4 CPU, and everywhere else.",
 	codeRepository: upstream.repo,
 	programmingLanguage: ['C', 'C++'],
 	runtimePlatform: 'Sega Dreamcast (SH4)',
