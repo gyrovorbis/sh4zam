@@ -15,8 +15,18 @@
     ·
     Multiplatform
   </p>
+  <p align="center">
+    <a href="https://github.com/gyrovorbis/sh4zam/releases/latest"><img src="https://img.shields.io/github/v/release/gyrovorbis/sh4zam?color=brightgreen" alt="Release"></a>
+    <a href="LICENSE"><img src="https://img.shields.io/github/license/gyrovorbis/sh4zam" alt="License: MIT"></a>
+    <a href="https://sh4zam.com"><img src="https://img.shields.io/badge/docs-sh4zam.com-blue" alt="Docs"></a>
+    <a href="https://github.com/gyrovorbis/sh4zam/stargazers"><img src="https://img.shields.io/github/stars/gyrovorbis/sh4zam?style=flat" alt="Stars"></a>
+    <a href="https://discord.gg/G2Ay9kxec2"><img src="https://img.shields.io/badge/chat-%23sh4zam-5865F2?logo=discord&logoColor=white" alt="Discord"></a>
+    <br />
+    <img src="https://img.shields.io/badge/C-11%20%7C%2017%20%7C%2023-informational" alt="C11 | C17 | C23">
+    <img src="https://img.shields.io/badge/C%2B%2B-17%20%7C%2020%20%7C%2023-informational" alt="C++17 | C++20 | C++23">
+    <img src="https://img.shields.io/badge/platforms-Dreamcast%20%7C%20Linux%20%7C%20Windows%20%7C%20macOS%20%7C%20WASM-orange" alt="Platforms">
+  </p>
 </div>
-<hr>
 
 # Overview
 `SH4ZAM` is a hand-optimized, general-purpose math and linear algebra library for harnessing the floating-point power of the SH4 processor in the Sega Dreamcast. It originally began as a collection of inline assembly routines developed specifically to accelerate the math in the Grand Theft Auto 3 and Vice City DC ports. These routines, along with many others from various contributors, have been separated and combined into a single standalone library, which can be leveraged to bring gainz to the Dreamcast and SuperH communities at large.
