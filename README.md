@@ -219,6 +219,7 @@ Project                                                   | Description
 [Final Fantasy X](https://www.youtube.com/watch?v=ccAMXXQWPpo) | SpecialK's DC port of the PS2 exclusive, using SH4ZAM for FPS GAINZ.
 [Halo DCE](https://www.youtube.com/watch?v=g1uwqZxtitE&t=485s) | Jilted Valkyrie's insane Halo: Dreamcast Evolved port is SH4ZAM'd up.
 [Global Rally Overdrive](https://www.youtube.com/watch?v=9nQG_IkO_B0) | Freakdave's incredibly ambitious DC racing homebrew, SH4ZAM accelerated.
+[DreamKarts](https://github.com/richstokes/dreamcast-homebrew) | Mario Kart-style racer with online play, using SH4ZAM XMTRX transforms.
 
 # Conventions
 The following conventions are used throughout the API by default, unless otherwise specified:

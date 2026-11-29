@@ -69,7 +69,7 @@ const index = JSON.parse(read(path.join(DIST, 'api/index.json')));
 const START = ['for-agents', 'cheatsheet', 'concepts/naming-and-suffixes', 'concepts/conventions', 'concepts/xmtrx', 'guides/matrix-transforms', 'guides/interop', 'guides/getting-started'].map(page);
 const GUIDES = ['guides/getting-started', 'guides/install-kallistios', 'guides/install-cmake', 'guides/using-in-a-project', 'guides/interop', 'guides/matrix-transforms', 'guides/optimization', 'guides/examples', 'guides/testing-and-contributing'].map(page);
 const CONCEPTS = ['concepts/architecture', 'concepts/naming-and-suffixes', 'concepts/types-and-layout', 'concepts/conventions', 'concepts/xmtrx', 'concepts/sh4-fpu', 'concepts/c-and-cpp', 'concepts/backends'].map(page);
-const MORE = ['showcase', 'resources', 'community', 'contributing', 'changelog'].map(page);
+const MORE = ['benchmarks', 'showcase', 'resources', 'community', 'contributing', 'changelog'].map(page);
 
 const llms = [
 	'# SH4ZAM',

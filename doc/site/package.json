@@ -4,10 +4,10 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "predev": "node scripts/gen-api.mjs",
+    "predev": "node scripts/gen-api.mjs && node scripts/gen-benchmarks.mjs",
     "dev": "astro dev",
-    "gen": "node scripts/gen-api.mjs",
-    "prebuild": "node scripts/gen-api.mjs",
+    "gen": "node scripts/gen-api.mjs && node scripts/gen-benchmarks.mjs",
+    "prebuild": "node scripts/gen-api.mjs && node scripts/gen-benchmarks.mjs",
     "build": "astro build && node scripts/gen-llms.mjs",
     "preview": "astro preview",
     "check": "node scripts/check-ai.mjs",

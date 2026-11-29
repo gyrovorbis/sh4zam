@@ -112,7 +112,7 @@ export default defineConfig({
 				},
 				{
 					label: 'More',
-					items: ['showcase', 'resources', 'community', 'contributing', 'changelog', 'for-agents'],
+					items: ['benchmarks', 'showcase', 'resources', 'community', 'contributing', 'changelog', 'for-agents'],
 				},
 			],
 		}),

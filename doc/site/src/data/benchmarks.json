@@ -1,0 +1,4297 @@
+{
+	"version": "v0.11.0",
+	"toolchain": "GCC 15.2.0",
+	"flags": "-O3 -m4-single -ml -mfsrra -mfsca",
+	"rows": [
+		{
+			"api": "scalar",
+			"routine": "shz_fminf",
+			"variant": "",
+			"reference": "fminf",
+			"shz_cached": 13,
+			"ref_cached": 72,
+			"shz_uncached": 31,
+			"ref_uncached": 208
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_fmaxf",
+			"variant": "",
+			"reference": "fmaxf",
+			"shz_cached": 13,
+			"ref_cached": 71,
+			"shz_uncached": 31,
+			"ref_uncached": 227
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_equalf",
+			"variant": "",
+			"reference": "fabsf(a - b) < eps || rel",
+			"shz_cached": 27,
+			"ref_cached": 87,
+			"shz_uncached": 52,
+			"ref_uncached": 267
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_equalf_abs",
+			"variant": "",
+			"reference": "fabsf(a - b) < eps",
+			"shz_cached": 16,
+			"ref_cached": 16,
+			"shz_uncached": 32,
+			"ref_uncached": 32
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_equalf_rel",
+			"variant": "",
+			"reference": "fabsf(a - b) < eps * max",
+			"shz_cached": 21,
+			"ref_cached": 81,
+			"shz_uncached": 45,
+			"ref_uncached": 261
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_floorf",
+			"variant": "",
+			"reference": "floorf",
+			"shz_cached": 24,
+			"ref_cached": 43,
+			"shz_uncached": 46,
+			"ref_uncached": 160
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_ceilf",
+			"variant": "",
+			"reference": "ceilf",
+			"shz_cached": 23,
+			"ref_cached": 35,
+			"shz_uncached": 46,
+			"ref_uncached": 144
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_roundf",
+			"variant": "",
+			"reference": "roundf",
+			"shz_cached": 39,
+			"ref_cached": 40,
+			"shz_uncached": 92,
+			"ref_uncached": 114
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_roundf",
+			"variant": "|x| >= 2^23",
+			"reference": "roundf",
+			"shz_cached": 33,
+			"ref_cached": 32,
+			"shz_uncached": 115,
+			"ref_uncached": 113
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_truncf",
+			"variant": "",
+			"reference": "truncf",
+			"shz_cached": 19,
+			"ref_cached": 35,
+			"shz_uncached": 34,
+			"ref_uncached": 112
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_truncf",
+			"variant": "|x| >= 2^23",
+			"reference": "truncf",
+			"shz_cached": 14,
+			"ref_cached": 31,
+			"shz_uncached": 31,
+			"ref_uncached": 112
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_remainderf",
+			"variant": "",
+			"reference": "remainderf",
+			"shz_cached": 60,
+			"ref_cached": 287,
+			"shz_uncached": 144,
+			"ref_uncached": 716
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_remainderf",
+			"variant": "|q| >= 4096",
+			"reference": "remainderf",
+			"shz_cached": 189,
+			"ref_cached": 513,
+			"shz_uncached": 406,
+			"ref_uncached": 982
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_fmodf",
+			"variant": "",
+			"reference": "fmodf",
+			"shz_cached": 53,
+			"ref_cached": 104,
+			"shz_uncached": 112,
+			"ref_uncached": 408
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_fmodf",
+			"variant": "|q| >= 4096",
+			"reference": "fmodf",
+			"shz_cached": 166,
+			"ref_cached": 317,
+			"shz_uncached": 323,
+			"ref_uncached": 628
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_remquof",
+			"variant": "",
+			"reference": "remquof",
+			"shz_cached": 102,
+			"ref_cached": 137,
+			"shz_uncached": 268,
+			"ref_uncached": 526
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_clampf",
+			"variant": "",
+			"reference": "glm_clamp",
+			"shz_cached": 16,
+			"ref_cached": 16,
+			"shz_uncached": 35,
+			"ref_uncached": 35
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_normalizef",
+			"variant": "",
+			"reference": "raymath Normalize",
+			"shz_cached": 25,
+			"ref_cached": 25,
+			"shz_uncached": 58,
+			"ref_uncached": 44
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_normalizef_fsrra",
+			"variant": "",
+			"reference": "raymath Normalize",
+			"shz_cached": 24,
+			"ref_cached": 25,
+			"shz_uncached": 41,
+			"ref_uncached": 44
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_remapf",
+			"variant": "",
+			"reference": "raymath Remap",
+			"shz_cached": 30,
+			"ref_cached": 30,
+			"shz_uncached": 62,
+			"ref_uncached": 48
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_remapf_fsrra",
+			"variant": "",
+			"reference": "raymath Remap",
+			"shz_cached": 29,
+			"ref_cached": 30,
+			"shz_uncached": 47,
+			"ref_uncached": 48
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_wrapf",
+			"variant": "",
+			"reference": "raymath Wrap",
+			"shz_cached": 70,
+			"ref_cached": 61,
+			"shz_uncached": 141,
+			"ref_uncached": 193
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_wrapf_fsrra",
+			"variant": "",
+			"reference": "raymath Wrap",
+			"shz_cached": 61,
+			"ref_cached": 61,
+			"shz_uncached": 113,
+			"ref_uncached": 193
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_fractf",
+			"variant": "",
+			"reference": "x - floorf(x)",
+			"shz_cached": 29,
+			"ref_cached": 49,
+			"shz_uncached": 51,
+			"ref_uncached": 146
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_signf",
+			"variant": "",
+			"reference": "glm_signf",
+			"shz_cached": 15,
+			"ref_cached": 17,
+			"shz_uncached": 30,
+			"ref_uncached": 32
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_saturatef",
+			"variant": "",
+			"reference": "glm_clamp_zo",
+			"shz_cached": 15,
+			"ref_cached": 15,
+			"shz_uncached": 30,
+			"ref_uncached": 30
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_fabsf",
+			"variant": "",
+			"reference": "fabsf",
+			"shz_cached": 10,
+			"ref_cached": 10,
+			"shz_uncached": 30,
+			"ref_uncached": 30
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_copysignf",
+			"variant": "",
+			"reference": "copysignf",
+			"shz_cached": 13,
+			"ref_cached": 13,
+			"shz_uncached": 30,
+			"ref_uncached": 30
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_fmaf",
+			"variant": "",
+			"reference": "fmaf",
+			"shz_cached": 13,
+			"ref_cached": 13,
+			"shz_uncached": 35,
+			"ref_uncached": 35
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_fdimf",
+			"variant": "",
+			"reference": "fdimf",
+			"shz_cached": 15,
+			"ref_cached": 72,
+			"shz_uncached": 48,
+			"ref_uncached": 229
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_hypotf",
+			"variant": "",
+			"reference": "hypotf",
+			"shz_cached": 36,
+			"ref_cached": 366,
+			"shz_uncached": 72,
+			"ref_uncached": 821
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_hypotf",
+			"variant": "|x| + |y| > 2^62",
+			"reference": "hypotf",
+			"shz_cached": 50,
+			"ref_cached": 432,
+			"shz_uncached": 118,
+			"ref_uncached": 941
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_cbrtf",
+			"variant": "",
+			"reference": "cbrtf",
+			"shz_cached": 73,
+			"ref_cached": 106,
+			"shz_uncached": 129,
+			"ref_uncached": 238
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_cbrtf",
+			"variant": "|x| >= 2^126",
+			"reference": "cbrtf",
+			"shz_cached": 73,
+			"ref_cached": 106,
+			"shz_uncached": 129,
+			"ref_uncached": 238
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_cbrtf",
+			"variant": "|x| < 2^-110",
+			"reference": "cbrtf",
+			"shz_cached": 73,
+			"ref_cached": 106,
+			"shz_uncached": 129,
+			"ref_uncached": 238
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_lerpf",
+			"variant": "",
+			"reference": "glm_lerp",
+			"shz_cached": 15,
+			"ref_cached": 15,
+			"shz_uncached": 37,
+			"ref_uncached": 37
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_barycentric_lerpf",
+			"variant": "",
+			"reference": "a * w + b * u + c * v",
+			"shz_cached": 26,
+			"ref_cached": 23,
+			"shz_uncached": 48,
+			"ref_uncached": 40
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_quadratic_roots",
+			"variant": "",
+			"reference": "quadratic formula",
+			"shz_cached": 56,
+			"ref_cached": 57,
+			"shz_uncached": 108,
+			"ref_uncached": 104
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_randf",
+			"variant": "",
+			"reference": "rand() / RAND_MAX",
+			"shz_cached": 23,
+			"ref_cached": 49,
+			"shz_uncached": 50,
+			"ref_uncached": 233
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_randf_range",
+			"variant": "",
+			"reference": "min + (max - min) * rand() / RAND_MAX",
+			"shz_cached": 26,
+			"ref_cached": 55,
+			"shz_uncached": 54,
+			"ref_uncached": 231
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_stepf",
+			"variant": "",
+			"reference": "glm_step",
+			"shz_cached": 13,
+			"ref_cached": 13,
+			"shz_uncached": 31,
+			"ref_uncached": 31
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_smoothstepf",
+			"variant": "",
+			"reference": "glm_smoothstep",
+			"shz_cached": 49,
+			"ref_cached": 39,
+			"shz_uncached": 86,
+			"ref_uncached": 59
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_smoothstepf_safe",
+			"variant": "",
+			"reference": "glm_smoothstep",
+			"shz_cached": 42,
+			"ref_cached": 39,
+			"shz_uncached": 84,
+			"ref_uncached": 59
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_inv_sqrtf_fsrra",
+			"variant": "",
+			"reference": "1.0f / sqrtf",
+			"shz_cached": 15,
+			"ref_cached": 61,
+			"shz_uncached": 30,
+			"ref_uncached": 234
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_inv_sqrtf",
+			"variant": "",
+			"reference": "1.0f / sqrtf",
+			"shz_cached": 17,
+			"ref_cached": 61,
+			"shz_uncached": 32,
+			"ref_uncached": 234
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_sqrtf_fsrra",
+			"variant": "",
+			"reference": "sqrtf",
+			"shz_cached": 20,
+			"ref_cached": 49,
+			"shz_uncached": 35,
+			"ref_uncached": 206
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_sqrtf_fsrra",
+			"variant": "×4",
+			"reference": "sqrtf x4",
+			"shz_cached": 39,
+			"ref_cached": 169,
+			"shz_uncached": 69,
+			"ref_uncached": 372
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_sqrtf_fsrra_safe",
+			"variant": "",
+			"reference": "sqrtf",
+			"shz_cached": 20,
+			"ref_cached": 49,
+			"shz_uncached": 35,
+			"ref_uncached": 206
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_sqrtf",
+			"variant": "",
+			"reference": "sqrtf",
+			"shz_cached": 19,
+			"ref_cached": 49,
+			"shz_uncached": 34,
+			"ref_uncached": 206
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_invf",
+			"variant": "",
+			"reference": "1.0f / x",
+			"shz_cached": 18,
+			"ref_cached": 20,
+			"shz_uncached": 33,
+			"ref_uncached": 35
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_invf",
+			"variant": "",
+			"reference": "1.0f / x",
+			"shz_cached": 21,
+			"ref_cached": 20,
+			"shz_uncached": 46,
+			"ref_uncached": 35
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_invf_fsrra",
+			"variant": "",
+			"reference": "1.0f / x",
+			"shz_cached": 17,
+			"ref_cached": 20,
+			"shz_uncached": 32,
+			"ref_uncached": 35
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_divf",
+			"variant": "+denom",
+			"reference": "num / denom",
+			"shz_cached": 21,
+			"ref_cached": 21,
+			"shz_uncached": 36,
+			"ref_uncached": 37
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_divf",
+			"variant": "-denom",
+			"reference": "num / denom",
+			"shz_cached": 22,
+			"ref_cached": 21,
+			"shz_uncached": 48,
+			"ref_uncached": 37
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_divf_fsrra",
+			"variant": "",
+			"reference": "num / denom",
+			"shz_cached": 20,
+			"ref_cached": 21,
+			"shz_uncached": 36,
+			"ref_uncached": 37
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_dot6f",
+			"variant": "",
+			"reference": "x1 * x2 + y1 * y2 + z1 * z2",
+			"shz_cached": 23,
+			"ref_cached": 20,
+			"shz_uncached": 42,
+			"ref_uncached": 39
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_dot8f",
+			"variant": "",
+			"reference": "x1 * x2 + y1 * y2 + z1 * z2 + w1 * w2",
+			"shz_cached": 22,
+			"ref_cached": 22,
+			"shz_uncached": 89,
+			"ref_uncached": 89
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_mag_sqr3f",
+			"variant": "",
+			"reference": "x * x + y * y + z * z",
+			"shz_cached": 20,
+			"ref_cached": 17,
+			"shz_uncached": 39,
+			"ref_uncached": 36
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_mag_sqr4f",
+			"variant": "",
+			"reference": "x * x + y * y + z * z + w * w",
+			"shz_cached": 20,
+			"ref_cached": 20,
+			"shz_uncached": 41,
+			"ref_uncached": 41
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_pow2f",
+			"variant": "",
+			"reference": "exp2f",
+			"shz_cached": 25,
+			"ref_cached": 543,
+			"shz_uncached": 46,
+			"ref_uncached": 1525
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_powf",
+			"variant": "",
+			"reference": "powf",
+			"shz_cached": 35,
+			"ref_cached": 547,
+			"shz_uncached": 62,
+			"ref_uncached": 1493
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_powif",
+			"variant": "",
+			"reference": "__builtin_powif",
+			"shz_cached": 37,
+			"ref_cached": 41,
+			"shz_uncached": 73,
+			"ref_uncached": 117
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_pow10f",
+			"variant": "",
+			"reference": "powf(10.0f, x)",
+			"shz_cached": 31,
+			"ref_cached": 494,
+			"shz_uncached": 60,
+			"ref_uncached": 1578
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_log2f",
+			"variant": "",
+			"reference": "log2f",
+			"shz_cached": 15,
+			"ref_cached": 179,
+			"shz_uncached": 30,
+			"ref_uncached": 746
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_logf",
+			"variant": "",
+			"reference": "logf",
+			"shz_cached": 18,
+			"ref_cached": 159,
+			"shz_uncached": 33,
+			"ref_uncached": 670
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_log10f",
+			"variant": "",
+			"reference": "log10f",
+			"shz_cached": 18,
+			"ref_cached": 207,
+			"shz_uncached": 33,
+			"ref_uncached": 733
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_expf",
+			"variant": "",
+			"reference": "expf",
+			"shz_cached": 28,
+			"ref_cached": 166,
+			"shz_uncached": 51,
+			"ref_uncached": 506
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_expm1f",
+			"variant": "|x| < 0.1",
+			"reference": "expm1f",
+			"shz_cached": 23,
+			"ref_cached": 93,
+			"shz_uncached": 74,
+			"ref_uncached": 294
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_expm1f",
+			"variant": "",
+			"reference": "expm1f",
+			"shz_cached": 34,
+			"ref_cached": 133,
+			"shz_uncached": 62,
+			"ref_uncached": 417
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_log1pf",
+			"variant": "",
+			"reference": "log1pf",
+			"shz_cached": 34,
+			"ref_cached": 143,
+			"shz_uncached": 62,
+			"ref_uncached": 410
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_logbf",
+			"variant": "",
+			"reference": "logbf",
+			"shz_cached": 16,
+			"ref_cached": 32,
+			"shz_uncached": 31,
+			"ref_uncached": 134
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_ldexpf",
+			"variant": "",
+			"reference": "ldexpf",
+			"shz_cached": 26,
+			"ref_cached": 105,
+			"shz_uncached": 49,
+			"ref_uncached": 347
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_scalbnf",
+			"variant": "",
+			"reference": "scalbnf",
+			"shz_cached": 26,
+			"ref_cached": 47,
+			"shz_uncached": 49,
+			"ref_uncached": 178
+		},
+		{
+			"api": "scalar",
+			"routine": "shz_erff",
+			"variant": "",
+			"reference": "erff",
+			"shz_cached": 56,
+			"ref_cached": 99,
+			"shz_uncached": 108,
+			"ref_uncached": 284
+		},
+		{
+			"api": "trig",
+			"routine": "shz_sinf",
+			"variant": "",
+			"reference": "sinf",
+			"shz_cached": 23,
+			"ref_cached": 154,
+			"shz_uncached": 38,
+			"ref_uncached": 617
+		},
+		{
+			"api": "trig",
+			"routine": "shz_cosf",
+			"variant": "",
+			"reference": "cosf",
+			"shz_cached": 24,
+			"ref_cached": 158,
+			"shz_uncached": 39,
+			"ref_uncached": 527
+		},
+		{
+			"api": "trig",
+			"routine": "shz_atanf",
+			"variant": "",
+			"reference": "atanf",
+			"shz_cached": 36,
+			"ref_cached": 144,
+			"shz_uncached": 122,
+			"ref_uncached": 444
+		},
+		{
+			"api": "trig",
+			"routine": "shz_asinf",
+			"variant": "",
+			"reference": "asinf",
+			"shz_cached": 24,
+			"ref_cached": 127,
+			"shz_uncached": 120,
+			"ref_uncached": 616
+		},
+		{
+			"api": "trig",
+			"routine": "shz_asinf",
+			"variant": "|x| < 1",
+			"reference": "asinf",
+			"shz_cached": 41,
+			"ref_cached": 162,
+			"shz_uncached": 82,
+			"ref_uncached": 560
+		},
+		{
+			"api": "trig",
+			"routine": "shz_acosf",
+			"variant": "",
+			"reference": "acosf",
+			"shz_cached": 29,
+			"ref_cached": 112,
+			"shz_uncached": 124,
+			"ref_uncached": 628
+		},
+		{
+			"api": "trig",
+			"routine": "shz_acosf",
+			"variant": "|x| < 1",
+			"reference": "acosf",
+			"shz_cached": 41,
+			"ref_cached": 473,
+			"shz_uncached": 88,
+			"ref_uncached": 1144
+		},
+		{
+			"api": "trig",
+			"routine": "shz_atan2f",
+			"variant": "",
+			"reference": "atan2f",
+			"shz_cached": 51,
+			"ref_cached": 223,
+			"shz_uncached": 90,
+			"ref_uncached": 829
+		},
+		{
+			"api": "trig",
+			"routine": "shz_sinhf",
+			"variant": "",
+			"reference": "sinhf",
+			"shz_cached": 46,
+			"ref_cached": 238,
+			"shz_uncached": 82,
+			"ref_uncached": 843
+		},
+		{
+			"api": "trig",
+			"routine": "shz_coshf",
+			"variant": "",
+			"reference": "coshf",
+			"shz_cached": 46,
+			"ref_cached": 235,
+			"shz_uncached": 82,
+			"ref_uncached": 812
+		},
+		{
+			"api": "trig",
+			"routine": "shz_tanhf",
+			"variant": "",
+			"reference": "tanhf",
+			"shz_cached": 55,
+			"ref_cached": 231,
+			"shz_uncached": 92,
+			"ref_uncached": 702
+		},
+		{
+			"api": "trig",
+			"routine": "shz_cschf",
+			"variant": "",
+			"reference": "1.0f / sinhf",
+			"shz_cached": 57,
+			"ref_cached": 249,
+			"shz_uncached": 126,
+			"ref_uncached": 861
+		},
+		{
+			"api": "trig",
+			"routine": "shz_sechf",
+			"variant": "",
+			"reference": "1.0f / coshf",
+			"shz_cached": 55,
+			"ref_cached": 247,
+			"shz_uncached": 87,
+			"ref_uncached": 824
+		},
+		{
+			"api": "trig",
+			"routine": "shz_cothf",
+			"variant": "",
+			"reference": "1.0f / tanhf",
+			"shz_cached": 57,
+			"ref_cached": 243,
+			"shz_uncached": 130,
+			"ref_uncached": 714
+		},
+		{
+			"api": "trig",
+			"routine": "shz_asinhf",
+			"variant": "",
+			"reference": "asinhf",
+			"shz_cached": 33,
+			"ref_cached": 512,
+			"shz_uncached": 54,
+			"ref_uncached": 1125
+		},
+		{
+			"api": "trig",
+			"routine": "shz_acoshf",
+			"variant": "",
+			"reference": "acoshf",
+			"shz_cached": 34,
+			"ref_cached": 525,
+			"shz_uncached": 49,
+			"ref_uncached": 1310
+		},
+		{
+			"api": "trig",
+			"routine": "shz_atanhf",
+			"variant": "",
+			"reference": "atanhf",
+			"shz_cached": 36,
+			"ref_cached": 255,
+			"shz_uncached": 68,
+			"ref_uncached": 847
+		},
+		{
+			"api": "trig",
+			"routine": "shz_acschf",
+			"variant": "",
+			"reference": "asinhf(1.0f / x)",
+			"shz_cached": 44,
+			"ref_cached": 480,
+			"shz_uncached": 64,
+			"ref_uncached": 1087
+		},
+		{
+			"api": "trig",
+			"routine": "shz_asechf",
+			"variant": "",
+			"reference": "acoshf(1.0f / x)",
+			"shz_cached": 42,
+			"ref_cached": 534,
+			"shz_uncached": 65,
+			"ref_uncached": 1306
+		},
+		{
+			"api": "trig",
+			"routine": "shz_acothf",
+			"variant": "",
+			"reference": "atanhf(1.0f / x)",
+			"shz_cached": 36,
+			"ref_cached": 261,
+			"shz_uncached": 60,
+			"ref_uncached": 847
+		},
+		{
+			"api": "trig",
+			"routine": "shz_lgammaf",
+			"variant": "",
+			"reference": "lgammaf",
+			"shz_cached": 87,
+			"ref_cached": 307,
+			"shz_uncached": 160,
+			"ref_uncached": 1079
+		},
+		{
+			"api": "trig",
+			"routine": "shz_lgammaf",
+			"variant": "x < 0",
+			"reference": "lgammaf",
+			"shz_cached": 123,
+			"ref_cached": 500,
+			"shz_uncached": 264,
+			"ref_uncached": 1831
+		},
+		{
+			"api": "trig",
+			"routine": "shz_tgammaf",
+			"variant": "",
+			"reference": "tgammaf",
+			"shz_cached": 115,
+			"ref_cached": 643,
+			"shz_uncached": 220,
+			"ref_uncached": 1622
+		},
+		{
+			"api": "trig",
+			"routine": "shz_tgammaf",
+			"variant": "x < 0",
+			"reference": "tgammaf",
+			"shz_cached": 174,
+			"ref_cached": 903,
+			"shz_uncached": 381,
+			"ref_uncached": 2508
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec2_dot2",
+			"variant": "",
+			"reference": "scalar C",
+			"shz_cached": 23,
+			"ref_cached": 19,
+			"shz_uncached": 64,
+			"ref_uncached": 64
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec2_dot3",
+			"variant": "",
+			"reference": "scalar C",
+			"shz_cached": 24,
+			"ref_cached": 24,
+			"shz_uncached": 93,
+			"ref_uncached": 91
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec2_magnitude",
+			"variant": "",
+			"reference": "glm_vec2_norm",
+			"shz_cached": 25,
+			"ref_cached": 25,
+			"shz_uncached": 41,
+			"ref_uncached": 41
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec2_magnitude_inv",
+			"variant": "",
+			"reference": "1.0f / glm_vec2_norm",
+			"shz_cached": 23,
+			"ref_cached": 37,
+			"shz_uncached": 39,
+			"ref_uncached": 53
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec2_magnitude_fsrra",
+			"variant": "",
+			"reference": "glm_vec2_norm",
+			"shz_cached": 26,
+			"ref_cached": 25,
+			"shz_uncached": 42,
+			"ref_uncached": 41
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec2_magnitude_inv_fsrra",
+			"variant": "",
+			"reference": "1.0f / glm_vec2_norm",
+			"shz_cached": 20,
+			"ref_cached": 37,
+			"shz_uncached": 36,
+			"ref_uncached": 53
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec2_normalize",
+			"variant": "",
+			"reference": "glm_vec2_normalize_to",
+			"shz_cached": 24,
+			"ref_cached": 48,
+			"shz_uncached": 55,
+			"ref_uncached": 66
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec2_normalize_or",
+			"variant": "",
+			"reference": "glm_vec2_normalize_to",
+			"shz_cached": 28,
+			"ref_cached": 48,
+			"shz_uncached": 83,
+			"ref_uncached": 66
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec2_normalize_safe",
+			"variant": "",
+			"reference": "glm_vec2_normalize_to",
+			"shz_cached": 28,
+			"ref_cached": 48,
+			"shz_uncached": 83,
+			"ref_uncached": 66
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec3_magnitude",
+			"variant": "",
+			"reference": "glm_vec3_norm",
+			"shz_cached": 31,
+			"ref_cached": 28,
+			"shz_uncached": 48,
+			"ref_uncached": 45
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec3_magnitude_fsrra",
+			"variant": "",
+			"reference": "glm_vec3_norm",
+			"shz_cached": 32,
+			"ref_cached": 28,
+			"shz_uncached": 49,
+			"ref_uncached": 45
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec3_magnitude_inv",
+			"variant": "",
+			"reference": "1.0f / glm_vec3_norm",
+			"shz_cached": 29,
+			"ref_cached": 40,
+			"shz_uncached": 58,
+			"ref_uncached": 57
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec3_magnitude_inv_fsrra",
+			"variant": "",
+			"reference": "1.0f / glm_vec3_norm",
+			"shz_cached": 26,
+			"ref_cached": 40,
+			"shz_uncached": 43,
+			"ref_uncached": 57
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec3_normalize",
+			"variant": "",
+			"reference": "glm_vec3_normalize_to",
+			"shz_cached": 31,
+			"ref_cached": 50,
+			"shz_uncached": 76,
+			"ref_uncached": 73
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec3_normalize_or",
+			"variant": "",
+			"reference": "glm_vec3_normalize_to",
+			"shz_cached": 35,
+			"ref_cached": 50,
+			"shz_uncached": 86,
+			"ref_uncached": 73
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec3_normalize_safe",
+			"variant": "",
+			"reference": "glm_vec3_normalize_to",
+			"shz_cached": 35,
+			"ref_cached": 50,
+			"shz_uncached": 86,
+			"ref_uncached": 73
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec4_magnitude",
+			"variant": "",
+			"reference": "glm_vec4_norm",
+			"shz_cached": 31,
+			"ref_cached": 31,
+			"shz_uncached": 49,
+			"ref_uncached": 49
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec4_magnitude_fsrra",
+			"variant": "",
+			"reference": "glm_vec4_norm",
+			"shz_cached": 32,
+			"ref_cached": 31,
+			"shz_uncached": 50,
+			"ref_uncached": 49
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec4_magnitude_inv",
+			"variant": "",
+			"reference": "1.0f / glm_vec4_norm",
+			"shz_cached": 29,
+			"ref_cached": 43,
+			"shz_uncached": 56,
+			"ref_uncached": 61
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec4_magnitude_inv_fsrra",
+			"variant": "",
+			"reference": "1.0f / glm_vec4_norm",
+			"shz_cached": 26,
+			"ref_cached": 43,
+			"shz_uncached": 44,
+			"ref_uncached": 61
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec4_normalize",
+			"variant": "",
+			"reference": "glm_vec4_normalize_to",
+			"shz_cached": 32,
+			"ref_cached": 57,
+			"shz_uncached": 59,
+			"ref_uncached": 87
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec4_normalize_or",
+			"variant": "",
+			"reference": "glm_vec4_normalize_to",
+			"shz_cached": 39,
+			"ref_cached": 57,
+			"shz_uncached": 68,
+			"ref_uncached": 101
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec4_normalize_safe",
+			"variant": "",
+			"reference": "glm_vec4_normalize_to",
+			"shz_cached": 39,
+			"ref_cached": 57,
+			"shz_uncached": 68,
+			"ref_uncached": 101
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec2_div",
+			"variant": "",
+			"reference": "glm_vec2_div",
+			"shz_cached": 27,
+			"ref_cached": 31,
+			"shz_uncached": 80,
+			"ref_uncached": 49
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec2_div_fsrra",
+			"variant": "",
+			"reference": "glm_vec2_div",
+			"shz_cached": 23,
+			"ref_cached": 31,
+			"shz_uncached": 55,
+			"ref_uncached": 49
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec2_inv",
+			"variant": "",
+			"reference": "glm_vec2_div(1, v)",
+			"shz_cached": 30,
+			"ref_cached": 30,
+			"shz_uncached": 57,
+			"ref_uncached": 57
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec2_inv_fsrra",
+			"variant": "",
+			"reference": "glm_vec2_div(1, v)",
+			"shz_cached": 20,
+			"ref_cached": 30,
+			"shz_uncached": 50,
+			"ref_uncached": 57
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec2_divf",
+			"variant": "",
+			"reference": "v / s",
+			"shz_cached": 24,
+			"ref_cached": 31,
+			"shz_uncached": 39,
+			"ref_uncached": 49
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec2_divf",
+			"variant": "",
+			"reference": "v * (1.0f / s)",
+			"shz_cached": 24,
+			"ref_cached": 24,
+			"shz_uncached": 39,
+			"ref_uncached": 39
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec2_divf_fsrra",
+			"variant": "",
+			"reference": "v / s",
+			"shz_cached": 23,
+			"ref_cached": 31,
+			"shz_uncached": 49,
+			"ref_uncached": 49
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec2_divf_fsrra",
+			"variant": "",
+			"reference": "v * (1.0f / s)",
+			"shz_cached": 23,
+			"ref_cached": 24,
+			"shz_uncached": 49,
+			"ref_uncached": 39
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec2_distance",
+			"variant": "",
+			"reference": "glm_vec2_distance",
+			"shz_cached": 29,
+			"ref_cached": 29,
+			"shz_uncached": 51,
+			"ref_uncached": 53
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec3_div",
+			"variant": "",
+			"reference": "glm_vec3_div",
+			"shz_cached": 38,
+			"ref_cached": 43,
+			"shz_uncached": 93,
+			"ref_uncached": 74
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec3_div_fsrra",
+			"variant": "",
+			"reference": "glm_vec3_div",
+			"shz_cached": 29,
+			"ref_cached": 43,
+			"shz_uncached": 82,
+			"ref_uncached": 74
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec3_inv",
+			"variant": "",
+			"reference": "glm_vec3_div(1, v)",
+			"shz_cached": 40,
+			"ref_cached": 40,
+			"shz_uncached": 67,
+			"ref_uncached": 67
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec3_inv_fsrra",
+			"variant": "",
+			"reference": "glm_vec3_div(1, v)",
+			"shz_cached": 23,
+			"ref_cached": 40,
+			"shz_uncached": 73,
+			"ref_uncached": 67
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec3_divf",
+			"variant": "",
+			"reference": "v / s",
+			"shz_cached": 25,
+			"ref_cached": 41,
+			"shz_uncached": 62,
+			"ref_uncached": 59
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec3_divf",
+			"variant": "",
+			"reference": "v * (1.0f / s)",
+			"shz_cached": 25,
+			"ref_cached": 25,
+			"shz_uncached": 62,
+			"ref_uncached": 62
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec3_divf_fsrra",
+			"variant": "",
+			"reference": "v / s",
+			"shz_cached": 26,
+			"ref_cached": 41,
+			"shz_uncached": 77,
+			"ref_uncached": 59
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec3_divf_fsrra",
+			"variant": "",
+			"reference": "v * (1.0f / s)",
+			"shz_cached": 26,
+			"ref_cached": 25,
+			"shz_uncached": 77,
+			"ref_uncached": 62
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec3_distance",
+			"variant": "",
+			"reference": "glm_vec3_distance",
+			"shz_cached": 37,
+			"ref_cached": 34,
+			"shz_uncached": 67,
+			"ref_uncached": 56
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec4_div",
+			"variant": "",
+			"reference": "glm_vec4_div",
+			"shz_cached": 53,
+			"ref_cached": 54,
+			"shz_uncached": 176,
+			"ref_uncached": 111
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec4_div_fsrra",
+			"variant": "",
+			"reference": "glm_vec4_div",
+			"shz_cached": 36,
+			"ref_cached": 54,
+			"shz_uncached": 104,
+			"ref_uncached": 111
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec4_inv",
+			"variant": "",
+			"reference": "glm_vec4_div(1, v)",
+			"shz_cached": 50,
+			"ref_cached": 50,
+			"shz_uncached": 66,
+			"ref_uncached": 66
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec4_inv_fsrra",
+			"variant": "",
+			"reference": "glm_vec4_div(1, v)",
+			"shz_cached": 27,
+			"ref_cached": 50,
+			"shz_uncached": 59,
+			"ref_uncached": 66
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec4_divf",
+			"variant": "",
+			"reference": "v / s",
+			"shz_cached": 28,
+			"ref_cached": 53,
+			"shz_uncached": 72,
+			"ref_uncached": 98
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec4_divf",
+			"variant": "",
+			"reference": "v * (1.0f / s)",
+			"shz_cached": 28,
+			"ref_cached": 28,
+			"shz_uncached": 72,
+			"ref_uncached": 72
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec4_divf_fsrra",
+			"variant": "",
+			"reference": "v / s",
+			"shz_cached": 31,
+			"ref_cached": 53,
+			"shz_uncached": 71,
+			"ref_uncached": 98
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec4_divf_fsrra",
+			"variant": "",
+			"reference": "v * (1.0f / s)",
+			"shz_cached": 31,
+			"ref_cached": 28,
+			"shz_uncached": 71,
+			"ref_uncached": 72
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec4_distance",
+			"variant": "",
+			"reference": "glm_vec4_distance",
+			"shz_cached": 38,
+			"ref_cached": 38,
+			"shz_uncached": 115,
+			"ref_uncached": 115
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec3_dot2",
+			"variant": "",
+			"reference": "scalar C",
+			"shz_cached": 30,
+			"ref_cached": 31,
+			"shz_uncached": 95,
+			"ref_uncached": 102
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec3_dot3",
+			"variant": "",
+			"reference": "scalar C",
+			"shz_cached": 36,
+			"ref_cached": 31,
+			"shz_uncached": 128,
+			"ref_uncached": 109
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec4_dot2",
+			"variant": "",
+			"reference": "scalar C",
+			"shz_cached": 34,
+			"ref_cached": 30,
+			"shz_uncached": 102,
+			"ref_uncached": 105
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec4_dot3",
+			"variant": "",
+			"reference": "scalar C",
+			"shz_cached": 49,
+			"ref_cached": 43,
+			"shz_uncached": 137,
+			"ref_uncached": 171
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec2_rotate",
+			"variant": "",
+			"reference": "glm_vec2_rotate",
+			"shz_cached": 30,
+			"ref_cached": 296,
+			"shz_uncached": 61,
+			"ref_uncached": 1003
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec3_rotate_x",
+			"variant": "",
+			"reference": "glm_vec3_rotate",
+			"shz_cached": 33,
+			"ref_cached": 317,
+			"shz_uncached": 103,
+			"ref_uncached": 1031
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec3_rotate_y",
+			"variant": "",
+			"reference": "glm_vec3_rotate",
+			"shz_cached": 34,
+			"ref_cached": 415,
+			"shz_uncached": 107,
+			"ref_uncached": 1331
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec3_rotate_z",
+			"variant": "",
+			"reference": "glm_vec3_rotate",
+			"shz_cached": 34,
+			"ref_cached": 319,
+			"shz_uncached": 105,
+			"ref_uncached": 1083
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec3_rotate",
+			"variant": "",
+			"reference": "glm_vec3_rotate",
+			"shz_cached": 70,
+			"ref_cached": 367,
+			"shz_uncached": 180,
+			"ref_uncached": 1105
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec3_rotate_dir",
+			"variant": "",
+			"reference": "glm_vec3_rotate",
+			"shz_cached": 56,
+			"ref_cached": 368,
+			"shz_uncached": 175,
+			"ref_uncached": 1175
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec3_rotate_xyz",
+			"variant": "",
+			"reference": "glm_euler_xyz + glm_vec3_rotate_m4",
+			"shz_cached": 67,
+			"ref_cached": 1305,
+			"shz_uncached": 179,
+			"ref_uncached": 2453
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec3_rotate_zyx",
+			"variant": "",
+			"reference": "glm_euler_zyx + glm_vec3_rotate_m4",
+			"shz_cached": 66,
+			"ref_cached": 1101,
+			"shz_uncached": 179,
+			"ref_uncached": 2313
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec3_rotate_zxy",
+			"variant": "",
+			"reference": "glm_euler_zxy + glm_vec3_rotate_m4",
+			"shz_cached": 68,
+			"ref_cached": 949,
+			"shz_uncached": 179,
+			"ref_uncached": 2093
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec3_rotate_yxz",
+			"variant": "",
+			"reference": "glm_euler_yxz + glm_vec3_rotate_m4",
+			"shz_cached": 66,
+			"ref_cached": 979,
+			"shz_uncached": 185,
+			"ref_uncached": 2179
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec2_rotate_u16",
+			"variant": "",
+			"reference": "glm_vec2_rotate",
+			"shz_cached": 29,
+			"ref_cached": 295,
+			"shz_uncached": 114,
+			"ref_uncached": 1012
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec3_rotate_x_u16",
+			"variant": "",
+			"reference": "glm_vec3_rotate",
+			"shz_cached": 31,
+			"ref_cached": 317,
+			"shz_uncached": 133,
+			"ref_uncached": 1039
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec3_rotate_y_u16",
+			"variant": "",
+			"reference": "glm_vec3_rotate",
+			"shz_cached": 32,
+			"ref_cached": 319,
+			"shz_uncached": 137,
+			"ref_uncached": 1057
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec3_rotate_z_u16",
+			"variant": "",
+			"reference": "glm_vec3_rotate",
+			"shz_cached": 32,
+			"ref_cached": 318,
+			"shz_uncached": 137,
+			"ref_uncached": 1043
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec3_rotate_xyz_u16",
+			"variant": "",
+			"reference": "glm_euler_xyz + glm_vec3_rotate_m4",
+			"shz_cached": 68,
+			"ref_cached": 1081,
+			"shz_uncached": 167,
+			"ref_uncached": 2223
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec3_rotate_zyx_u16",
+			"variant": "",
+			"reference": "glm_euler_zyx + glm_vec3_rotate_m4",
+			"shz_cached": 65,
+			"ref_cached": 1083,
+			"shz_uncached": 161,
+			"ref_uncached": 2205
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec3_rotate_zxy_u16",
+			"variant": "",
+			"reference": "glm_euler_zxy + glm_vec3_rotate_m4",
+			"shz_cached": 67,
+			"ref_cached": 1085,
+			"shz_uncached": 165,
+			"ref_uncached": 2215
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec3_rotate_yxz_u16",
+			"variant": "",
+			"reference": "glm_euler_yxz + glm_vec3_rotate_m4",
+			"shz_cached": 68,
+			"ref_cached": 1105,
+			"shz_uncached": 161,
+			"ref_uncached": 2223
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec3_rotate_u16",
+			"variant": "",
+			"reference": "glm_vec3_rotate",
+			"shz_cached": 73,
+			"ref_cached": 367,
+			"shz_uncached": 213,
+			"ref_uncached": 1125
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec3_rotate_dir_u16",
+			"variant": "",
+			"reference": "glm_vec3_rotate",
+			"shz_cached": 55,
+			"ref_cached": 367,
+			"shz_uncached": 181,
+			"ref_uncached": 1127
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec3_triple",
+			"variant": "",
+			"reference": "glm_vec3_cross + glm_vec3_dot",
+			"shz_cached": 35,
+			"ref_cached": 31,
+			"shz_uncached": 84,
+			"ref_uncached": 116
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec2_reject",
+			"variant": "",
+			"reference": "glm_vec2_dot + glm_vec2_scale + glm_vec2_sub",
+			"shz_cached": 31,
+			"ref_cached": 32,
+			"shz_uncached": 66,
+			"ref_uncached": 64
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec3_reject",
+			"variant": "",
+			"reference": "glm_vec3_proj + glm_vec3_sub",
+			"shz_cached": 42,
+			"ref_cached": 40,
+			"shz_uncached": 117,
+			"ref_uncached": 113
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec4_reject",
+			"variant": "",
+			"reference": "glm_vec4_dot + glm_vec4_scale + glm_vec4_sub",
+			"shz_cached": 47,
+			"ref_cached": 47,
+			"shz_uncached": 142,
+			"ref_uncached": 146
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec2_bisector",
+			"variant": "",
+			"reference": "glm_vec2_norm + glm_vec2_scale + glm_vec2_add",
+			"shz_cached": 34,
+			"ref_cached": 51,
+			"shz_uncached": 59,
+			"ref_uncached": 77
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec2_half_angle",
+			"variant": "",
+			"reference": "glm_vec2_normalize_to + glm_vec2_add + glm_vec2_normalize",
+			"shz_cached": 49,
+			"ref_cached": 118,
+			"shz_uncached": 80,
+			"ref_uncached": 165
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec3_bisector",
+			"variant": "",
+			"reference": "glm_vec3_norm + glm_vec3_scale + glm_vec3_add",
+			"shz_cached": 55,
+			"ref_cached": 59,
+			"shz_uncached": 139,
+			"ref_uncached": 123
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec3_half_angle",
+			"variant": "",
+			"reference": "glm_vec3_normalize_to + glm_vec3_add + glm_vec3_normalize",
+			"shz_cached": 85,
+			"ref_cached": 138,
+			"shz_uncached": 206,
+			"ref_uncached": 227
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec4_bisector",
+			"variant": "",
+			"reference": "glm_vec4_norm + glm_vec4_scale + glm_vec4_add",
+			"shz_cached": 60,
+			"ref_cached": 65,
+			"shz_uncached": 198,
+			"ref_uncached": 134
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec4_half_angle",
+			"variant": "",
+			"reference": "glm_vec4_normalize_to + glm_vec4_add + glm_vec4_normalize",
+			"shz_cached": 98,
+			"ref_cached": 152,
+			"shz_uncached": 274,
+			"ref_uncached": 244
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec3_barycenter",
+			"variant": "",
+			"reference": "raymath Vector3Barycenter",
+			"shz_cached": 74,
+			"ref_cached": 81,
+			"shz_uncached": 206,
+			"ref_uncached": 182
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec2_move",
+			"variant": "",
+			"reference": "raymath Vector2MoveTowards",
+			"shz_cached": 40,
+			"ref_cached": 71,
+			"shz_uncached": 88,
+			"ref_uncached": 104
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec3_move",
+			"variant": "",
+			"reference": "raymath Vector3MoveTowards",
+			"shz_cached": 56,
+			"ref_cached": 87,
+			"shz_uncached": 148,
+			"ref_uncached": 178
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec4_move",
+			"variant": "",
+			"reference": "raymath Vector4MoveTowards",
+			"shz_cached": 64,
+			"ref_cached": 106,
+			"shz_uncached": 168,
+			"ref_uncached": 213
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec3_cubic_hermite",
+			"variant": "",
+			"reference": "raymath Vector3CubicHermite",
+			"shz_cached": 51,
+			"ref_cached": 65,
+			"shz_uncached": 139,
+			"ref_uncached": 164
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec2_sqrtf",
+			"variant": "",
+			"reference": "sqrtf x2",
+			"shz_cached": 21,
+			"ref_cached": 83,
+			"shz_uncached": 46,
+			"ref_uncached": 246
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec3_sqrtf",
+			"variant": "",
+			"reference": "sqrtf x3",
+			"shz_cached": 31,
+			"ref_cached": 112,
+			"shz_uncached": 51,
+			"ref_uncached": 302
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec4_sqrtf",
+			"variant": "",
+			"reference": "sqrtf x4",
+			"shz_cached": 37,
+			"ref_cached": 155,
+			"shz_uncached": 93,
+			"ref_uncached": 356
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec2_sqrtf_fsrra",
+			"variant": "",
+			"reference": "sqrtf x2",
+			"shz_cached": 21,
+			"ref_cached": 83,
+			"shz_uncached": 38,
+			"ref_uncached": 246
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec3_sqrtf_fsrra",
+			"variant": "",
+			"reference": "sqrtf x3",
+			"shz_cached": 31,
+			"ref_cached": 112,
+			"shz_uncached": 52,
+			"ref_uncached": 290
+		},
+		{
+			"api": "vector",
+			"routine": "shz_vec4_sqrtf_fsrra",
+			"variant": "",
+			"reference": "sqrtf x4",
+			"shz_cached": 32,
+			"ref_cached": 155,
+			"shz_uncached": 78,
+			"ref_uncached": 356
+		},
+		{
+			"api": "quat",
+			"routine": "shz_quat_from_rotation_xyz",
+			"variant": "",
+			"reference": "glm_euler_xyz_quat",
+			"shz_cached": 70,
+			"ref_cached": 469,
+			"shz_uncached": 133,
+			"ref_uncached": 1052
+		},
+		{
+			"api": "quat",
+			"routine": "shz_quat_from_rotation_zyx",
+			"variant": "",
+			"reference": "glm_euler_zyx_quat",
+			"shz_cached": 71,
+			"ref_cached": 472,
+			"shz_uncached": 126,
+			"ref_uncached": 1044
+		},
+		{
+			"api": "quat",
+			"routine": "shz_quat_from_rotation_zxy",
+			"variant": "",
+			"reference": "glm_euler_zxy_quat",
+			"shz_cached": 72,
+			"ref_cached": 472,
+			"shz_uncached": 125,
+			"ref_uncached": 1034
+		},
+		{
+			"api": "quat",
+			"routine": "shz_quat_from_rotation_yxz",
+			"variant": "",
+			"reference": "glm_euler_yxz_quat",
+			"shz_cached": 71,
+			"ref_cached": 471,
+			"shz_uncached": 132,
+			"ref_uncached": 1044
+		},
+		{
+			"api": "quat",
+			"routine": "shz_quat_from_rotation_xyz_u16",
+			"variant": "",
+			"reference": "glm_euler_xyz_quat",
+			"shz_cached": 59,
+			"ref_cached": 621,
+			"shz_uncached": 94,
+			"ref_uncached": 1388
+		},
+		{
+			"api": "quat",
+			"routine": "shz_quat_from_rotation_zyx_u16",
+			"variant": "",
+			"reference": "glm_euler_zyx_quat",
+			"shz_cached": 61,
+			"ref_cached": 647,
+			"shz_uncached": 108,
+			"ref_uncached": 1419
+		},
+		{
+			"api": "quat",
+			"routine": "shz_quat_from_rotation_zxy_u16",
+			"variant": "",
+			"reference": "glm_euler_zxy_quat",
+			"shz_cached": 61,
+			"ref_cached": 619,
+			"shz_uncached": 108,
+			"ref_uncached": 1421
+		},
+		{
+			"api": "quat",
+			"routine": "shz_quat_from_rotation_yxz_u16",
+			"variant": "",
+			"reference": "glm_euler_yxz_quat",
+			"shz_cached": 60,
+			"ref_cached": 624,
+			"shz_uncached": 94,
+			"ref_uncached": 1402
+		},
+		{
+			"api": "quat",
+			"routine": "shz_quat_transform_vec3",
+			"variant": "",
+			"reference": "Vector3RotateByQuaternion",
+			"shz_cached": 59,
+			"ref_cached": 76,
+			"shz_uncached": 168,
+			"ref_uncached": 222
+		},
+		{
+			"api": "quat",
+			"routine": "shz_quat_slerp",
+			"variant": "",
+			"reference": "raylibQuaternionSlerp",
+			"shz_cached": 153,
+			"ref_cached": 802,
+			"shz_uncached": 418,
+			"ref_uncached": 1883
+		},
+		{
+			"api": "quat",
+			"routine": "shz_quat_magnitude",
+			"variant": "",
+			"reference": "glm_quat_norm",
+			"shz_cached": 31,
+			"ref_cached": 31,
+			"shz_uncached": 49,
+			"ref_uncached": 53
+		},
+		{
+			"api": "quat",
+			"routine": "shz_quat_magnitude_fsrra",
+			"variant": "",
+			"reference": "glm_quat_norm",
+			"shz_cached": 32,
+			"ref_cached": 31,
+			"shz_uncached": 50,
+			"ref_uncached": 53
+		},
+		{
+			"api": "quat",
+			"routine": "shz_quat_magnitude_inv",
+			"variant": "",
+			"reference": "1.0f / glm_quat_norm",
+			"shz_cached": 29,
+			"ref_cached": 43,
+			"shz_uncached": 56,
+			"ref_uncached": 65
+		},
+		{
+			"api": "quat",
+			"routine": "shz_quat_magnitude_inv_fsrra",
+			"variant": "",
+			"reference": "1.0f / glm_quat_norm",
+			"shz_cached": 26,
+			"ref_cached": 43,
+			"shz_uncached": 44,
+			"ref_uncached": 65
+		},
+		{
+			"api": "quat",
+			"routine": "shz_quat_normalize",
+			"variant": "",
+			"reference": "glm_quat_normalize_to",
+			"shz_cached": 32,
+			"ref_cached": 58,
+			"shz_uncached": 59,
+			"ref_uncached": 92
+		},
+		{
+			"api": "quat",
+			"routine": "shz_quat_normalize_or",
+			"variant": "",
+			"reference": "glm_quat_normalize_to",
+			"shz_cached": 39,
+			"ref_cached": 58,
+			"shz_uncached": 68,
+			"ref_uncached": 92
+		},
+		{
+			"api": "quat",
+			"routine": "shz_quat_normalize_safe",
+			"variant": "",
+			"reference": "glm_quat_normalize_to",
+			"shz_cached": 39,
+			"ref_cached": 58,
+			"shz_uncached": 68,
+			"ref_uncached": 92
+		},
+		{
+			"api": "quat",
+			"routine": "shz_quat_inv",
+			"variant": "",
+			"reference": "glm_quat_inv",
+			"shz_cached": 35,
+			"ref_cached": 38,
+			"shz_uncached": 62,
+			"ref_uncached": 84
+		},
+		{
+			"api": "quat",
+			"routine": "shz_quat_to_angles_xyz",
+			"variant": "",
+			"reference": "glm_quat_mat4 + glm_euler_angles",
+			"shz_cached": 272,
+			"ref_cached": 1436,
+			"shz_uncached": 678,
+			"ref_uncached": 2447
+		},
+		{
+			"api": "quat",
+			"routine": "shz_quat_to_angles_zyx",
+			"variant": "",
+			"reference": "glm_quat_mat4 + glm_euler_angles",
+			"shz_cached": 292,
+			"ref_cached": 1430,
+			"shz_uncached": 705,
+			"ref_uncached": 2457
+		},
+		{
+			"api": "quat",
+			"routine": "shz_quat_to_angles_zxy",
+			"variant": "",
+			"reference": "glm_quat_mat4 + glm_euler_angles",
+			"shz_cached": 292,
+			"ref_cached": 1434,
+			"shz_uncached": 711,
+			"ref_uncached": 2463
+		},
+		{
+			"api": "quat",
+			"routine": "shz_quat_to_angles_yxz",
+			"variant": "",
+			"reference": "glm_quat_mat4 + glm_euler_angles",
+			"shz_cached": 297,
+			"ref_cached": 1440,
+			"shz_uncached": 707,
+			"ref_uncached": 2445
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_load_4x4",
+			"variant": "",
+			"reference": "mat_load",
+			"shz_cached": 18,
+			"ref_cached": 21,
+			"shz_uncached": 72,
+			"ref_uncached": 109
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_store_4x4",
+			"variant": "",
+			"reference": "mat_store",
+			"shz_cached": 18,
+			"ref_cached": 22,
+			"shz_uncached": 74,
+			"ref_uncached": 119
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_init_identity",
+			"variant": "",
+			"reference": "glm_mat4_identity",
+			"shz_cached": 17,
+			"ref_cached": 40,
+			"shz_uncached": 31,
+			"ref_uncached": 129
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_init_translation",
+			"variant": "",
+			"reference": "glm_translate_make",
+			"shz_cached": 21,
+			"ref_cached": 36,
+			"shz_uncached": 57,
+			"ref_uncached": 238
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_init_scale",
+			"variant": "",
+			"reference": "glm_scale_make",
+			"shz_cached": 22,
+			"ref_cached": 36,
+			"shz_uncached": 55,
+			"ref_uncached": 234
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_init_rotation_x",
+			"variant": "",
+			"reference": "glm_mat4_identity + glm_rotate_x",
+			"shz_cached": 30,
+			"ref_cached": 209,
+			"shz_uncached": 68,
+			"ref_uncached": 841
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_init_rotation_y",
+			"variant": "",
+			"reference": "glm_mat4_identity + glm_rotate_y",
+			"shz_cached": 29,
+			"ref_cached": 209,
+			"shz_uncached": 70,
+			"ref_uncached": 859
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_init_rotation_z",
+			"variant": "",
+			"reference": "glm_mat4_identity + glm_rotate_z",
+			"shz_cached": 29,
+			"ref_cached": 208,
+			"shz_uncached": 70,
+			"ref_uncached": 846
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_init_rotation_xyz",
+			"variant": "",
+			"reference": "glm_mat4_identity + glm_rotate_x/y/z",
+			"shz_cached": 60,
+			"ref_cached": 1300,
+			"shz_uncached": 109,
+			"ref_uncached": 2917
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_init_rotation_zyx",
+			"variant": "",
+			"reference": "glm_mat4_identity + glm_rotate_z/y/x",
+			"shz_cached": 59,
+			"ref_cached": 1602,
+			"shz_uncached": 110,
+			"ref_uncached": 3035
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_init_rotation_zxy",
+			"variant": "",
+			"reference": "glm_mat4_identity + glm_rotate_z/x/y",
+			"shz_cached": 61,
+			"ref_cached": 2023,
+			"shz_uncached": 114,
+			"ref_uncached": 4045
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_init_rotation_yxz",
+			"variant": "",
+			"reference": "glm_mat4_identity + glm_rotate_y/x/z",
+			"shz_cached": 61,
+			"ref_cached": 1645,
+			"shz_uncached": 115,
+			"ref_uncached": 3544
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_init_rotation_x_u16",
+			"variant": "",
+			"reference": "glm_mat4_identity + glm_rotate_x",
+			"shz_cached": 27,
+			"ref_cached": 336,
+			"shz_uncached": 67,
+			"ref_uncached": 1147
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_init_rotation_y_u16",
+			"variant": "",
+			"reference": "glm_mat4_identity + glm_rotate_y",
+			"shz_cached": 26,
+			"ref_cached": 336,
+			"shz_uncached": 67,
+			"ref_uncached": 1159
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_init_rotation_z_u16",
+			"variant": "",
+			"reference": "glm_mat4_identity + glm_rotate_z",
+			"shz_cached": 26,
+			"ref_cached": 360,
+			"shz_uncached": 67,
+			"ref_uncached": 1152
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_init_rotation_xyz_u16",
+			"variant": "",
+			"reference": "glm_mat4_identity + glm_rotate_x/y/z",
+			"shz_cached": 46,
+			"ref_cached": 1449,
+			"shz_uncached": 92,
+			"ref_uncached": 2893
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_init_rotation_zyx_u16",
+			"variant": "",
+			"reference": "glm_mat4_identity + glm_rotate_z/y/x",
+			"shz_cached": 48,
+			"ref_cached": 1395,
+			"shz_uncached": 91,
+			"ref_uncached": 3070
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_init_rotation_zxy_u16",
+			"variant": "",
+			"reference": "glm_mat4_identity + glm_rotate_z/x/y",
+			"shz_cached": 47,
+			"ref_cached": 2545,
+			"shz_uncached": 93,
+			"ref_uncached": 4280
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_init_rotation_yxz_u16",
+			"variant": "",
+			"reference": "glm_mat4_identity + glm_rotate_y/x/z",
+			"shz_cached": 47,
+			"ref_cached": 1277,
+			"shz_uncached": 94,
+			"ref_uncached": 2987
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_init_rotation_dir",
+			"variant": "",
+			"reference": "glm_rotate_make",
+			"shz_cached": 49,
+			"ref_cached": 268,
+			"shz_uncached": 105,
+			"ref_uncached": 982
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_apply_4x4",
+			"variant": "",
+			"reference": "glm_mat4_mul",
+			"shz_cached": 30,
+			"ref_cached": 298,
+			"shz_uncached": 65,
+			"ref_uncached": 840
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_add_translation",
+			"variant": "",
+			"reference": "glm_translate",
+			"shz_cached": 17,
+			"ref_cached": 50,
+			"shz_uncached": 38,
+			"ref_uncached": 174
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_get_translation",
+			"variant": "",
+			"reference": "glm_vec3(mat[3])",
+			"shz_cached": 11,
+			"ref_cached": 16,
+			"shz_uncached": 33,
+			"ref_uncached": 77
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_set_translation",
+			"variant": "",
+			"reference": "glm direct column write",
+			"shz_cached": 14,
+			"ref_cached": 13,
+			"shz_uncached": 35,
+			"ref_uncached": 65
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_set_scale",
+			"variant": "",
+			"reference": "glm direct diagonal write",
+			"shz_cached": 17,
+			"ref_cached": 21,
+			"shz_uncached": 52,
+			"ref_uncached": 117
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_get_scale",
+			"variant": "",
+			"reference": "glm_decompose_scalev",
+			"shz_cached": 34,
+			"ref_cached": 59,
+			"shz_uncached": 71,
+			"ref_uncached": 192
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_get_rotation",
+			"variant": "",
+			"reference": "glm_mat4_quat + glm_quat_angle/axis",
+			"shz_cached": 137,
+			"ref_cached": 314,
+			"shz_uncached": 387,
+			"ref_uncached": 1087
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_get_rotation",
+			"variant": "near pi",
+			"reference": "glm_mat4_quat + glm_quat_angle/axis [near pi]",
+			"shz_cached": 200,
+			"ref_cached": 355,
+			"shz_uncached": 553,
+			"ref_uncached": 1323
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_scale_3x3",
+			"variant": "",
+			"reference": "glm_scale",
+			"shz_cached": 23,
+			"ref_cached": 79,
+			"shz_uncached": 56,
+			"ref_uncached": 205
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_rotate",
+			"variant": "",
+			"reference": "glm_rotate",
+			"shz_cached": 85,
+			"ref_cached": 485,
+			"shz_uncached": 177,
+			"ref_uncached": 1464
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_rotate_dir",
+			"variant": "",
+			"reference": "glm_rotate",
+			"shz_cached": 64,
+			"ref_cached": 612,
+			"shz_uncached": 110,
+			"ref_uncached": 1444
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_rotate_u16",
+			"variant": "",
+			"reference": "glm_rotate",
+			"shz_cached": 85,
+			"ref_cached": 507,
+			"shz_uncached": 176,
+			"ref_uncached": 1492
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_rotate_dir_u16",
+			"variant": "",
+			"reference": "glm_rotate",
+			"shz_cached": 66,
+			"ref_cached": 621,
+			"shz_uncached": 158,
+			"ref_uncached": 1482
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_init_rotation_quat",
+			"variant": "",
+			"reference": "glm_quat_mat4",
+			"shz_cached": 48,
+			"ref_cached": 112,
+			"shz_uncached": 141,
+			"ref_uncached": 349
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_rotate_quat",
+			"variant": "",
+			"reference": "glm_quat_rotate",
+			"shz_cached": 57,
+			"ref_cached": 198,
+			"shz_uncached": 140,
+			"ref_uncached": 551
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_load_apply_4x4",
+			"variant": "",
+			"reference": "glm_mat4_mul",
+			"shz_cached": 41,
+			"ref_cached": 327,
+			"shz_uncached": 104,
+			"ref_uncached": 791
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_load_apply_unaligned_4x4",
+			"variant": "",
+			"reference": "glm_mat4_mul",
+			"shz_cached": 63,
+			"ref_cached": 289,
+			"shz_uncached": 251,
+			"ref_uncached": 777
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_load_apply_store_4x4",
+			"variant": "",
+			"reference": "glm_mat4_mul",
+			"shz_cached": 51,
+			"ref_cached": 284,
+			"shz_uncached": 249,
+			"ref_uncached": 724
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_translate",
+			"variant": "",
+			"reference": "mat_translate",
+			"shz_cached": 21,
+			"ref_cached": 60,
+			"shz_uncached": 42,
+			"ref_uncached": 259
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_translate",
+			"variant": "",
+			"reference": "glm_translate",
+			"shz_cached": 26,
+			"ref_cached": 51,
+			"shz_uncached": 54,
+			"ref_uncached": 173
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_translate_reverse",
+			"variant": "",
+			"reference": "glm translate_reverse",
+			"shz_cached": 36,
+			"ref_cached": 165,
+			"shz_uncached": 71,
+			"ref_uncached": 436
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_scale",
+			"variant": "",
+			"reference": "glm_scale",
+			"shz_cached": 26,
+			"ref_cached": 70,
+			"shz_uncached": 54,
+			"ref_uncached": 188
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_scale",
+			"variant": "",
+			"reference": "mat_scale",
+			"shz_cached": 26,
+			"ref_cached": 58,
+			"shz_uncached": 54,
+			"ref_uncached": 233
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_scale_reverse",
+			"variant": "",
+			"reference": "glm scale_reverse",
+			"shz_cached": 36,
+			"ref_cached": 174,
+			"shz_uncached": 71,
+			"ref_uncached": 463
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_rotate_x",
+			"variant": "",
+			"reference": "glm_rotate_x",
+			"shz_cached": 38,
+			"ref_cached": 272,
+			"shz_uncached": 57,
+			"ref_uncached": 883
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_rotate_y",
+			"variant": "",
+			"reference": "glm_rotate_y",
+			"shz_cached": 37,
+			"ref_cached": 269,
+			"shz_uncached": 59,
+			"ref_uncached": 955
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_rotate_z",
+			"variant": "",
+			"reference": "glm_rotate_z",
+			"shz_cached": 37,
+			"ref_cached": 258,
+			"shz_uncached": 58,
+			"ref_uncached": 881
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_rotate_x_u16",
+			"variant": "",
+			"reference": "glm_rotate_x",
+			"shz_cached": 38,
+			"ref_cached": 425,
+			"shz_uncached": 73,
+			"ref_uncached": 1202
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_rotate_y_u16",
+			"variant": "",
+			"reference": "glm_rotate_y",
+			"shz_cached": 37,
+			"ref_cached": 394,
+			"shz_uncached": 79,
+			"ref_uncached": 1267
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_rotate_z_u16",
+			"variant": "",
+			"reference": "glm_rotate_z",
+			"shz_cached": 37,
+			"ref_cached": 392,
+			"shz_uncached": 75,
+			"ref_uncached": 1223
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_init_rotation_x_yz",
+			"variant": "",
+			"reference": "C init_rotation_x_yz",
+			"shz_cached": 21,
+			"ref_cached": 41,
+			"shz_uncached": 49,
+			"ref_uncached": 145
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_init_rotation_x_yz",
+			"variant": "",
+			"reference": "glm_mat4_identity + glm_rotate_x",
+			"shz_cached": 21,
+			"ref_cached": 217,
+			"shz_uncached": 56,
+			"ref_uncached": 826
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_init_rotation_y_xz",
+			"variant": "",
+			"reference": "C init_rotation_y_xz",
+			"shz_cached": 21,
+			"ref_cached": 38,
+			"shz_uncached": 50,
+			"ref_uncached": 148
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_init_rotation_y_xz",
+			"variant": "",
+			"reference": "glm_mat4_identity + glm_rotate_y",
+			"shz_cached": 21,
+			"ref_cached": 220,
+			"shz_uncached": 72,
+			"ref_uncached": 805
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_init_rotation_z_xy",
+			"variant": "",
+			"reference": "C init_rotation_z_xy",
+			"shz_cached": 20,
+			"ref_cached": 39,
+			"shz_uncached": 49,
+			"ref_uncached": 139
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_init_rotation_z_xy",
+			"variant": "",
+			"reference": "glm_mat4_identity + glm_rotate_z",
+			"shz_cached": 20,
+			"ref_cached": 221,
+			"shz_uncached": 72,
+			"ref_uncached": 805
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_rotate_x_yz",
+			"variant": "",
+			"reference": "glm_mul_rot",
+			"shz_cached": 28,
+			"ref_cached": 150,
+			"shz_uncached": 48,
+			"ref_uncached": 406
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_rotate_y_xz",
+			"variant": "",
+			"reference": "glm_mul_rot",
+			"shz_cached": 28,
+			"ref_cached": 138,
+			"shz_uncached": 48,
+			"ref_uncached": 439
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_rotate_z_xy",
+			"variant": "",
+			"reference": "glm_mul_rot",
+			"shz_cached": 27,
+			"ref_cached": 141,
+			"shz_uncached": 48,
+			"ref_uncached": 403
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_init_billboard_x",
+			"variant": "",
+			"reference": "glm_vec2_normalize + rotation",
+			"shz_cached": 50,
+			"ref_cached": 90,
+			"shz_uncached": 137,
+			"ref_uncached": 214
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_init_billboard_y",
+			"variant": "",
+			"reference": "glm_vec2_normalize + rotation",
+			"shz_cached": 49,
+			"ref_cached": 86,
+			"shz_uncached": 138,
+			"ref_uncached": 246
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_init_billboard_z",
+			"variant": "",
+			"reference": "glm_vec2_normalize + rotation",
+			"shz_cached": 47,
+			"ref_cached": 86,
+			"shz_uncached": 133,
+			"ref_uncached": 223
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_billboard_x",
+			"variant": "",
+			"reference": "glm_vec2_normalize + glm_mul_rot",
+			"shz_cached": 60,
+			"ref_cached": 188,
+			"shz_uncached": 165,
+			"ref_uncached": 516
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_billboard_y",
+			"variant": "",
+			"reference": "glm_vec2_normalize + glm_mul_rot",
+			"shz_cached": 60,
+			"ref_cached": 189,
+			"shz_uncached": 169,
+			"ref_uncached": 556
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_billboard_z",
+			"variant": "",
+			"reference": "glm_vec2_normalize + glm_mul_rot",
+			"shz_cached": 57,
+			"ref_cached": 179,
+			"shz_uncached": 126,
+			"ref_uncached": 471
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_rotate_xyz",
+			"variant": "",
+			"reference": "glm_rotate_x/y/z",
+			"shz_cached": 71,
+			"ref_cached": 1231,
+			"shz_uncached": 110,
+			"ref_uncached": 2861
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_rotate_zyx",
+			"variant": "",
+			"reference": "glm_rotate_z/y/x",
+			"shz_cached": 66,
+			"ref_cached": 1231,
+			"shz_uncached": 111,
+			"ref_uncached": 2883
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_rotate_zxy",
+			"variant": "",
+			"reference": "glm_rotate_z/x/y",
+			"shz_cached": 72,
+			"ref_cached": 1231,
+			"shz_uncached": 116,
+			"ref_uncached": 2882
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_rotate_yxz",
+			"variant": "",
+			"reference": "glm_rotate_y/x/z",
+			"shz_cached": 70,
+			"ref_cached": 1255,
+			"shz_uncached": 118,
+			"ref_uncached": 2883
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_rotate_xyz_u16",
+			"variant": "",
+			"reference": "glm_rotate_x/y/z",
+			"shz_cached": 62,
+			"ref_cached": 1276,
+			"shz_uncached": 129,
+			"ref_uncached": 2872
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_rotate_zyx_u16",
+			"variant": "",
+			"reference": "glm_rotate_z/y/x",
+			"shz_cached": 61,
+			"ref_cached": 1230,
+			"shz_uncached": 137,
+			"ref_uncached": 2874
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_rotate_zxy_u16",
+			"variant": "",
+			"reference": "glm_rotate_z/x/y",
+			"shz_cached": 63,
+			"ref_cached": 1230,
+			"shz_uncached": 130,
+			"ref_uncached": 2851
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_rotate_yxz_u16",
+			"variant": "",
+			"reference": "glm_rotate_y/x/z",
+			"shz_cached": 61,
+			"ref_cached": 1230,
+			"shz_uncached": 131,
+			"ref_uncached": 2864
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_lookat",
+			"variant": "",
+			"reference": "glm_lookat_rh + glm_mat4_mul",
+			"shz_cached": 124,
+			"ref_cached": 411,
+			"shz_uncached": 235,
+			"ref_uncached": 977
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_load_apply_store_3x4",
+			"variant": "",
+			"reference": "R_ConcatTransforms",
+			"shz_cached": 65,
+			"ref_cached": 136,
+			"shz_uncached": 271,
+			"ref_uncached": 409
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_trace_4x4",
+			"variant": "",
+			"reference": "glm_mat4_trace",
+			"shz_cached": 19,
+			"ref_cached": 21,
+			"shz_uncached": 49,
+			"ref_uncached": 105
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_trace_3x3",
+			"variant": "",
+			"reference": "glm_mat3_trace",
+			"shz_cached": 16,
+			"ref_cached": 18,
+			"shz_uncached": 47,
+			"ref_uncached": 87
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_trace_2x2",
+			"variant": "",
+			"reference": "glm_mat2_trace",
+			"shz_cached": 13,
+			"ref_cached": 15,
+			"shz_uncached": 35,
+			"ref_uncached": 69
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_invert_rigid",
+			"variant": "",
+			"reference": "glm_inv_tr",
+			"shz_cached": 23,
+			"ref_cached": 52,
+			"shz_uncached": 35,
+			"ref_uncached": 144
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_add_4x4",
+			"variant": "",
+			"reference": "4 x glm_vec4_add",
+			"shz_cached": 34,
+			"ref_cached": 107,
+			"shz_uncached": 94,
+			"ref_uncached": 273
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_sub_4x4",
+			"variant": "",
+			"reference": "4 x glm_vec4_sub",
+			"shz_cached": 34,
+			"ref_cached": 107,
+			"shz_uncached": 94,
+			"ref_uncached": 273
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_negate",
+			"variant": "",
+			"reference": "glm_mat4_scale",
+			"shz_cached": 19,
+			"ref_cached": 87,
+			"shz_uncached": 33,
+			"ref_uncached": 194
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_load_apply_store_3x3",
+			"variant": "",
+			"reference": "glm_mat3_mul",
+			"shz_cached": 57,
+			"ref_cached": 99,
+			"shz_uncached": 208,
+			"ref_uncached": 306
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_blend",
+			"variant": "",
+			"reference": "naive per-element accum",
+			"shz_cached": 36,
+			"ref_cached": 112,
+			"shz_uncached": 109,
+			"ref_uncached": 334
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_blend_3x4",
+			"variant": "",
+			"reference": "naive per-element accum",
+			"shz_cached": 35,
+			"ref_cached": 85,
+			"shz_uncached": 96,
+			"ref_uncached": 237
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_blend_4x3",
+			"variant": "",
+			"reference": "naive per-element accum",
+			"shz_cached": 35,
+			"ref_cached": 86,
+			"shz_uncached": 94,
+			"ref_uncached": 241
+		},
+		{
+			"api": "xmtrx",
+			"routine": "shz_xmtrx_transform_vec4",
+			"variant": "",
+			"reference": "glm_mat4_mulv",
+			"shz_cached": 22,
+			"ref_cached": 52,
+			"shz_uncached": 39,
+			"ref_uncached": 183
+		},
+		{
+			"api": "matrix",
+			"routine": "shz_mat4x4_init_identity",
+			"variant": "",
+			"reference": "glm_mat4_identity",
+			"shz_cached": 23,
+			"ref_cached": 27,
+			"shz_uncached": 82,
+			"ref_uncached": 119
+		},
+		{
+			"api": "matrix",
+			"routine": "shz_mat4x4_init_zero",
+			"variant": "",
+			"reference": "glm_mat4_zero",
+			"shz_cached": 19,
+			"ref_cached": 27,
+			"shz_uncached": 76,
+			"ref_uncached": 123
+		},
+		{
+			"api": "matrix",
+			"routine": "shz_mat4x4_init_fill",
+			"variant": "",
+			"reference": "C fill",
+			"shz_cached": 22,
+			"ref_cached": 28,
+			"shz_uncached": 111,
+			"ref_uncached": 140
+		},
+		{
+			"api": "matrix",
+			"routine": "shz_mat4x4_init_diagonal",
+			"variant": "",
+			"reference": "glm_mat4_zero + diagonal",
+			"shz_cached": 26,
+			"ref_cached": 31,
+			"shz_uncached": 115,
+			"ref_uncached": 140
+		},
+		{
+			"api": "matrix",
+			"routine": "shz_mat4x4_init_scale",
+			"variant": "",
+			"reference": "glm_scale_make",
+			"shz_cached": 27,
+			"ref_cached": 30,
+			"shz_uncached": 121,
+			"ref_uncached": 141
+		},
+		{
+			"api": "matrix",
+			"routine": "shz_mat4x4_copy",
+			"variant": "",
+			"reference": "memcpy",
+			"shz_cached": 29,
+			"ref_cached": 97,
+			"shz_uncached": 115,
+			"ref_uncached": 294
+		},
+		{
+			"api": "matrix",
+			"routine": "shz_mat4x4_swap",
+			"variant": "",
+			"reference": "std::swap",
+			"shz_cached": 44,
+			"ref_cached": 106,
+			"shz_uncached": 129,
+			"ref_uncached": 276
+		},
+		{
+			"api": "matrix",
+			"routine": "shz_mat4x4_determinant",
+			"variant": "",
+			"reference": "glm_mat4_det",
+			"shz_cached": 84,
+			"ref_cached": 85,
+			"shz_uncached": 233,
+			"ref_uncached": 252
+		},
+		{
+			"api": "matrix",
+			"routine": "shz_mat4x4_inverse",
+			"variant": "",
+			"reference": "glm_mat4_inv",
+			"shz_cached": 199,
+			"ref_cached": 381,
+			"shz_uncached": 563,
+			"ref_uncached": 850
+		},
+		{
+			"api": "matrix",
+			"routine": "shz_mat4x4_inverse",
+			"variant": "dense",
+			"reference": "glm_mat4_inv [dense]",
+			"shz_cached": 394,
+			"ref_cached": 381,
+			"shz_uncached": 971,
+			"ref_uncached": 832
+		},
+		{
+			"api": "matrix",
+			"routine": "shz_mat4x4_inverse_rigid",
+			"variant": "",
+			"reference": "glm_inv_tr",
+			"shz_cached": 47,
+			"ref_cached": 84,
+			"shz_uncached": 208,
+			"ref_uncached": 289
+		},
+		{
+			"api": "matrix",
+			"routine": "shz_mat4x4_transform_vec3",
+			"variant": "",
+			"reference": "glm_mat4_mulv3",
+			"shz_cached": 30,
+			"ref_cached": 41,
+			"shz_uncached": 96,
+			"ref_uncached": 129
+		},
+		{
+			"api": "matrix",
+			"routine": "shz_mat4x4_transform_vec4",
+			"variant": "",
+			"reference": "glm_mat4_mulv",
+			"shz_cached": 48,
+			"ref_cached": 50,
+			"shz_uncached": 150,
+			"ref_uncached": 192
+		},
+		{
+			"api": "matrix",
+			"routine": "shz_mat4x4_transform_vec4",
+			"variant": "alignas(32)",
+			"reference": "glm_mat4_mulv",
+			"shz_cached": 48,
+			"ref_cached": 50,
+			"shz_uncached": 150,
+			"ref_uncached": 192
+		},
+		{
+			"api": "matrix",
+			"routine": "shz_mat4x4_transform_vec3_transpose",
+			"variant": "",
+			"reference": "glm_vec3_dot x3",
+			"shz_cached": 31,
+			"ref_cached": 32,
+			"shz_uncached": 105,
+			"ref_uncached": 108
+		},
+		{
+			"api": "matrix",
+			"routine": "shz_mat4x4_transform_vec4_transpose",
+			"variant": "",
+			"reference": "glm_vec4_dot x4",
+			"shz_cached": 42,
+			"ref_cached": 50,
+			"shz_uncached": 142,
+			"ref_uncached": 190
+		},
+		{
+			"api": "matrix",
+			"routine": "shz_mat4x4_translate",
+			"variant": "",
+			"reference": "glm_translate",
+			"shz_cached": 44,
+			"ref_cached": 49,
+			"shz_uncached": 122,
+			"ref_uncached": 144
+		},
+		{
+			"api": "matrix",
+			"routine": "shz_mat4x4_scale",
+			"variant": "",
+			"reference": "glm_scale",
+			"shz_cached": 40,
+			"ref_cached": 68,
+			"shz_uncached": 150,
+			"ref_uncached": 156
+		},
+		{
+			"api": "matrix",
+			"routine": "shz_mat4x4_scale_3x3",
+			"variant": "",
+			"reference": "glm_vec3_scale x3",
+			"shz_cached": 32,
+			"ref_cached": 53,
+			"shz_uncached": 115,
+			"ref_uncached": 124
+		},
+		{
+			"api": "matrix",
+			"routine": "shz_mat4x4_translate_reverse",
+			"variant": "",
+			"reference": "glm translate_reverse",
+			"shz_cached": 52,
+			"ref_cached": 169,
+			"shz_uncached": 138,
+			"ref_uncached": 398
+		},
+		{
+			"api": "matrix",
+			"routine": "shz_mat4x4_scale_reverse",
+			"variant": "",
+			"reference": "glm scale_reverse",
+			"shz_cached": 53,
+			"ref_cached": 195,
+			"shz_uncached": 145,
+			"ref_uncached": 592
+		},
+		{
+			"api": "matrix",
+			"routine": "shz_mat4x4_set_scale",
+			"variant": "",
+			"reference": "glm direct diagonal write",
+			"shz_cached": 27,
+			"ref_cached": 27,
+			"shz_uncached": 128,
+			"ref_uncached": 128
+		},
+		{
+			"api": "matrix",
+			"routine": "shz_mat4x4_get_scale",
+			"variant": "",
+			"reference": "glm_decompose_scalev",
+			"shz_cached": 39,
+			"ref_cached": 59,
+			"shz_uncached": 103,
+			"ref_uncached": 150
+		},
+		{
+			"api": "matrix",
+			"routine": "shz_mat4x4_get_rotation",
+			"variant": "",
+			"reference": "glm_mat4_quat + glm_quat_angle/axis",
+			"shz_cached": 127,
+			"ref_cached": 312,
+			"shz_uncached": 328,
+			"ref_uncached": 1040
+		},
+		{
+			"api": "matrix",
+			"routine": "shz_mat4x4_get_rotation",
+			"variant": "near pi",
+			"reference": "glm_mat4_quat + glm_quat_angle/axis [near pi]",
+			"shz_cached": 190,
+			"ref_cached": 354,
+			"shz_uncached": 488,
+			"ref_uncached": 1276
+		},
+		{
+			"api": "matrix",
+			"routine": "shz_mat4x4_init_rotation_dir",
+			"variant": "",
+			"reference": "glm_rotate_make",
+			"shz_cached": 59,
+			"ref_cached": 260,
+			"shz_uncached": 164,
+			"ref_uncached": 859
+		},
+		{
+			"api": "matrix",
+			"routine": "shz_mat4x4_rotate",
+			"variant": "",
+			"reference": "glm_rotate",
+			"shz_cached": 105,
+			"ref_cached": 478,
+			"shz_uncached": 241,
+			"ref_uncached": 1429
+		},
+		{
+			"api": "matrix",
+			"routine": "shz_mat4x4_rotate_dir",
+			"variant": "",
+			"reference": "glm_rotate",
+			"shz_cached": 86,
+			"ref_cached": 478,
+			"shz_uncached": 231,
+			"ref_uncached": 1415
+		},
+		{
+			"api": "matrix",
+			"routine": "shz_mat4x4_rotate_u16",
+			"variant": "",
+			"reference": "glm_rotate",
+			"shz_cached": 106,
+			"ref_cached": 473,
+			"shz_uncached": 268,
+			"ref_uncached": 1436
+		},
+		{
+			"api": "matrix",
+			"routine": "shz_mat4x4_rotate_dir_u16",
+			"variant": "",
+			"reference": "glm_rotate",
+			"shz_cached": 86,
+			"ref_cached": 526,
+			"shz_uncached": 239,
+			"ref_uncached": 1436
+		},
+		{
+			"api": "matrix",
+			"routine": "shz_mat4x4_rotate_xyz",
+			"variant": "",
+			"reference": "glm_rotate_x/y/z",
+			"shz_cached": 93,
+			"ref_cached": 1316,
+			"shz_uncached": 217,
+			"ref_uncached": 2815
+		},
+		{
+			"api": "matrix",
+			"routine": "shz_mat4x4_rotate_zyx",
+			"variant": "",
+			"reference": "glm_rotate_z/y/x",
+			"shz_cached": 88,
+			"ref_cached": 1312,
+			"shz_uncached": 220,
+			"ref_uncached": 2812
+		},
+		{
+			"api": "matrix",
+			"routine": "shz_mat4x4_rotate_zxy",
+			"variant": "",
+			"reference": "glm_rotate_z/x/y",
+			"shz_cached": 94,
+			"ref_cached": 1312,
+			"shz_uncached": 224,
+			"ref_uncached": 2785
+		},
+		{
+			"api": "matrix",
+			"routine": "shz_mat4x4_rotate_yxz",
+			"variant": "",
+			"reference": "glm_rotate_y/x/z",
+			"shz_cached": 92,
+			"ref_cached": 1316,
+			"shz_uncached": 225,
+			"ref_uncached": 2784
+		},
+		{
+			"api": "matrix",
+			"routine": "shz_mat4x4_init_rotation_x_u16",
+			"variant": "",
+			"reference": "glm_mat4_identity + glm_rotate_x",
+			"shz_cached": 35,
+			"ref_cached": 415,
+			"shz_uncached": 141,
+			"ref_uncached": 1237
+		},
+		{
+			"api": "matrix",
+			"routine": "shz_mat4x4_init_rotation_y_u16",
+			"variant": "",
+			"reference": "glm_mat4_identity + glm_rotate_y",
+			"shz_cached": 34,
+			"ref_cached": 330,
+			"shz_uncached": 136,
+			"ref_uncached": 1287
+		},
+		{
+			"api": "matrix",
+			"routine": "shz_mat4x4_init_rotation_z_u16",
+			"variant": "",
+			"reference": "glm_mat4_identity + glm_rotate_z",
+			"shz_cached": 34,
+			"ref_cached": 332,
+			"shz_uncached": 136,
+			"ref_uncached": 1259
+		},
+		{
+			"api": "matrix",
+			"routine": "shz_mat4x4_init_rotation_xyz_u16",
+			"variant": "",
+			"reference": "glm_mat4_identity + glm_rotate_x/y/z",
+			"shz_cached": 58,
+			"ref_cached": 1338,
+			"shz_uncached": 186,
+			"ref_uncached": 3012
+		},
+		{
+			"api": "matrix",
+			"routine": "shz_mat4x4_init_rotation_zyx_u16",
+			"variant": "",
+			"reference": "glm_mat4_identity + glm_rotate_z/y/x",
+			"shz_cached": 60,
+			"ref_cached": 1334,
+			"shz_uncached": 182,
+			"ref_uncached": 3024
+		},
+		{
+			"api": "matrix",
+			"routine": "shz_mat4x4_init_rotation_zxy_u16",
+			"variant": "",
+			"reference": "glm_mat4_identity + glm_rotate_z/x/y",
+			"shz_cached": 59,
+			"ref_cached": 1458,
+			"shz_uncached": 182,
+			"ref_uncached": 3009
+		},
+		{
+			"api": "matrix",
+			"routine": "shz_mat4x4_init_rotation_yxz_u16",
+			"variant": "",
+			"reference": "glm_mat4_identity + glm_rotate_y/x/z",
+			"shz_cached": 59,
+			"ref_cached": 1334,
+			"shz_uncached": 184,
+			"ref_uncached": 3014
+		},
+		{
+			"api": "matrix",
+			"routine": "shz_mat4x4_rotate_x_u16",
+			"variant": "",
+			"reference": "glm_rotate_x",
+			"shz_cached": 56,
+			"ref_cached": 392,
+			"shz_uncached": 134,
+			"ref_uncached": 1161
+		},
+		{
+			"api": "matrix",
+			"routine": "shz_mat4x4_rotate_y_u16",
+			"variant": "",
+			"reference": "glm_rotate_y",
+			"shz_cached": 55,
+			"ref_cached": 306,
+			"shz_uncached": 136,
+			"ref_uncached": 1211
+		},
+		{
+			"api": "matrix",
+			"routine": "shz_mat4x4_rotate_z_u16",
+			"variant": "",
+			"reference": "glm_rotate_z",
+			"shz_cached": 55,
+			"ref_cached": 308,
+			"shz_uncached": 135,
+			"ref_uncached": 1189
+		},
+		{
+			"api": "matrix",
+			"routine": "shz_mat4x4_rotate_xyz_u16",
+			"variant": "",
+			"reference": "glm_rotate_x/y/z",
+			"shz_cached": 81,
+			"ref_cached": 1440,
+			"shz_uncached": 183,
+			"ref_uncached": 2910
+		},
+		{
+			"api": "matrix",
+			"routine": "shz_mat4x4_rotate_zyx_u16",
+			"variant": "",
+			"reference": "glm_rotate_z/y/x",
+			"shz_cached": 79,
+			"ref_cached": 1310,
+			"shz_uncached": 177,
+			"ref_uncached": 2908
+		},
+		{
+			"api": "matrix",
+			"routine": "shz_mat4x4_rotate_zxy_u16",
+			"variant": "",
+			"reference": "glm_rotate_z/x/y",
+			"shz_cached": 82,
+			"ref_cached": 1308,
+			"shz_uncached": 192,
+			"ref_uncached": 2913
+		},
+		{
+			"api": "matrix",
+			"routine": "shz_mat4x4_rotate_yxz_u16",
+			"variant": "",
+			"reference": "glm_rotate_y/x/z",
+			"shz_cached": 80,
+			"ref_cached": 1314,
+			"shz_uncached": 181,
+			"ref_uncached": 2894
+		},
+		{
+			"api": "matrix",
+			"routine": "shz_mat4x4_init_rotation_x_yz",
+			"variant": "",
+			"reference": "C init_rotation_x_yz",
+			"shz_cached": 30,
+			"ref_cached": 31,
+			"shz_uncached": 119,
+			"ref_uncached": 141
+		},
+		{
+			"api": "matrix",
+			"routine": "shz_mat4x4_init_rotation_x_yz",
+			"variant": "",
+			"reference": "glm_mat4_identity + glm_rotate_x",
+			"shz_cached": 30,
+			"ref_cached": 210,
+			"shz_uncached": 110,
+			"ref_uncached": 830
+		},
+		{
+			"api": "matrix",
+			"routine": "shz_mat4x4_init_rotation_y_xz",
+			"variant": "",
+			"reference": "C init_rotation_y_xz",
+			"shz_cached": 30,
+			"ref_cached": 31,
+			"shz_uncached": 119,
+			"ref_uncached": 141
+		},
+		{
+			"api": "matrix",
+			"routine": "shz_mat4x4_init_rotation_y_xz",
+			"variant": "",
+			"reference": "glm_mat4_identity + glm_rotate_y",
+			"shz_cached": 30,
+			"ref_cached": 210,
+			"shz_uncached": 110,
+			"ref_uncached": 824
+		},
+		{
+			"api": "matrix",
+			"routine": "shz_mat4x4_init_rotation_z_xy",
+			"variant": "",
+			"reference": "C init_rotation_z_xy",
+			"shz_cached": 31,
+			"ref_cached": 31,
+			"shz_uncached": 105,
+			"ref_uncached": 138
+		},
+		{
+			"api": "matrix",
+			"routine": "shz_mat4x4_init_rotation_z_xy",
+			"variant": "",
+			"reference": "glm_mat4_identity + glm_rotate_z",
+			"shz_cached": 31,
+			"ref_cached": 208,
+			"shz_uncached": 105,
+			"ref_uncached": 826
+		},
+		{
+			"api": "matrix",
+			"routine": "shz_mat4x4_rotate_x_yz",
+			"variant": "",
+			"reference": "glm_mul_rot",
+			"shz_cached": 48,
+			"ref_cached": 117,
+			"shz_uncached": 150,
+			"ref_uncached": 422
+		},
+		{
+			"api": "matrix",
+			"routine": "shz_mat4x4_rotate_y_xz",
+			"variant": "",
+			"reference": "glm_mul_rot",
+			"shz_cached": 48,
+			"ref_cached": 116,
+			"shz_uncached": 150,
+			"ref_uncached": 418
+		},
+		{
+			"api": "matrix",
+			"routine": "shz_mat4x4_rotate_z_xy",
+			"variant": "",
+			"reference": "glm_mul_rot",
+			"shz_cached": 47,
+			"ref_cached": 118,
+			"shz_uncached": 150,
+			"ref_uncached": 381
+		},
+		{
+			"api": "matrix",
+			"routine": "shz_mat4x4_init_billboard_x",
+			"variant": "",
+			"reference": "glm_vec2_normalize + rotation",
+			"shz_cached": 58,
+			"ref_cached": 78,
+			"shz_uncached": 187,
+			"ref_uncached": 234
+		},
+		{
+			"api": "matrix",
+			"routine": "shz_mat4x4_init_billboard_y",
+			"variant": "",
+			"reference": "glm_vec2_normalize + rotation",
+			"shz_cached": 61,
+			"ref_cached": 86,
+			"shz_uncached": 208,
+			"ref_uncached": 246
+		},
+		{
+			"api": "matrix",
+			"routine": "shz_mat4x4_init_billboard_z",
+			"variant": "",
+			"reference": "glm_vec2_normalize + rotation",
+			"shz_cached": 59,
+			"ref_cached": 76,
+			"shz_uncached": 185,
+			"ref_uncached": 215
+		},
+		{
+			"api": "matrix",
+			"routine": "shz_mat4x4_billboard_x",
+			"variant": "",
+			"reference": "glm_vec2_normalize + glm_mul_rot",
+			"shz_cached": 80,
+			"ref_cached": 165,
+			"shz_uncached": 243,
+			"ref_uncached": 574
+		},
+		{
+			"api": "matrix",
+			"routine": "shz_mat4x4_billboard_y",
+			"variant": "",
+			"reference": "glm_vec2_normalize + glm_mul_rot",
+			"shz_cached": 80,
+			"ref_cached": 159,
+			"shz_uncached": 247,
+			"ref_uncached": 527
+		},
+		{
+			"api": "matrix",
+			"routine": "shz_mat4x4_billboard_z",
+			"variant": "",
+			"reference": "glm_vec2_normalize + glm_mul_rot",
+			"shz_cached": 79,
+			"ref_cached": 166,
+			"shz_uncached": 218,
+			"ref_uncached": 513
+		},
+		{
+			"api": "matrix",
+			"routine": "shz_mat4x4_blend",
+			"variant": "",
+			"reference": "naive per-element accum",
+			"shz_cached": 59,
+			"ref_cached": 106,
+			"shz_uncached": 212,
+			"ref_uncached": 335
+		},
+		{
+			"api": "matrix",
+			"routine": "shz_mat4x4_to_quat",
+			"variant": "",
+			"reference": "glm_mat4_quat",
+			"shz_cached": 46,
+			"ref_cached": 62,
+			"shz_uncached": 148,
+			"ref_uncached": 207
+		},
+		{
+			"api": "mem",
+			"routine": "shz_memcpy1",
+			"variant": "4 KB",
+			"reference": "memcpy",
+			"shz_cached": 12475,
+			"ref_cached": 4283,
+			"shz_uncached": 20137,
+			"ref_uncached": 11755
+		},
+		{
+			"api": "mem",
+			"routine": "shz_memcpy2",
+			"variant": "4 KB",
+			"reference": "memcpy",
+			"shz_cached": 2528,
+			"ref_cached": 4295,
+			"shz_uncached": 10475,
+			"ref_uncached": 11745
+		},
+		{
+			"api": "mem",
+			"routine": "shz_memcpy4",
+			"variant": "4 KB",
+			"reference": "memcpy",
+			"shz_cached": 2660,
+			"ref_cached": 4237,
+			"shz_uncached": 10747,
+			"ref_uncached": 11741
+		},
+		{
+			"api": "mem",
+			"routine": "shz_memcpy8",
+			"variant": "4 KB",
+			"reference": "memcpy",
+			"shz_cached": 1576,
+			"ref_cached": 4261,
+			"shz_uncached": 6217,
+			"ref_uncached": 11747
+		},
+		{
+			"api": "mem",
+			"routine": "shz_memcpy32",
+			"variant": "4 KB",
+			"reference": "memcpy",
+			"shz_cached": 1684,
+			"ref_cached": 4237,
+			"shz_uncached": 3621,
+			"ref_uncached": 11753
+		},
+		{
+			"api": "mem",
+			"routine": "shz_memcpy64",
+			"variant": "4 KB",
+			"reference": "memcpy",
+			"shz_cached": 1684,
+			"ref_cached": 4237,
+			"shz_uncached": 3625,
+			"ref_uncached": 11733
+		},
+		{
+			"api": "mem",
+			"routine": "shz_memcpy128",
+			"variant": "4 KB",
+			"reference": "memcpy",
+			"shz_cached": 1631,
+			"ref_cached": 4237,
+			"shz_uncached": 3531,
+			"ref_uncached": 11745
+		},
+		{
+			"api": "mem",
+			"routine": "shz_memcpy",
+			"variant": "4 KB",
+			"reference": "memcpy",
+			"shz_cached": 2078,
+			"ref_cached": 4237,
+			"shz_uncached": 3915,
+			"ref_uncached": 11729
+		},
+		{
+			"api": "mem",
+			"routine": "shz_sq_memcpy32",
+			"variant": "4 KB",
+			"reference": "memcpy",
+			"shz_cached": 2922,
+			"ref_cached": 4275,
+			"shz_uncached": 7366,
+			"ref_uncached": 11725
+		},
+		{
+			"api": "mem",
+			"routine": "shz_sq_memcpy32",
+			"variant": "4 KB",
+			"reference": "sq_fast_cpy",
+			"shz_cached": 2584,
+			"ref_cached": 2799,
+			"shz_uncached": 7252,
+			"ref_uncached": 7295
+		},
+		{
+			"api": "mem",
+			"routine": "shz_sq_memcpy32_xmtrx",
+			"variant": "4 KB",
+			"reference": "memcpy",
+			"shz_cached": 2601,
+			"ref_cached": 4132,
+			"shz_uncached": 7276,
+			"ref_uncached": 11693
+		},
+		{
+			"api": "mem",
+			"routine": "shz_sq_memcpy32_xmtrx",
+			"variant": "4 KB",
+			"reference": "sq_fast_cpy",
+			"shz_cached": 2995,
+			"ref_cached": 3018,
+			"shz_uncached": 7390,
+			"ref_uncached": 7384
+		},
+		{
+			"api": "mem",
+			"routine": "shz_memcpy",
+			"variant": "256 B, src+0 dst+0",
+			"reference": "memcpy",
+			"shz_cached": 166,
+			"ref_cached": 292,
+			"shz_uncached": 649,
+			"ref_uncached": 737
+		},
+		{
+			"api": "mem",
+			"routine": "shz_memcpy",
+			"variant": "256 B, src+0 dst+4",
+			"reference": "memcpy",
+			"shz_cached": 283,
+			"ref_cached": 292,
+			"shz_uncached": 995,
+			"ref_uncached": 719
+		},
+		{
+			"api": "mem",
+			"routine": "shz_memcpy",
+			"variant": "256 B, src+4 dst+0",
+			"reference": "memcpy",
+			"shz_cached": 191,
+			"ref_cached": 292,
+			"shz_uncached": 807,
+			"ref_uncached": 909
+		},
+		{
+			"api": "mem",
+			"routine": "shz_memcpy",
+			"variant": "256 B, src+1 dst+0",
+			"reference": "memcpy",
+			"shz_cached": 426,
+			"ref_cached": 417,
+			"shz_uncached": 1145,
+			"ref_uncached": 1058
+		},
+		{
+			"api": "mem",
+			"routine": "shz_memcpy",
+			"variant": "512 B, src+0 dst+0",
+			"reference": "memcpy",
+			"shz_cached": 250,
+			"ref_cached": 548,
+			"shz_uncached": 869,
+			"ref_uncached": 1607
+		},
+		{
+			"api": "mem",
+			"routine": "shz_memcpy",
+			"variant": "512 B, src+0 dst+24",
+			"reference": "memcpy",
+			"shz_cached": 361,
+			"ref_cached": 548,
+			"shz_uncached": 1210,
+			"ref_uncached": 1315
+		},
+		{
+			"api": "mem",
+			"routine": "shz_memcpy",
+			"variant": "512 B, src+8 dst+16",
+			"reference": "memcpy",
+			"shz_cached": 359,
+			"ref_cached": 548,
+			"shz_uncached": 1262,
+			"ref_uncached": 1495
+		},
+		{
+			"api": "mem",
+			"routine": "shz_memcpy",
+			"variant": "512 B, src+3 dst+17",
+			"reference": "memcpy",
+			"shz_cached": 633,
+			"ref_cached": 624,
+			"shz_uncached": 1773,
+			"ref_uncached": 1686
+		},
+		{
+			"api": "mem",
+			"routine": "shz_memset8",
+			"variant": "",
+			"reference": "uint64_t loop",
+			"shz_cached": 803,
+			"ref_cached": 1554,
+			"shz_uncached": 1140,
+			"ref_uncached": 4428
+		},
+		{
+			"api": "complex",
+			"routine": "shz_caddf",
+			"variant": "",
+			"reference": "operator+(complex)",
+			"shz_cached": 12,
+			"ref_cached": 12,
+			"shz_uncached": 31,
+			"ref_uncached": 31
+		},
+		{
+			"api": "complex",
+			"routine": "shz_csubf",
+			"variant": "",
+			"reference": "operator-(complex)",
+			"shz_cached": 12,
+			"ref_cached": 12,
+			"shz_uncached": 31,
+			"ref_uncached": 31
+		},
+		{
+			"api": "complex",
+			"routine": "shz_cmulf",
+			"variant": "",
+			"reference": "operator*(complex)",
+			"shz_cached": 15,
+			"ref_cached": 47,
+			"shz_uncached": 31,
+			"ref_uncached": 222
+		},
+		{
+			"api": "complex",
+			"routine": "shz_cdivf",
+			"variant": "",
+			"reference": "operator/(complex)",
+			"shz_cached": 19,
+			"ref_cached": 201,
+			"shz_uncached": 46,
+			"ref_uncached": 425
+		},
+		{
+			"api": "complex",
+			"routine": "shz_cscalef",
+			"variant": "",
+			"reference": "operator*(float)",
+			"shz_cached": 12,
+			"ref_cached": 12,
+			"shz_uncached": 33,
+			"ref_uncached": 33
+		},
+		{
+			"api": "complex",
+			"routine": "shz_crecipf",
+			"variant": "",
+			"reference": "1/(std::complex)",
+			"shz_cached": 30,
+			"ref_cached": 201,
+			"shz_uncached": 54,
+			"ref_uncached": 441
+		},
+		{
+			"api": "complex",
+			"routine": "shz_cabsf",
+			"variant": "",
+			"reference": "std::abs",
+			"shz_cached": 25,
+			"ref_cached": 394,
+			"shz_uncached": 41,
+			"ref_uncached": 999
+		},
+		{
+			"api": "complex",
+			"routine": "shz_inv_cabsf",
+			"variant": "",
+			"reference": "1.0f/std::abs",
+			"shz_cached": 23,
+			"ref_cached": 406,
+			"shz_uncached": 39,
+			"ref_uncached": 1011
+		},
+		{
+			"api": "complex",
+			"routine": "shz_cnormf",
+			"variant": "",
+			"reference": "std::norm",
+			"shz_cached": 14,
+			"ref_cached": 19,
+			"shz_uncached": 30,
+			"ref_uncached": 61
+		},
+		{
+			"api": "complex",
+			"routine": "shz_cargf",
+			"variant": "",
+			"reference": "std::arg",
+			"shz_cached": 51,
+			"ref_cached": 167,
+			"shz_uncached": 90,
+			"ref_uncached": 648
+		},
+		{
+			"api": "complex",
+			"routine": "shz_conjf",
+			"variant": "",
+			"reference": "std::conj",
+			"shz_cached": 11,
+			"ref_cached": 15,
+			"shz_uncached": 31,
+			"ref_uncached": 76
+		},
+		{
+			"api": "complex",
+			"routine": "shz_csqrtf",
+			"variant": "",
+			"reference": "std::sqrt",
+			"shz_cached": 55,
+			"ref_cached": 988,
+			"shz_uncached": 71,
+			"ref_uncached": 1901
+		},
+		{
+			"api": "complex",
+			"routine": "shz_cpowf",
+			"variant": "",
+			"reference": "std::pow",
+			"shz_cached": 113,
+			"ref_cached": 1920,
+			"shz_uncached": 216,
+			"ref_uncached": 3619
+		},
+		{
+			"api": "complex",
+			"routine": "shz_cexpf",
+			"variant": "",
+			"reference": "std::exp",
+			"shz_cached": 40,
+			"ref_cached": 400,
+			"shz_uncached": 66,
+			"ref_uncached": 1266
+		},
+		{
+			"api": "complex",
+			"routine": "shz_clogf",
+			"variant": "",
+			"reference": "std::log",
+			"shz_cached": 68,
+			"ref_cached": 1282,
+			"shz_uncached": 116,
+			"ref_uncached": 2616
+		},
+		{
+			"api": "complex",
+			"routine": "shz_clog10f",
+			"variant": "",
+			"reference": "std::log10",
+			"shz_cached": 80,
+			"ref_cached": 1305,
+			"shz_uncached": 136,
+			"ref_uncached": 2607
+		},
+		{
+			"api": "complex",
+			"routine": "shz_csinf",
+			"variant": "",
+			"reference": "std::sin",
+			"shz_cached": 61,
+			"ref_cached": 1236,
+			"shz_uncached": 133,
+			"ref_uncached": 2830
+		},
+		{
+			"api": "complex",
+			"routine": "shz_ccosf",
+			"variant": "",
+			"reference": "std::cos",
+			"shz_cached": 61,
+			"ref_cached": 1236,
+			"shz_uncached": 130,
+			"ref_uncached": 2846
+		},
+		{
+			"api": "complex",
+			"routine": "shz_ctanf",
+			"variant": "",
+			"reference": "std::tan",
+			"shz_cached": 82,
+			"ref_cached": 1255,
+			"shz_uncached": 136,
+			"ref_uncached": 2788
+		},
+		{
+			"api": "complex",
+			"routine": "shz_ccscf",
+			"variant": "",
+			"reference": "1/std::sin",
+			"shz_cached": 84,
+			"ref_cached": 1413,
+			"shz_uncached": 154,
+			"ref_uncached": 3151
+		},
+		{
+			"api": "complex",
+			"routine": "shz_csecf",
+			"variant": "",
+			"reference": "1/std::cos",
+			"shz_cached": 84,
+			"ref_cached": 1409,
+			"shz_uncached": 157,
+			"ref_uncached": 3143
+		},
+		{
+			"api": "complex",
+			"routine": "shz_ccotf",
+			"variant": "",
+			"reference": "std::cos/std::sin",
+			"shz_cached": 97,
+			"ref_cached": 2675,
+			"shz_uncached": 182,
+			"ref_uncached": 4437
+		},
+		{
+			"api": "complex",
+			"routine": "shz_casinf",
+			"variant": "",
+			"reference": "std::asin",
+			"shz_cached": 136,
+			"ref_cached": 2932,
+			"shz_uncached": 248,
+			"ref_uncached": 4561
+		},
+		{
+			"api": "complex",
+			"routine": "shz_cacosf",
+			"variant": "",
+			"reference": "std::acos",
+			"shz_cached": 140,
+			"ref_cached": 2998,
+			"shz_uncached": 243,
+			"ref_uncached": 4705
+		},
+		{
+			"api": "complex",
+			"routine": "shz_catanf",
+			"variant": "",
+			"reference": "std::atan",
+			"shz_cached": 104,
+			"ref_cached": 750,
+			"shz_uncached": 191,
+			"ref_uncached": 2011
+		},
+		{
+			"api": "complex",
+			"routine": "shz_cacscf",
+			"variant": "",
+			"reference": "std::asin(1/z)",
+			"shz_cached": 159,
+			"ref_cached": 3103,
+			"shz_uncached": 260,
+			"ref_uncached": 4957
+		},
+		{
+			"api": "complex",
+			"routine": "shz_casecf",
+			"variant": "",
+			"reference": "std::acos(1/z)",
+			"shz_cached": 164,
+			"ref_cached": 3224,
+			"shz_uncached": 271,
+			"ref_uncached": 5106
+		},
+		{
+			"api": "complex",
+			"routine": "shz_cacotf",
+			"variant": "",
+			"reference": "std::atan(1/z)",
+			"shz_cached": 126,
+			"ref_cached": 981,
+			"shz_uncached": 212,
+			"ref_uncached": 2415
+		},
+		{
+			"api": "complex",
+			"routine": "shz_csinhf",
+			"variant": "",
+			"reference": "std::sinh",
+			"shz_cached": 61,
+			"ref_cached": 1089,
+			"shz_uncached": 133,
+			"ref_uncached": 2433
+		},
+		{
+			"api": "complex",
+			"routine": "shz_ccoshf",
+			"variant": "",
+			"reference": "std::cosh",
+			"shz_cached": 61,
+			"ref_cached": 1071,
+			"shz_uncached": 133,
+			"ref_uncached": 2369
+		},
+		{
+			"api": "complex",
+			"routine": "shz_ctanhf",
+			"variant": "",
+			"reference": "std::tanh",
+			"shz_cached": 78,
+			"ref_cached": 1086,
+			"shz_uncached": 158,
+			"ref_uncached": 2771
+		},
+		{
+			"api": "complex",
+			"routine": "shz_ccschf",
+			"variant": "",
+			"reference": "1/std::sinh",
+			"shz_cached": 126,
+			"ref_cached": 1227,
+			"shz_uncached": 200,
+			"ref_uncached": 2785
+		},
+		{
+			"api": "complex",
+			"routine": "shz_csechf",
+			"variant": "",
+			"reference": "1/std::cosh",
+			"shz_cached": 131,
+			"ref_cached": 1271,
+			"shz_uncached": 197,
+			"ref_uncached": 2743
+		},
+		{
+			"api": "complex",
+			"routine": "shz_ccothf",
+			"variant": "",
+			"reference": "std::cosh/std::sinh",
+			"shz_cached": 81,
+			"ref_cached": 2133,
+			"shz_uncached": 139,
+			"ref_uncached": 3813
+		},
+		{
+			"api": "complex",
+			"routine": "shz_casinhf",
+			"variant": "",
+			"reference": "std::asinh",
+			"shz_cached": 124,
+			"ref_cached": 2924,
+			"shz_uncached": 178,
+			"ref_uncached": 4601
+		},
+		{
+			"api": "complex",
+			"routine": "shz_cacoshf",
+			"variant": "",
+			"reference": "std::acosh",
+			"shz_cached": 172,
+			"ref_cached": 3056,
+			"shz_uncached": 234,
+			"ref_uncached": 4730
+		},
+		{
+			"api": "complex",
+			"routine": "shz_catanhf",
+			"variant": "",
+			"reference": "std::atanh",
+			"shz_cached": 93,
+			"ref_cached": 1031,
+			"shz_uncached": 181,
+			"ref_uncached": 2457
+		},
+		{
+			"api": "complex",
+			"routine": "shz_cacschf",
+			"variant": "",
+			"reference": "std::asinh(1/z)",
+			"shz_cached": 147,
+			"ref_cached": 2971,
+			"shz_uncached": 234,
+			"ref_uncached": 4793
+		},
+		{
+			"api": "complex",
+			"routine": "shz_casechf",
+			"variant": "",
+			"reference": "std::acosh(1/z)",
+			"shz_cached": 190,
+			"ref_cached": 3361,
+			"shz_uncached": 284,
+			"ref_uncached": 5366
+		},
+		{
+			"api": "complex",
+			"routine": "shz_cacothf",
+			"variant": "",
+			"reference": "std::atanh(1/z)",
+			"shz_cached": 122,
+			"ref_cached": 1031,
+			"shz_uncached": 256,
+			"ref_uncached": 2527
+		},
+		{
+			"api": "complex",
+			"routine": "shz_fft",
+			"variant": "",
+			"reference": "cooley_tukey_fft",
+			"shz_cached": 81433,
+			"ref_cached": 128268,
+			"shz_uncached": 88498,
+			"ref_uncached": 136206
+		}
+	]
+}
