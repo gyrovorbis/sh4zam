@@ -5,6 +5,7 @@
 
 #include <gimbal/gimbal_algorithms.h>
 #include <bit>
+#include <cstring>
 #include <print>
 
 #include <cglm/clipspace/ortho_rh_no.h>
@@ -2247,67 +2248,87 @@ GBL_TEST_CASE(permute_wzyx)
 GBL_TEST_CASE_END
 
 GBL_TEST_CASE(load_apply_4x4)
-    alignas(32) std::array<float, 16> matrix1 = {
-            1.0f, 0.0f, 0.0f, 0.0f,
-            0.0f, 1.0f, 0.0f, 0.0f,
-            0.0f, 0.0f, 1.0f, 0.0f,
-            0.0f, 0.0f, 0.0f, 1.0f
-    };
-    alignas(32) std::array<float, 16> matrix2 = {
-        1.0f, 0.0f, 0.0f, 0.0f,
-        0.0f, 1.0f, 0.0f, 0.0f,
-        0.0f, 0.0f, 1.0f, 0.0f,
-        1.0f, 2.0f, 3.0f, 1.0f
-    };
-    alignas(8) std::array<float, 16> out;
+    shz_glm_mat4 mat1 = { .shz = shz::mat4x4({
+        .left    = shz::vec4( -13.0f,  2.0f,  3.0f, -0.0001f ),
+        .up      = shz::vec4(  4.0f,  -5.0f,  6.0f, 12.3232f ),
+        .forward = shz::vec4(  7.0f,   8.0f,  9.0f, 882.023f ),
+        .pos     = shz::vec4( 11.0f, -12.0f, 13.0f, -0.0435f )
+    })};
+    shz_glm_mat4 mat2 = { .shz = shz::mat4x4({
+        .left    = shz::vec4( 11.0f,    2.5f, -3.333f, -4.0343f ),
+        .up      = shz::vec4( -46.0f,  -5.0f,  0.777f, 9999.34f ),
+        .forward = shz::vec4( -75.0f, 0.008f, -99.44f, 0.23233f ),
+        .pos     = shz::vec4( 11.0f,   12.0f, 13.888f, -345.88f )
+    })};
+    shz_glm_mat4 res, ref;
 
-    const shz_mat4x4_t* mat1 = reinterpret_cast<const shz_mat4x4_t*>(matrix1.data());
-    const shz_mat4x4_t* mat2 = reinterpret_cast<const shz_mat4x4_t*>(matrix2.data());
+    glm_mat4_mul(mat1.glm, mat2.glm, ref.glm);
+    randomize_xmtrx_();
+    shz::xmtrx::load_apply(mat1.shz, mat2.shz);
+    shz::xmtrx::store(&res.shz);
 
-    benchmark(nullptr, [&] {
-        shz::xmtrx::load_apply(*mat1, *mat2);
-    });
+    GBL_TEST_VERIFY(static_cast<const shz::mat4x4&>(res.shz) ==
+                    static_cast<const shz::mat4x4&>(ref.shz));
 
-    shz::xmtrx::store(out.data());
-    GBL_TEST_CALL(verify_matrix(GBL_SELF_TYPE_NAME,
-                                {
-                                    1.0f, 0.0f, 0.0f, 1.0f,
-                                    0.0f, 1.0f, 0.0f, 2.0f,
-                                    0.0f, 0.0f, 1.0f, 3.0f,
-                                    0.0f, 0.0f, 0.0f, 1.0f }));
-
+#if SHZ_BACKEND == SHZ_SH4
+    GBL_TEST_VERIFY(
+        (benchmark_cmp<void>)(
+            "shz::xmtrx::load_apply", [](const shz::mat4x4& a, const shz::mat4x4& b) { shz::xmtrx::load_apply(a, b); },
+            "glm_mat4_mul",           [&](const shz::mat4x4& a, const shz::mat4x4& b) {
+                                          glm_mat4_mul(*reinterpret_cast<mat4*>(const_cast<shz::mat4x4*>(&a)),
+                                                       *reinterpret_cast<mat4*>(const_cast<shz::mat4x4*>(&b)),
+                                                       res.glm);
+                                      },
+            mat1.shz, mat2.shz
+        )
+    );
+#endif
 GBL_TEST_CASE_END
 
 GBL_TEST_CASE(load_apply_unaligned_4x4)
+    shz_glm_mat4 mat1 = { .shz = shz::mat4x4({
+        .left    = shz::vec4( -13.0f,  2.0f,  3.0f, -0.0001f ),
+        .up      = shz::vec4(  4.0f,  -5.0f,  6.0f, 12.3232f ),
+        .forward = shz::vec4(  7.0f,   8.0f,  9.0f, 882.023f ),
+        .pos     = shz::vec4( 11.0f, -12.0f, 13.0f, -0.0435f )
+    })};
+    shz_glm_mat4 mat2 = { .shz = shz::mat4x4({
+        .left    = shz::vec4( 11.0f,    2.5f, -3.333f, -4.0343f ),
+        .up      = shz::vec4( -46.0f,  -5.0f,  0.777f, 9999.34f ),
+        .forward = shz::vec4( -75.0f, 0.008f, -99.44f, 0.23233f ),
+        .pos     = shz::vec4( 11.0f,   12.0f, 13.888f, -345.88f )
+    })};
+    shz_glm_mat4 res, ref;
+
+    glm_mat4_mul(mat1.glm, mat2.glm, ref.glm);
     alignas(32) char buffer1[sizeof(shz::mat4x4) + 4];
     alignas(32) char buffer2[sizeof(shz::mat4x4) + 4];
+    float* const     matrix1 = reinterpret_cast<float*>(buffer1 + 4);
+    float* const     matrix2 = reinterpret_cast<float*>(buffer2 + 4);
 
-    auto* matrix1 = new (buffer1 + 4) std::array<float, 16> {
-        1.0f, 0.0f, 0.0f, 0.0f,
-        0.0f, 1.0f, 0.0f, 0.0f,
-        0.0f, 0.0f, 1.0f, 0.0f,
-        0.0f, 0.0f, 0.0f, 1.0f
-    };
-    auto* matrix2 = new (buffer2 + 4) std::array<float, 16> {
-        1.0f, 0.0f, 0.0f, 0.0f,
-        0.0f, 1.0f, 0.0f, 0.0f,
-        0.0f, 0.0f, 1.0f, 0.0f,
-        1.0f, 2.0f, 3.0f, 1.0f
-    };
-    alignas(8) std::array<float, 16> out;
+    std::memcpy(matrix1, &mat1.shz, sizeof(shz::mat4x4));
+    std::memcpy(matrix2, &mat2.shz, sizeof(shz::mat4x4));
 
-    benchmark(nullptr, [&] {
-        shz::xmtrx::load_apply(matrix1->data(), matrix2->data());
-    });
+    randomize_xmtrx_();
+    shz::xmtrx::load_apply(matrix1, matrix2);
+    shz::xmtrx::store(&res.shz);
 
-    shz::xmtrx::store(out.data());
-    GBL_TEST_CALL(verify_matrix(GBL_SELF_TYPE_NAME,
-                                {
-                                    1.0f, 0.0f, 0.0f, 1.0f,
-                                    0.0f, 1.0f, 0.0f, 2.0f,
-                                    0.0f, 0.0f, 1.0f, 3.0f,
-                                    0.0f, 0.0f, 0.0f, 1.0f }));
+    GBL_TEST_VERIFY(static_cast<const shz::mat4x4&>(res.shz) ==
+                    static_cast<const shz::mat4x4&>(ref.shz));
 
+#if SHZ_BACKEND == SHZ_SH4
+    GBL_TEST_VERIFY(
+        (benchmark_cmp<void>)(
+            "shz::xmtrx::load_apply(unaligned)", [](const float* a, const float* b) { shz::xmtrx::load_apply(a, b); },
+            "glm_mat4_mul",                      [&](const float* a, const float* b) {
+                                                     glm_mat4_mul(*reinterpret_cast<mat4*>(const_cast<float*>(a)),
+                                                                  *reinterpret_cast<mat4*>(const_cast<float*>(b)),
+                                                                  res.glm);
+                                                 },
+            static_cast<const float*>(matrix1), static_cast<const float*>(matrix2)
+        )
+    );
+#endif
 GBL_TEST_CASE_END
 
 GBL_TEST_CASE(apply_store_4x4)

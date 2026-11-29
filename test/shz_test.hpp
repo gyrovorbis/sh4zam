@@ -228,6 +228,8 @@ benchmark_stats benchmark_measure(auto res, auto&& function, Args&&... args) noe
         /* Caching perf counter constants and addresses so that they don't need to be
            fetched from the dcache within the harness, polluting our readings. */
         asm volatile("" : "+r"(pmcr1), "+r"(pmcr2), "+r"(start1), "+r"(start2), "+r"(stop1), "+r"(stop2));
+        asm volatile("" : "+m"(sum), "+m"(prev), "+m"(pc2_sum), "+m"(pc2_prev), "+m"(flush_sum),
+                          "+m"(tmu_start), "+m"(iterations), "+m"(matches), "+m"(state));
         // Align the functin-under-test to an icache line boundary on SH4 for fairness.
         asm volatile(R"(
             .balign 32;;;;;;;;;;;;;;;

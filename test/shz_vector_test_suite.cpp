@@ -154,62 +154,103 @@ GBL_TEST_CASE(vec2Dot)
     GBL_TEST_VERIFY(base.dot(shz_vec2_t{-3.0f, 4.0f}) == 6.0f);
 GBL_TEST_CASE_END
 
+template<typename V>
+static float fipr_scale_(const V& l, const V& r) {
+    float scale = 0.0f;
+
+    for(std::size_t i = 0; i < sizeof(V) / sizeof(float); ++i)
+        scale += shz::fabsf(l[i] * r[i]);
+
+    return shz::fmaxf(1.0f, scale);
+}
+
+template<typename V>
+static bool fipr_close_(float res, float ref, const V& l, const V& r) {
+    return shz::fabsf(res - ref) <= shz::fipr_max_error * fipr_scale_(l, r);
+}
+
 GBL_TEST_CASE(vec2Dot2)
-   auto test = [&](shz::vec2 vec1,
-                   shz::vec2 vec2,
-                   shz::vec2 vec3)
-   {
-        shz::vec2 fipr_res, c_res;
-
-        benchmark(&fipr_res, [&]{ return vec1.dot(vec2, vec3); });
-
-        benchmark(&c_res, [&]{ return shz::vec2 {
-                                    vec1.x * vec2.x + vec1.y * vec2.y,
-                                    vec1.x * vec3.x + vec1.y * vec3.y
-                                };
-                           });
-
-        return gblFloatEquals(fipr_res.x, c_res.x, shz::fipr_max_error) &&
-               gblFloatEquals(fipr_res.y, c_res.y, shz::fipr_max_error);
+    auto scalar = [](const shz::vec2& l, const shz::vec2& r1, const shz::vec2& r2) {
+        return shz::vec2 {
+            l.x * r1.x + l.y * r1.y,
+            l.x * r2.x + l.y * r2.y
+        };
     };
 
-    GBL_TEST_VERIFY(test({ -0.342344f,    890432084.0f },
-                         { 0.0000001f,    34342.0324f },
-                         { 12343455.0f,   -34234324.4444f }));
+    auto test = [&](const shz::vec2& l, const shz::vec2& r1, const shz::vec2& r2) {
+        const shz::vec2 res = l.dot(r1, r2);
+        const shz::vec2 ref = scalar(l, r1, r2);
+
+        return fipr_close_(res.x, ref.x, l, r1) &&
+               fipr_close_(res.y, ref.y, l, r2);
+    };
+
+    GBL_TEST_VERIFY(test({ 2.0f, 3.0f }, { 1.0f, -1.0f }, { -3.0f, 4.0f }));
+    GBL_TEST_VERIFY(test({ -0.342344f,  890432084.0f    },
+                         { 0.0000001f,  34342.0324f     },
+                         { 12343455.0f, -34234324.4444f }));
+
+    for(int i = 0; i < 32; ++i)
+        GBL_TEST_VERIFY(test({ gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f) },
+                             { gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f) },
+                             { gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f) }));
+
+    (benchmark_cmp<shz::vec2>)("shz::vec2::dot2",
+                               [](const shz::vec2& l, const shz::vec2& r1, const shz::vec2& r2) {
+                                   return l.dot(r1, r2);
+                               },
+                               "scalar",
+                               bench_fn(scalar),
+                               shz::vec2(gblRandf(), gblRandf()),
+                               shz::vec2(gblRandf(), gblRandf()),
+                               shz::vec2(gblRandf(), gblRandf()));
 GBL_TEST_CASE_END
 
 GBL_TEST_CASE(vec2Dot3)
-   auto test = [&](shz::vec2 vec1_,
-                   shz::vec2 vec2_,
-                   shz::vec2 vec3_,
-                   shz::vec2 vec4_)
-   {
-        shz::vec3 fipr_res, c_res;
-        volatile float in[8] = { vec1_.x, vec1_.y, vec2_.x, vec2_.y, vec3_.x, vec3_.y, vec4_.x, vec4_.y };
-
-        benchmark(&fipr_res, [&]{ const shz::vec2 vec1 = shz::vec2(in[0], in[1]), vec2 = shz::vec2(in[2], in[3]), vec3 = shz::vec2(in[4], in[5]), vec4 = shz::vec2(in[6], in[7]); return vec1.dot(vec2, vec3, vec4); });
-
-        benchmark(&c_res, [&]{ const shz::vec2 vec1 = shz::vec2(in[0], in[1]), vec2 = shz::vec2(in[2], in[3]), vec3 = shz::vec2(in[4], in[5]), vec4 = shz::vec2(in[6], in[7]); return shz::vec3 {
-                            vec1.x * vec2.x + vec1.y * vec2.y,
-                            vec1.x * vec3.x + vec1.y * vec3.y,
-                            vec1.x * vec4.x + vec1.y * vec4.y
-                        };
-                   });
-
-        return gblFloatEquals(fipr_res.x, c_res.x, shz::fipr_max_error) &&
-               gblFloatEquals(fipr_res.y, c_res.y, shz::fipr_max_error) &&
-               gblFloatEquals(fipr_res.z, c_res.z, shz::fipr_max_error);
+    auto scalar = [](const shz::vec2& l, const shz::vec2& r1, const shz::vec2& r2, const shz::vec2& r3) {
+        return shz::vec3 {
+            l.x * r1.x + l.y * r1.y,
+            l.x * r2.x + l.y * r2.y,
+            l.x * r3.x + l.y * r3.y
+        };
     };
 
-    GBL_TEST_VERIFY(test({ -0.342344f,    890432084.0f },
-                         { 0.0000001f,    34342.0324f },
+    auto test = [&](const shz::vec2& l, const shz::vec2& r1, const shz::vec2& r2, const shz::vec2& r3) {
+        const shz::vec3 res = l.dot(r1, r2, r3);
+        const shz::vec3 ref = scalar(l, r1, r2, r3);
+
+        return fipr_close_(res.x, ref.x, l, r1) &&
+               fipr_close_(res.y, ref.y, l, r2) &&
+               fipr_close_(res.z, ref.z, l, r3);
+    };
+
+    GBL_TEST_VERIFY(test({ 2.0f, 3.0f }, { 1.0f, -1.0f }, { -3.0f, 4.0f }, { 0.5f, 2.0f }));
+    GBL_TEST_VERIFY(test({ -0.342344f,    890432084.0f    },
+                         { 0.0000001f,    34342.0324f     },
                          { 12343455.0f,   -34234324.4444f },
-                         { 3243124.3434f, shz::pi_f }));
+                         { 3243124.3434f, shz::pi_f       }));
+
+    for(int i = 0; i < 32; ++i)
+        GBL_TEST_VERIFY(test({ gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f) },
+                             { gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f) },
+                             { gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f) },
+                             { gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f) }));
+
+    (benchmark_cmp<shz::vec3>)("shz::vec2::dot3",
+                               [](const shz::vec2& l, const shz::vec2& r1, const shz::vec2& r2, const shz::vec2& r3) {
+                                   return l.dot(r1, r2, r3);
+                               },
+                               "scalar",
+                               bench_fn(scalar),
+                               shz::vec2(gblRandf(), gblRandf()),
+                               shz::vec2(gblRandf(), gblRandf()),
+                               shz::vec2(gblRandf(), gblRandf()),
+                               shz::vec2(gblRandf(), gblRandf()));
 GBL_TEST_CASE_END
 
 GBL_TEST_CASE(vec2Magnitude)
-    GBL_TEST_ERROR((shz::vec2{1.0f, 1.0f}.magnitude()), sqrtf(2.0f), 0.0001f, GBL_TEST_ERROR_FUZZY);
-    GBL_TEST_ERROR((shz::vec2(2.0f, 3.0f).magnitude()), 3.60555127546f, 0.0001f, GBL_TEST_ERROR_FUZZY);
+    GBL_TEST_ERRORF((shz::vec2{1.0f, 1.0f}.magnitude()), sqrtf(2.0f), 0.0001f, GBL_TEST_ERROR_FUZZY);
+    GBL_TEST_ERRORF((shz::vec2(2.0f, 3.0f).magnitude()), 3.60555127546f, 0.0001f, GBL_TEST_ERROR_FUZZY);
 
     (benchmark_cmp<float>)("shz::vec2::magnitude",
                            [](const shz::vec2& v) { return v.magnitude(); },
@@ -224,8 +265,8 @@ GBL_TEST_CASE(vec2MagnitudeSqr)
 GBL_TEST_CASE_END
 
 GBL_TEST_CASE(vec2MagnitudeInv)
-    GBL_TEST_ERROR((shz::vec2{1.0f, 1.0f}.magnitude_inv()), 1.0f / sqrtf(2.0f), 0.0001f, GBL_TEST_ERROR_FUZZY);
-    GBL_TEST_ERROR(shz::vec2(2.0f, 3.0f).magnitude_inv(), 1.0f / sqrtf(13.0f), 0.0001f, GBL_TEST_ERROR_FUZZY);
+    GBL_TEST_ERRORF((shz::vec2{1.0f, 1.0f}.magnitude_inv()), 1.0f / sqrtf(2.0f), 0.0001f, GBL_TEST_ERROR_FUZZY);
+    GBL_TEST_ERRORF(shz::vec2(2.0f, 3.0f).magnitude_inv(), 1.0f / sqrtf(13.0f), 0.0001f, GBL_TEST_ERROR_FUZZY);
 
     (benchmark_cmp<float>)("shz::vec2::magnitude_inv",
                            [](const shz::vec2& v) { return v.magnitude_inv(); },
@@ -268,8 +309,8 @@ GBL_TEST_CASE(vec3Dot2)
         shz::vec2 fipr_res = v1.dot(v2, v3);
         shz::vec2 c_res = scalar(v1, v2, v3);
 
-        bool success = gblFloatEquals(fipr_res.x, c_res.x, shz::fipr_max_error) &&
-                       gblFloatEquals(fipr_res.y, c_res.y, shz::fipr_max_error);
+        bool success = fipr_close_(fipr_res.x, c_res.x, v1, v2) &&
+                       fipr_close_(fipr_res.y, c_res.y, v1, v3);
 
         /*success &=*/ [&](const shz::vec3& l,
                        const shz::vec3& r1,
@@ -314,9 +355,9 @@ GBL_TEST_CASE(vec3Dot3)
         fipr_res = vec1.dot(vec2, vec3, vec4);
         c_res    = scalar(vec1, vec2, vec3, vec4);
 
-        return gblFloatEquals(fipr_res.x, c_res.x, shz::fipr_max_error) &&
-               gblFloatEquals(fipr_res.y, c_res.y, shz::fipr_max_error) &&
-               gblFloatEquals(fipr_res.z, c_res.z, shz::fipr_max_error);
+        return fipr_close_(fipr_res.x, c_res.x, vec1, vec2) &&
+               fipr_close_(fipr_res.y, c_res.y, vec1, vec3) &&
+               fipr_close_(fipr_res.z, c_res.z, vec1, vec4);
     };
 
     GBL_TEST_VERIFY(test({ -0.342344f,   890432084.0f,   343244.0f  },
@@ -349,77 +390,124 @@ GBL_TEST_CASE(vec4Dot)
 GBL_TEST_CASE_END
 
 GBL_TEST_CASE(vec4Dot2)
-   auto test = [&](shz::vec4 vec1_,
-                   shz::vec4 vec2_,
-                   shz::vec4 vec3_)
-   {
-        shz::vec2 fipr_res, c_res;
-        volatile float in[12] = { vec1_.x, vec1_.y, vec1_.z, vec1_.w, vec2_.x, vec2_.y, vec2_.z, vec2_.w, vec3_.x, vec3_.y, vec3_.z, vec3_.w };
-
-        benchmark(&fipr_res, [&]{ const shz::vec4 vec1 = shz::vec4(in[0], in[1], in[2], in[3]), vec2 = shz::vec4(in[4], in[5], in[6], in[7]), vec3 = shz::vec4(in[8], in[9], in[10], in[11]); return vec1.dot(vec2, vec3); });
-
-        benchmark(&c_res, [&]{ const shz::vec4 vec1 = shz::vec4(in[0], in[1], in[2], in[3]), vec2 = shz::vec4(in[4], in[5], in[6], in[7]), vec3 = shz::vec4(in[8], in[9], in[10], in[11]); return shz::vec2 {
-                                    vec1.x * vec2.x + vec1.y * vec2.y + vec1.z * vec2.z + vec1.w * vec2.w,
-                                    vec1.x * vec3.x + vec1.y * vec3.y + vec1.z * vec3.z + vec1.w * vec3.w
-                                };
-                           });
-
-        return gblFloatEquals(fipr_res.x, c_res.x, shz::fipr_max_error) &&
-               gblFloatEquals(fipr_res.y, c_res.y, shz::fipr_max_error);
+    auto scalar = [](const shz::vec4& l, const shz::vec4& r1, const shz::vec4& r2) {
+        return shz::vec2 {
+            l.x * r1.x + l.y * r1.y + l.z * r1.z + l.w * r1.w,
+            l.x * r2.x + l.y * r2.y + l.z * r2.z + l.w * r2.w
+        };
     };
-    GBL_TEST_VERIFY(test({ -0.342344f,    890432084.0f, 343244.0f, -343242.0324f },
-                         { 0.0000001f,    34342.0324f, -0.3243242f, 0.023432f },
-                         { 12343455.0f,   -34234324.4444f, 0.034234f, -3432.0324f }));
+
+    auto test = [&](const shz::vec4& l, const shz::vec4& r1, const shz::vec4& r2) {
+        const shz::vec2 res = l.dot(r1, r2);
+        const shz::vec2 ref = scalar(l, r1, r2);
+
+        return fipr_close_(res.x, ref.x, l, r1) &&
+               fipr_close_(res.y, ref.y, l, r2);
+    };
+
+    GBL_TEST_VERIFY(test({ 2.0f, 3.0f, -1.0f, 4.0f }, { 1.0f, -1.0f, 2.0f, 0.5f }, { -3.0f, 4.0f, 1.0f, 2.0f }));
+    GBL_TEST_VERIFY(test({ -0.342344f,  890432084.0f,    343244.0f,   -343242.0324f },
+                         { 0.0000001f,  34342.0324f,     -0.3243242f, 0.023432f     },
+                         { 12343455.0f, -34234324.4444f, 0.034234f,   -3432.0324f   }));
+
+    for(int i = 0; i < 32; ++i)
+        GBL_TEST_VERIFY(test({ gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f) },
+                             { gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f) },
+                             { gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f) }));
+
+    (benchmark_cmp<shz::vec2>)("shz::vec4::dot2",
+                               [](const shz::vec4& l, const shz::vec4& r1, const shz::vec4& r2) {
+                                   return l.dot(r1, r2);
+                               },
+                               "scalar",
+                               bench_fn(scalar),
+                               shz::vec4(gblRandf(), gblRandf(), gblRandf(), gblRandf()),
+                               shz::vec4(gblRandf(), gblRandf(), gblRandf(), gblRandf()),
+                               shz::vec4(gblRandf(), gblRandf(), gblRandf(), gblRandf()));
 GBL_TEST_CASE_END
 
 GBL_TEST_CASE(vec4Dot3)
-   auto test = [&](shz::vec4 vec1_,
-                   shz::vec4 vec2_,
-                   shz::vec4 vec3_,
-                   shz::vec4 vec4_)
-   {
-        shz::vec3 fipr_res, c_res;
-        volatile float in[16] = { vec1_.x, vec1_.y, vec1_.z, vec1_.w, vec2_.x, vec2_.y, vec2_.z, vec2_.w, vec3_.x, vec3_.y, vec3_.z, vec3_.w, vec4_.x, vec4_.y, vec4_.z, vec4_.w };
-
-        benchmark(&fipr_res, [&]{ const shz::vec4 vec1 = shz::vec4(in[0], in[1], in[2], in[3]), vec2 = shz::vec4(in[4], in[5], in[6], in[7]), vec3 = shz::vec4(in[8], in[9], in[10], in[11]), vec4 = shz::vec4(in[12], in[13], in[14], in[15]); return vec1.dot(vec2, vec3, vec4); });
-
-        benchmark(&c_res, [&]{ const shz::vec4 vec1 = shz::vec4(in[0], in[1], in[2], in[3]), vec2 = shz::vec4(in[4], in[5], in[6], in[7]), vec3 = shz::vec4(in[8], in[9], in[10], in[11]), vec4 = shz::vec4(in[12], in[13], in[14], in[15]); return shz::vec3 {
-                            vec1.x * vec2.x + vec1.y * vec2.y + vec1.z * vec2.z + vec1.w * vec2.w,
-                            vec1.x * vec3.x + vec1.y * vec3.y + vec1.z * vec3.z + vec1.w * vec3.w,
-                            vec1.x * vec4.x + vec1.y * vec4.y + vec1.z * vec4.z + vec1.w * vec4.w
-                        };
-                   });
-
-        return gblFloatEquals(fipr_res.x, c_res.x, shz::fipr_max_error) &&
-               gblFloatEquals(fipr_res.y, c_res.y, shz::fipr_max_error) &&
-               gblFloatEquals(fipr_res.z, c_res.z, shz::fipr_max_error);
+    auto scalar = [](const shz::vec4& l, const shz::vec4& r1, const shz::vec4& r2, const shz::vec4& r3) {
+        return shz::vec3 {
+            l.x * r1.x + l.y * r1.y + l.z * r1.z + l.w * r1.w,
+            l.x * r2.x + l.y * r2.y + l.z * r2.z + l.w * r2.w,
+            l.x * r3.x + l.y * r3.y + l.z * r3.z + l.w * r3.w
+        };
     };
 
-    GBL_TEST_VERIFY(test({ -0.342344f,    890432084.0f, 343244.0f, -312432.04232f },
-                         { 0.0000001f,    34342.0324f, -0.3243242f, 0.234324f },
-                         { 12343455.0f,   -34234324.4444f, 0.034234f, -0.34324432f },
-                         { 3243124.3434f, shz::pi_f, 3143124.0342f, 1.0000043224324f }));
+    auto test = [&](const shz::vec4& l, const shz::vec4& r1, const shz::vec4& r2, const shz::vec4& r3) {
+        const shz::vec3 res = l.dot(r1, r2, r3);
+        const shz::vec3 ref = scalar(l, r1, r2, r3);
+
+        return fipr_close_(res.x, ref.x, l, r1) &&
+               fipr_close_(res.y, ref.y, l, r2) &&
+               fipr_close_(res.z, ref.z, l, r3);
+    };
+
+    GBL_TEST_VERIFY(test({ 2.0f, 3.0f, -1.0f, 4.0f }, { 1.0f, -1.0f, 2.0f, 0.5f },
+                         { -3.0f, 4.0f, 1.0f, 2.0f }, { 0.5f, 2.0f, -2.0f, 1.0f }));
+    GBL_TEST_VERIFY(test({ -0.342344f,    890432084.0f,    343244.0f,     -312432.04232f    },
+                         { 0.0000001f,    34342.0324f,     -0.3243242f,   0.234324f         },
+                         { 12343455.0f,   -34234324.4444f, 0.034234f,     -0.34324432f      },
+                         { 3243124.3434f, shz::pi_f,       3143124.0342f, 1.0000043224324f  }));
+
+    for(int i = 0; i < 32; ++i)
+        GBL_TEST_VERIFY(test({ gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f) },
+                             { gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f) },
+                             { gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f) },
+                             { gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f) }));
+
+    (benchmark_cmp<shz::vec3>)("shz::vec4::dot3",
+                               [](const shz::vec4& l, const shz::vec4& r1, const shz::vec4& r2, const shz::vec4& r3) {
+                                   return l.dot(r1, r2, r3);
+                               },
+                               "scalar",
+                               bench_fn(scalar),
+                               shz::vec4(gblRandf(), gblRandf(), gblRandf(), gblRandf()),
+                               shz::vec4(gblRandf(), gblRandf(), gblRandf(), gblRandf()),
+                               shz::vec4(gblRandf(), gblRandf(), gblRandf(), gblRandf()),
+                               shz::vec4(gblRandf(), gblRandf(), gblRandf(), gblRandf()));
 GBL_TEST_CASE_END
 
 GBL_TEST_CASE(vec2Rotate)
-   auto test = [&](shz::vec2 vec, float radians) {
-        shz::vec2 shz_rotated, c_rotated;
+    GBL_TEST_VERIFY(shz::vec2(1.0f, 2.0f).rotate(0.0f) == shz::vec2(1.0f, 2.0f));
 
-        benchmark(&c_rotated, [&]{
-            float cosres = cosf(radians);
-            float sinres = sinf(radians);
+    {
+        shz::vec2 r = shz::vec2(1.0f, 0.0f).rotate(shz::pi_f_2);
+        GBL_TEST_VERIFY(shz_equalf(r.x, 0.0f) && shz_equalf(r.y, 1.0f));
 
-            return shz_vec2_init(vec.x * cosres - vec.y * sinres,
-                                 vec.x * sinres + vec.y * cosres);
-        });
+        r = shz::vec2(0.0f, 1.0f).rotate(shz::pi_f_2);
+        GBL_TEST_VERIFY(shz_equalf(r.x, -1.0f) && shz_equalf(r.y, 0.0f));
 
-        benchmark(&shz_rotated, [&]{ return vec.rotate(radians); });
+        r = shz::vec2(1.0f, 0.0f).rotate(shz::pi_f);
+        GBL_TEST_VERIFY(shz_equalf(r.x, -1.0f) && shz_equalf(r.y, 0.0f));
+    }
 
-        return gblFloatEquals(shz_rotated.x, c_rotated.x, shz::fipr_max_error) &&
-               gblFloatEquals(shz_rotated.y, c_rotated.y, shz::fipr_max_error);
-    };
+    for(int i = 0; i < 32; ++i) {
+        const shz::vec2 vec     = shz::vec2(gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f));
+        const float     radians = gblRandUniform(-shz::tau_f, shz::tau_f);
+        const shz::vec2 res     = vec.rotate(radians);
+        shz_glm_vec2    in, ref;
 
-    GBL_TEST_VERIFY(test({1.0f, 2.0f }, shz::pi_f));
+        in.shz = vec;
+        glm_vec2_rotate(in.glm, radians, ref.glm);
+
+        GBL_TEST_VERIFY((res - shz::vec2(ref.shz)).magnitude() <= 1e-3f * vec.magnitude());
+    }
+
+    GBL_TEST_VERIFY(
+        (benchmark_cmp<shz::vec2>)("shz::vec2::rotate",
+                                   [](const shz::vec2& v, float radians) { return v.rotate(radians); },
+                                   "glm_vec2_rotate",
+                                   [](const shz::vec2& v, float radians) {
+                                       shz_glm_vec2 u, r;
+                                       u.shz = v;
+                                       glm_vec2_rotate(u.glm, radians, r.glm);
+                                       return shz::vec2(r.shz);
+                                   },
+                                   shz::vec2(gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f)),
+                                   gblRandUniform(-shz::tau_f, shz::tau_f))
+    );
 GBL_TEST_CASE_END
 
 static bool vec3RotateVerify_(const shz::vec3& vec, float radians, const shz::vec3& axis, const shz::vec3& rotated) {
@@ -1560,202 +1648,221 @@ GBL_TEST_CASE(vec3Orthonormalize)
 GBL_TEST_CASE_END
 
 GBL_TEST_CASE(vec3Barycenter)
-   auto test = [&](shz::vec3 p, shz::vec3 a, shz::vec3 b, shz::vec3 c)
-    {
-        // Written by yours truly
-        shz::vec3 shzResult;
-        benchmark(&shzResult, [&] {
-            return p.barycenter(a, b, c);
-        });
+    auto raymath = [](const shz::vec3& p, const shz::vec3& a, const shz::vec3& b, const shz::vec3& c) {
+        const shz::vec3 v0    = b - a;
+        const shz::vec3 v1    = c - a;
+        const shz::vec3 v2    = p - a;
+        const float     d00   = v0.x * v0.x + v0.y * v0.y + v0.z * v0.z;
+        const float     d01   = v0.x * v1.x + v0.y * v1.y + v0.z * v1.z;
+        const float     d11   = v1.x * v1.x + v1.y * v1.y + v1.z * v1.z;
+        const float     d20   = v2.x * v0.x + v2.y * v0.y + v2.z * v0.z;
+        const float     d21   = v2.x * v1.x + v2.y * v1.y + v2.z * v1.z;
+        const float     denom = d00 * d11 - d01 * d01;
+        const float     v     = (d11 * d20 - d01 * d21) / denom;
+        const float     w     = (d00 * d21 - d01 * d20) / denom;
 
-        //warezed straight from raymath. :mink:
-        struct Vector3 { float x, y, z;} rayResult;
-        benchmark(&rayResult, [&] {
-            Vector3 result = { 0 };
-            Vector3 v0 = { b.x - a.x, b.y - a.y, b.z - a.z };   // Vector3Subtract(b, a)
-            Vector3 v1 = { c.x - a.x, c.y - a.y, c.z - a.z };   // Vector3Subtract(c, a)
-            Vector3 v2 = { p.x - a.x, p.y - a.y, p.z - a.z };   // Vector3Subtract(p, a)
-            float d00 = (v0.x*v0.x + v0.y*v0.y + v0.z*v0.z);    // Vector3DotProduct(v0, v0)
-            float d01 = (v0.x*v1.x + v0.y*v1.y + v0.z*v1.z);    // Vector3DotProduct(v0, v1)
-            float d11 = (v1.x*v1.x + v1.y*v1.y + v1.z*v1.z);    // Vector3DotProduct(v1, v1)
-            float d20 = (v2.x*v0.x + v2.y*v0.y + v2.z*v0.z);    // Vector3DotProduct(v2, v0)
-            float d21 = (v2.x*v1.x + v2.y*v1.y + v2.z*v1.z);    // Vector3DotProduct(v2, v1)
-            float denom = d00*d11 - d01*d01;
-            result.y = (d11*d20 - d01*d21)/denom;
-            result.z = (d00*d21 - d01*d20)/denom;
-            result.x = 1.0f - (result.z + result.y);
-            return result;
-        });
-
-        std::println("<{}, {}, {}> vs <{}, {}, {}>",
-                     shzResult.x, shzResult.y, shzResult.z,
-                     rayResult.x, rayResult.y, rayResult.z);
-
-        return shzResult == shz::vec3::from(rayResult);
+        return shz::vec3(1.0f - (v + w), v, w);
     };
 
-    GBL_TEST_SKIP("SOMETHING IS FRAGILE HERE!");
-    GBL_TEST_VERIFY(test({ 1.0f/3.0f, 1.0f/3.0f, 1.0f/3.0f },
-                         { 0.0f, 0.0f, 0.0f },
-                         { 1.0f, 0.0f, 0.0f },
-                         { 0.0f, 1.0f, 0.0f }));
+    auto test = [&](const shz::vec3& p, const shz::vec3& a, const shz::vec3& b, const shz::vec3& c) {
+        const shz::vec3 res = p.barycenter(a, b, c);
+        const shz::vec3 ref = raymath(p, a, b, c);
+
+        return (res - ref).magnitude() <= 1e-3f * shz::fmaxf(1.0f, ref.magnitude());
+    };
+
+    const shz::vec3 a = { 0.0f, 0.0f, 0.0f };
+    const shz::vec3 b = { 1.0f, 0.0f, 0.0f };
+    const shz::vec3 c = { 0.0f, 1.0f, 0.0f };
+
+    GBL_TEST_VERIFY((a.barycenter(a, b, c) - shz::vec3(1.0f, 0.0f, 0.0f)).magnitude() <= 1e-3f);
+    GBL_TEST_VERIFY((b.barycenter(a, b, c) - shz::vec3(0.0f, 1.0f, 0.0f)).magnitude() <= 1e-3f);
+    GBL_TEST_VERIFY((c.barycenter(a, b, c) - shz::vec3(0.0f, 0.0f, 1.0f)).magnitude() <= 1e-3f);
+    GBL_TEST_VERIFY((((a + b + c) / 3.0f).barycenter(a, b, c) - shz::vec3(1.0f / 3.0f)).magnitude() <= 1e-3f);
+
+    GBL_TEST_VERIFY(test({ 1.0f / 3.0f, 1.0f / 3.0f, 1.0f / 3.0f }, a, b, c));
+
+    for(int i = 0; i < 32; ++i)
+        GBL_TEST_VERIFY(test(shz::vec3(gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f)), shz::vec3(gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f)),
+                             shz::vec3(gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f)), shz::vec3(gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f))));
+
+    (benchmark_cmp<shz::vec3>)("shz::vec3::barycenter",
+                               [](const shz::vec3& p, const shz::vec3& a, const shz::vec3& b, const shz::vec3& c) {
+                                   return p.barycenter(a, b, c);
+                               },
+                               "raymath Vector3Barycenter",
+                               bench_fn(raymath),
+                               shz::vec3(gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f)), shz::vec3(gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f)),
+                               shz::vec3(gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f)), shz::vec3(gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f)));
 GBL_TEST_CASE_END
 
 GBL_TEST_CASE(vec2Move)
-   auto test = [&](shz::vec2 v, shz::vec2 target, float maxDistance)
-    {
-        // Written by yours truly
-        shz::vec2 shzResult;
-        (benchmark)(&shzResult, "shz::vec2::move()", [&] {
-            return v.move(target, maxDistance);
-        });
+    auto raymath = [](const shz::vec2& v, const shz::vec2& target, float maxDistance) {
+        const float dx = target.x - v.x;
+        const float dy = target.y - v.y;
+        const float value = (dx * dx) + (dy * dy);
 
-        //warezed straight from raymath. :mink:
-        struct Vector2 { float x, y; } rayResult;
-        (benchmark)(&rayResult, "Vec2MoveTowards()", [&] {
-            Vector2 result = { 0 };
+        if((value == 0.0f) || ((maxDistance >= 0.0f) && (value <= maxDistance * maxDistance)))
+            return target;
 
-            float dx = target.x - v.x;
-            float dy = target.y - v.y;
-            float value = (dx*dx) + (dy*dy);
+        const float dist = sqrtf(value);
 
-            if ((value == 0) || ((maxDistance >= 0) && (value <= maxDistance*maxDistance)))
-                return Vector2 { target.x, target.y };
-
-            float dist = sqrtf(value);
-
-            result.x = v.x + dx/dist*maxDistance;
-            result.y = v.y + dy/dist*maxDistance;
-
-            return result;
-        });
-
-        return shzResult == shz::vec2::from(rayResult);
+        return shz::vec2(v.x + dx / dist * maxDistance, v.y + dy / dist * maxDistance);
     };
 
-    GBL_TEST_VERIFY(test({ 0.0f, 0.0f }, { 1.0f, 1.0f }, 0.5f));
+    auto test = [&](const shz::vec2& v, const shz::vec2& target, float maxDistance) {
+        const shz::vec2 res = v.move(target, maxDistance);
+        const shz::vec2 ref = raymath(v, target, maxDistance);
+
+        return (res - ref).magnitude() <= 1e-3f * shz::fmaxf(1.0f, maxDistance);
+    };
+
+    GBL_TEST_VERIFY(test(shz::vec2(0.0f, 0.0f), shz::vec2(1.0f, 1.0f), 0.5f));
+    GBL_TEST_VERIFY(shz::vec2(0.0f, 0.0f).move(shz::vec2(1.0f, 1.0f), 10.0f) == shz::vec2(1.0f, 1.0f));
+    GBL_TEST_VERIFY(test(shz::vec2(3.0f, 3.0f), shz::vec2(0.0f, 0.0f), 1.0f));
+
+    for(int i = 0; i < 32; ++i)
+        GBL_TEST_VERIFY(test(shz::vec2(gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f)), shz::vec2(gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f)), gblRandUniform(0.0f, 50.0f)));
+
+    (benchmark_cmp<shz::vec2>)("shz::vec2::move",
+                               [](const shz::vec2& v, const shz::vec2& target, float maxDistance) {
+                                   return v.move(target, maxDistance);
+                               },
+                               "raymath Vector2MoveTowards",
+                               bench_fn(raymath),
+                               shz::vec2(gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f)),
+                               shz::vec2(gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f)),
+                               0.5f);
 GBL_TEST_CASE_END
 
 GBL_TEST_CASE(vec3Move)
-   auto test = [&](shz::vec3 v_, shz::vec3 target_, float maxDistance_)
-    {
-        volatile float in[7] = { v_.x, v_.y, v_.z, target_.x, target_.y, target_.z, maxDistance_ };
+    auto raymath = [](const shz::vec3& v, const shz::vec3& target, float maxDistance) {
+        const float dx = target.x - v.x;
+        const float dy = target.y - v.y;
+        const float dz = target.z - v.z;
+        const float value = (dx * dx) + (dy * dy) + (dz * dz);
 
-        // Written by yours truly
-        shz::vec3 shzResult;
-        (benchmark)(&shzResult, "shz::vec3::move()", [&] {
-            const shz::vec3 v = shz::vec3(in[0], in[1], in[2]), target = shz::vec3(in[3], in[4], in[5]); const float maxDistance = in[6];
-            return v.move(target, maxDistance);
-        });
+        if((value == 0.0f) || ((maxDistance >= 0.0f) && (value <= maxDistance * maxDistance)))
+            return target;
 
-        //warezed straight from raymath. :mink:
-        struct Vector3 { float x, y, z; } rayResult;
-        (benchmark)(&rayResult, "Vec3MoveTowards()", [&] {
-            const shz::vec3 v = shz::vec3(in[0], in[1], in[2]), target = shz::vec3(in[3], in[4], in[5]); const float maxDistance = in[6];
-            Vector3 result = { 0 };
+        const float dist = sqrtf(value);
 
-            float dx = target.x - v.x;
-            float dy = target.y - v.y;
-            float dz = target.z - v.z;
-            float value = (dx*dx) + (dy*dy) + (dz*dz);
-
-            if ((value == 0) || ((maxDistance >= 0) && (value <= maxDistance*maxDistance)))
-                return target.to<Vector3>();
-
-            float dist = sqrtf(value);
-
-            result.x = v.x + dx/dist*maxDistance;
-            result.y = v.y + dy/dist*maxDistance;
-            result.z = v.z + dz/dist*maxDistance;
-
-            return result;
-        });
-
-        return shzResult == shz::vec3::from(rayResult);
+        return shz::vec3(v.x + dx / dist * maxDistance, v.y + dy / dist * maxDistance, v.z + dz / dist * maxDistance);
     };
 
-    GBL_TEST_VERIFY(test({ 0.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 1.0f }, 0.5f));
+    auto test = [&](const shz::vec3& v, const shz::vec3& target, float maxDistance) {
+        const shz::vec3 res = v.move(target, maxDistance);
+        const shz::vec3 ref = raymath(v, target, maxDistance);
+
+        return (res - ref).magnitude() <= 1e-3f * shz::fmaxf(1.0f, maxDistance);
+    };
+
+    GBL_TEST_VERIFY(test(shz::vec3(0.0f, 0.0f, 0.0f), shz::vec3(1.0f, 1.0f, 1.0f), 0.5f));
+    GBL_TEST_VERIFY(shz::vec3(0.0f, 0.0f, 0.0f).move(shz::vec3(1.0f, 1.0f, 1.0f), 10.0f) == shz::vec3(1.0f, 1.0f, 1.0f));
+    GBL_TEST_VERIFY(test(shz::vec3(3.0f, 3.0f, 3.0f), shz::vec3(0.0f, 0.0f, 0.0f), 1.0f));
+
+    for(int i = 0; i < 32; ++i)
+        GBL_TEST_VERIFY(test(shz::vec3(gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f)), shz::vec3(gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f)), gblRandUniform(0.0f, 50.0f)));
+
+    (benchmark_cmp<shz::vec3>)("shz::vec3::move",
+                               [](const shz::vec3& v, const shz::vec3& target, float maxDistance) {
+                                   return v.move(target, maxDistance);
+                               },
+                               "raymath Vector3MoveTowards",
+                               bench_fn(raymath),
+                               shz::vec3(gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f)),
+                               shz::vec3(gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f)),
+                               0.5f);
 GBL_TEST_CASE_END
 
 GBL_TEST_CASE(vec4Move)
-   auto test = [&](shz::vec4 v_, shz::vec4 target_, float maxDistance_)
-    {
-        volatile float in[9] = { v_.x, v_.y, v_.z, v_.w, target_.x, target_.y, target_.z, target_.w, maxDistance_ };
+    auto raymath = [](const shz::vec4& v, const shz::vec4& target, float maxDistance) {
+        const float dx = target.x - v.x;
+        const float dy = target.y - v.y;
+        const float dz = target.z - v.z;
+        const float dw = target.w - v.w;
+        const float value = (dx * dx) + (dy * dy) + (dz * dz) + (dw * dw);
 
-        // Written by yours truly
-        shz::vec4 shzResult;
-        (benchmark)(&shzResult, "shz::vec4::move()", [&] {
-            const shz::vec4 v = shz::vec4(in[0], in[1], in[2], in[3]), target = shz::vec4(in[4], in[5], in[6], in[7]); const float maxDistance = in[8];
-            return v.move(target, maxDistance);
-        });
+        if((value == 0.0f) || ((maxDistance >= 0.0f) && (value <= maxDistance * maxDistance)))
+            return target;
 
-        //warezed straight from raymath. :mink:
-        struct Vector4 { float x, y, z, w; } rayResult;
-        (benchmark)(&rayResult, "Vec4MoveTowards()", [&] {
-            const shz::vec4 v = shz::vec4(in[0], in[1], in[2], in[3]), target = shz::vec4(in[4], in[5], in[6], in[7]); const float maxDistance = in[8];
-            Vector4 result = { 0 };
+        const float dist = sqrtf(value);
 
-            float dx = target.x - v.x;
-            float dy = target.y - v.y;
-            float dz = target.z - v.z;
-            float dw = target.w - v.w;
-            float value = (dx*dx) + (dy*dy) + (dz*dz) + (dw*dw);
-
-            if ((value == 0) || ((maxDistance >= 0) && (value <= maxDistance*maxDistance)))
-                return target.to<Vector4>();
-
-            float dist = sqrtf(value);
-
-            result.x = v.x + dx/dist*maxDistance;
-            result.y = v.y + dy/dist*maxDistance;
-            result.z = v.z + dz/dist*maxDistance;
-            result.w = v.w + dw/dist*maxDistance;
-
-            return result;
-        });
-
-        return shzResult == shz::vec4::from(rayResult);
+        return shz::vec4(v.x + dx / dist * maxDistance, v.y + dy / dist * maxDistance, v.z + dz / dist * maxDistance, v.w + dw / dist * maxDistance);
     };
 
-    GBL_TEST_VERIFY(test({ 0.0f, 0.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 1.0f, 1.0f }, 0.5f));
+    auto test = [&](const shz::vec4& v, const shz::vec4& target, float maxDistance) {
+        const shz::vec4 res = v.move(target, maxDistance);
+        const shz::vec4 ref = raymath(v, target, maxDistance);
+
+        return (res - ref).magnitude() <= 1e-3f * shz::fmaxf(1.0f, maxDistance);
+    };
+
+    GBL_TEST_VERIFY(test(shz::vec4(0.0f, 0.0f, 0.0f, 0.0f), shz::vec4(1.0f, 1.0f, 1.0f, 1.0f), 0.5f));
+    GBL_TEST_VERIFY(shz::vec4(0.0f, 0.0f, 0.0f, 0.0f).move(shz::vec4(1.0f, 1.0f, 1.0f, 1.0f), 10.0f) == shz::vec4(1.0f, 1.0f, 1.0f, 1.0f));
+    GBL_TEST_VERIFY(test(shz::vec4(3.0f, 3.0f, 3.0f, 3.0f), shz::vec4(0.0f, 0.0f, 0.0f, 0.0f), 1.0f));
+
+    for(int i = 0; i < 32; ++i)
+        GBL_TEST_VERIFY(test(shz::vec4(gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f)), shz::vec4(gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f)), gblRandUniform(0.0f, 50.0f)));
+
+    (benchmark_cmp<shz::vec4>)("shz::vec4::move",
+                               [](const shz::vec4& v, const shz::vec4& target, float maxDistance) {
+                                   return v.move(target, maxDistance);
+                               },
+                               "raymath Vector4MoveTowards",
+                               bench_fn(raymath),
+                               shz::vec4(gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f)),
+                               shz::vec4(gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f)),
+                               0.5f);
 GBL_TEST_CASE_END
 
 GBL_TEST_CASE(vec3CubicHermite)
-   auto test = [&](shz::vec3 v1, shz::vec3 tangent1,
-                   shz::vec3 v2, shz::vec3 tangent2, float amount)
-    {
-        //warezed straight from raymath. :mink:
-        struct Vector3 { float x, y, z; } rayResult;
-        (benchmark)(&rayResult, "Vec3CubicHermite()", [&] SHZ_NO_INLINE {
-            Vector3 result = { 0 };
+    auto raymath = [](const shz::vec3& v1, const shz::vec3& tangent1,
+                      const shz::vec3& v2, const shz::vec3& tangent2, float amount) {
+        const float amountPow2 = amount * amount;
+        const float amountPow3 = amount * amount * amount;
+        const float h00        =  2.0f * amountPow3 - 3.0f * amountPow2 + 1.0f;
+        const float h10        =  amountPow3 - 2.0f * amountPow2 + amount;
+        const float h01        = -2.0f * amountPow3 + 3.0f * amountPow2;
+        const float h11        =  amountPow3 - amountPow2;
 
-            float amountPow2 = amount*amount;
-            float amountPow3 = amount*amount*amount;
-
-            result.x = (2*amountPow3 - 3*amountPow2 + 1)*v1.x + (amountPow3 - 2*amountPow2 + amount)*tangent1.x + (-2*amountPow3 + 3*amountPow2)*v2.x + (amountPow3 - amountPow2)*tangent2.x;
-            result.y = (2*amountPow3 - 3*amountPow2 + 1)*v1.y + (amountPow3 - 2*amountPow2 + amount)*tangent1.y + (-2*amountPow3 + 3*amountPow2)*v2.y + (amountPow3 - amountPow2)*tangent2.y;
-            result.z = (2*amountPow3 - 3*amountPow2 + 1)*v1.z + (amountPow3 - 2*amountPow2 + amount)*tangent1.z + (-2*amountPow3 + 3*amountPow2)*v2.z + (amountPow3 - amountPow2)*tangent2.z;
-
-            return result;
-        });
-
-        // Written by yours truly
-        shz::vec3 shzResult;
-        (benchmark)(&shzResult, "shz::vec3::cubic_hermite()", [&] SHZ_NO_INLINE {
-            return shz::vec3::cubic_hermite(v1, tangent1, v2, tangent2, amount);
-        });
-#if 0
-        std::println("<{}, {}, {}> vs <{}, {}, {}>",
-                     rayResult.x, rayResult.y, rayResult.z,
-                     shzResult.x, shzResult.y, shzResult.z);
-#endif
-        return shzResult == shz::vec3::from(rayResult);
+        return shz::vec3(h00 * v1.x + h10 * tangent1.x + h01 * v2.x + h11 * tangent2.x,
+                         h00 * v1.y + h10 * tangent1.y + h01 * v2.y + h11 * tangent2.y,
+                         h00 * v1.z + h10 * tangent1.z + h01 * v2.z + h11 * tangent2.z);
     };
 
-    shz::vec3 p0 = {0.0f, 0.0f, 0.0f}, m0 = {1.0f, 0.0f, 0.0f};
-    shz::vec3 p1 = {1.0f, 1.0f, 1.0f}, m1 = {1.0f, 0.0f, 0.0f};
+    auto test = [&](const shz::vec3& v1, const shz::vec3& tangent1,
+                    const shz::vec3& v2, const shz::vec3& tangent2, float amount) {
+        const shz::vec3 res = shz::vec3::cubic_hermite(v1, tangent1, v2, tangent2, amount);
+        const shz::vec3 ref = raymath(v1, tangent1, v2, tangent2, amount);
 
-    GBL_TEST_VERIFY(test(m0, p0, m1, p1, 0.3f));
+        return (res - ref).magnitude() <= 1e-3f * shz::fmaxf(1.0f, ref.magnitude());
+    };
+
+    const shz::vec3 p0 = { 0.0f, 0.0f, 0.0f }, m0 = { 1.0f, 0.0f, 0.0f };
+    const shz::vec3 p1 = { 1.0f, 1.0f, 1.0f }, m1 = { 1.0f, 0.0f, 0.0f };
+
+    GBL_TEST_VERIFY(test(p0, m0, p1, m1, 0.0f));
+    GBL_TEST_VERIFY(test(p0, m0, p1, m1, 0.3f));
+    GBL_TEST_VERIFY(test(p0, m0, p1, m1, 1.0f));
+    GBL_TEST_VERIFY((shz::vec3::cubic_hermite(p0, m0, p1, m1, 0.0f) - p0).magnitude() <= 1e-3f);
+    GBL_TEST_VERIFY((shz::vec3::cubic_hermite(p0, m0, p1, m1, 1.0f) - p1).magnitude() <= 1e-3f);
+
+    for(int i = 0; i < 32; ++i)
+        GBL_TEST_VERIFY(test(shz::vec3(gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f)), shz::vec3(gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f)),
+                             shz::vec3(gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f)), shz::vec3(gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f)),
+                             gblRandUniform(0.0f, 1.0f)));
+
+    (benchmark_cmp<shz::vec3>)("shz::vec3::cubic_hermite",
+                               [](const shz::vec3& v1, const shz::vec3& tangent1,
+                                  const shz::vec3& v2, const shz::vec3& tangent2, float amount) {
+                                   return shz::vec3::cubic_hermite(v1, tangent1, v2, tangent2, amount);
+                               },
+                               "raymath Vector3CubicHermite",
+                               bench_fn(raymath),
+                               shz::vec3(gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f)), shz::vec3(gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f)),
+                               shz::vec3(gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f)), shz::vec3(gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f)),
+                               gblRandUniform(0.0f, 1.0f));
 GBL_TEST_CASE_END
 
 GBL_TEST_CASE(vec2Step)
@@ -2800,7 +2907,7 @@ GBL_TEST_CASE(vec3Triple)
 GBL_TEST_CASE_END
 
 template<unsigned N, typename V>
-static bool verify_reject_(const V& a, const V& b) {
+SHZ_NO_INLINE static bool verify_reject_(const V& a, const V& b, const V& r) {
     double ab = 0.0, bb = 0.0, aa = 0.0;
     for(unsigned i = 0; i < N; ++i) {
         ab += static_cast<double>(a[i]) * b[i];
@@ -2808,7 +2915,6 @@ static bool verify_reject_(const V& a, const V& b) {
         aa += static_cast<double>(a[i]) * a[i];
     }
 
-    const V      r   = a.reject(b);
     const double tol = 2e-3 * std::fmax(1.0, std::sqrt(aa));
     double       rb  = 0.0;
 
@@ -2846,13 +2952,13 @@ static bool test_reject_() {
     if(!(b.reject(b * 3.0f) == zero))
         return false;
 
-    if(!verify_reject_<N>(a, b) || !verify_reject_<N>(b, a))
+    if(!verify_reject_<N>(a, b, a.reject(b)) || !verify_reject_<N>(b, a, b.reject(a)))
         return false;
 
     for(unsigned i = 0; i < 32; ++i) {
         const V r1 = rand_vec(), r2 = rand_vec();
 
-        if(!verify_reject_<N>(r1, r2) || !(r1.reject_safe(r2) == r1.reject(r2)))
+        if(!verify_reject_<N>(r1, r2, r1.reject(r2)) || !(r1.reject_safe(r2) == r1.reject(r2)))
             return false;
     }
 
@@ -2921,7 +3027,7 @@ GBL_TEST_CASE(vec4Reject)
 GBL_TEST_CASE_END
 
 template<unsigned N, typename V>
-static bool verify_bisector_(const V& a, const V& b) {
+SHZ_NO_INLINE static bool verify_bisector_(const V& a, const V& b, const V& bis, const V& hlf) {
     double aa = 0.0, bb = 0.0;
     for(unsigned i = 0; i < N; ++i) {
         aa += static_cast<double>(a[i]) * a[i];
@@ -2930,8 +3036,6 @@ static bool verify_bisector_(const V& a, const V& b) {
 
     const double la = std::sqrt(aa), lb = std::sqrt(bb);
     const double tol = 2e-3 * std::fmax(1.0, la);
-    const V      bis = a.bisector(b);
-    const V      hlf = a.half_angle(b);
     double       ref[N], rr = 0.0, ba = 0.0, bbis = 0.0, hh = 0.0;
 
     for(unsigned i = 0; i < N; ++i) {
@@ -2977,12 +3081,16 @@ static bool test_bisector_() {
     if(!(a.bisector(a * 4.0f) == a * 2.0f))
         return false;
 
-    if(!verify_bisector_<N>(a, b) || !verify_bisector_<N>(b, a))
+    if(!verify_bisector_<N>(a, b, a.bisector(b), a.half_angle(b)) || !verify_bisector_<N>(b, a, b.bisector(a), b.half_angle(a)))
         return false;
 
-    for(unsigned i = 0; i < 32; ++i)
-        if(!verify_bisector_<N>(rand_vec(), rand_vec()))
+    for(unsigned i = 0; i < 32; ++i) {
+        const V r1 = rand_vec();
+        const V r2 = rand_vec();
+
+        if(!verify_bisector_<N>(r1, r2, r1.bisector(r2), r1.half_angle(r2)))
             return false;
+    }
 
     return true;
 }
@@ -3101,6 +3209,125 @@ GBL_TEST_CASE(vec4Bisector)
                                shz::vec4(gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f)));
 GBL_TEST_CASE_END
 
+template<typename V, typename F>
+static bool vec_sqrtf_(F&& fn, bool zeroSafe) {
+    bool ok = true;
+
+    for(float value : { 1e-6f, 0.01f, 0.5f, 1.0f, 2.0f, 4.0f, 1234.5f, 333333.33f, 1e30f }) {
+        V in;
+        for(std::size_t i = 0; i < vec_dim_<V>; ++i)
+            in[i] = volatile_cast(value * static_cast<float>(i + 1));
+
+        const V out = fn(in);
+        for(std::size_t i = 0; i < vec_dim_<V>; ++i) {
+            const float expected = ::sqrtf(in[i]);
+            ok = ok && fabsf(out[i] - expected) <= expected * 1e-4f;
+        }
+    }
+
+    if(zeroSafe) {
+        V in;
+        for(std::size_t i = 0; i < vec_dim_<V>; ++i)
+            in[i] = volatile_cast(0.0f);
+
+        const V out = fn(in);
+        for(std::size_t i = 0; i < vec_dim_<V>; ++i)
+            ok = ok && out[i] == 0.0f;
+    }
+
+    return ok;
+}
+
+GBL_TEST_CASE(vec2Sqrtf)
+    GBL_TEST_VERIFY(vec_sqrtf_<shz::vec2>([](const shz::vec2& v) { return v.sqrtf(); }, true));
+
+    GBL_TEST_VERIFY(
+        (benchmark_cmp<shz::vec2>)("shz::vec2::sqrtf",
+                                   [](const shz::vec2& v) { return v.sqrtf(); },
+                                   "sqrtf x2",
+                                   [](const shz::vec2& v) { return shz::vec2(::sqrtf(v.x), ::sqrtf(v.y)); },
+                                   shz::vec2(1234.5f, 2.0f))
+    );
+
+    (benchmark_cmp<shz::vec2>)("shz::vec2::sqrtf",
+                               [](const shz::vec2& v) { return v.sqrtf(); },
+                               "shz::sqrtf x2",
+                               [](const shz::vec2& v) { return shz::vec2(shz::sqrtf(v.x), shz::sqrtf(v.y)); },
+                               shz::vec2(1234.5f, 2.0f));
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(vec3Sqrtf)
+    GBL_TEST_VERIFY(vec_sqrtf_<shz::vec3>([](const shz::vec3& v) { return v.sqrtf(); }, true));
+
+    GBL_TEST_VERIFY(
+        (benchmark_cmp<shz::vec3>)("shz::vec3::sqrtf",
+                                   [](const shz::vec3& v) { return v.sqrtf(); },
+                                   "sqrtf x3",
+                                   [](const shz::vec3& v) { return shz::vec3(::sqrtf(v.x), ::sqrtf(v.y), ::sqrtf(v.z)); },
+                                   shz::vec3(1234.5f, 2.0f, 333.3f))
+    );
+
+    (benchmark_cmp<shz::vec3>)("shz::vec3::sqrtf",
+                               [](const shz::vec3& v) { return v.sqrtf(); },
+                               "shz::sqrtf x3",
+                               [](const shz::vec3& v) { return shz::vec3(shz::sqrtf(v.x), shz::sqrtf(v.y), shz::sqrtf(v.z)); },
+                               shz::vec3(1234.5f, 2.0f, 333.3f));
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(vec4Sqrtf)
+    GBL_TEST_VERIFY(vec_sqrtf_<shz::vec4>([](const shz::vec4& v) { return v.sqrtf(); }, true));
+
+    GBL_TEST_VERIFY(
+        (benchmark_cmp<shz::vec4>)("shz::vec4::sqrtf",
+                                   [](const shz::vec4& v) { return v.sqrtf(); },
+                                   "sqrtf x4",
+                                   [](const shz::vec4& v) { return shz::vec4(::sqrtf(v.x), ::sqrtf(v.y), ::sqrtf(v.z), ::sqrtf(v.w)); },
+                                   shz::vec4(1234.5f, 2.0f, 333.3f, 77.7f))
+    );
+
+    (benchmark_cmp<shz::vec4>)("shz::vec4::sqrtf",
+                               [](const shz::vec4& v) { return v.sqrtf(); },
+                               "shz::sqrtf x4",
+                               [](const shz::vec4& v) { return shz::vec4(shz::sqrtf(v.x), shz::sqrtf(v.y), shz::sqrtf(v.z), shz::sqrtf(v.w)); },
+                               shz::vec4(1234.5f, 2.0f, 333.3f, 77.7f));
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(vec2SqrtfFsrra)
+    GBL_TEST_VERIFY(vec_sqrtf_<shz::vec2>([](const shz::vec2& v) { return v.sqrtf_fsrra(); }, false));
+
+    GBL_TEST_VERIFY(
+        (benchmark_cmp<shz::vec2>)("shz::vec2::sqrtf_fsrra",
+                                   [](const shz::vec2& v) { return v.sqrtf_fsrra(); },
+                                   "sqrtf x2",
+                                   [](const shz::vec2& v) { return shz::vec2(::sqrtf(v.x), ::sqrtf(v.y)); },
+                                   shz::vec2(1234.5f, 2.0f))
+    );
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(vec3SqrtfFsrra)
+    GBL_TEST_VERIFY(vec_sqrtf_<shz::vec3>([](const shz::vec3& v) { return v.sqrtf_fsrra(); }, false));
+
+    GBL_TEST_VERIFY(
+        (benchmark_cmp<shz::vec3>)("shz::vec3::sqrtf_fsrra",
+                                   [](const shz::vec3& v) { return v.sqrtf_fsrra(); },
+                                   "sqrtf x3",
+                                   [](const shz::vec3& v) { return shz::vec3(::sqrtf(v.x), ::sqrtf(v.y), ::sqrtf(v.z)); },
+                                   shz::vec3(1234.5f, 2.0f, 333.3f))
+    );
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(vec4SqrtfFsrra)
+    GBL_TEST_VERIFY(vec_sqrtf_<shz::vec4>([](const shz::vec4& v) { return v.sqrtf_fsrra(); }, false));
+
+    GBL_TEST_VERIFY(
+        (benchmark_cmp<shz::vec4>)("shz::vec4::sqrtf_fsrra",
+                                   [](const shz::vec4& v) { return v.sqrtf_fsrra(); },
+                                   "sqrtf x4",
+                                   [](const shz::vec4& v) { return shz::vec4(::sqrtf(v.x), ::sqrtf(v.y), ::sqrtf(v.z), ::sqrtf(v.w)); },
+                                   shz::vec4(1234.5f, 2.0f, 333.3f, 77.7f))
+    );
+GBL_TEST_CASE_END
+
 GBL_TEST_REGISTER(vec2Construct,
                   vec2Set,
                   vec2Lerp,
@@ -3206,4 +3433,10 @@ GBL_TEST_REGISTER(vec2Construct,
                   vec2Smoothstep,
                   vec3Smoothstep,
                   vec4Smoothstep,
-                  vec4InvSqrtf)
+                  vec4InvSqrtf,
+                  vec2Sqrtf,
+                  vec3Sqrtf,
+                  vec4Sqrtf,
+                  vec2SqrtfFsrra,
+                  vec3SqrtfFsrra,
+                  vec4SqrtfFsrra)

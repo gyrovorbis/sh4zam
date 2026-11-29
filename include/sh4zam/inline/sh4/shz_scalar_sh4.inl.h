@@ -87,9 +87,13 @@ SHZ_FORCE_INLINE float shz_inv_sqrtf_fsrra_sh4(float x) SHZ_NOEXCEPT {
 }
 
 SHZ_FORCE_INLINE float shz_sqrtf_sh4(float x) SHZ_NOEXCEPT {
+#if defined(SHZ_GNUC) && defined(__NO_MATH_ERRNO__)
+    return __builtin_sqrtf(x);
+#else
     asm("fsqrt %0" : "+f" (x));
 
     return x;
+#endif
 }
 
 #if 1

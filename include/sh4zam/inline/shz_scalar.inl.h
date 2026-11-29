@@ -432,6 +432,12 @@ SHZ_FORCE_INLINE float shz_sqrtf_fsrra(float x) SHZ_NOEXCEPT {
     return shz_inv_sqrtf_fsrra(x) * x;
 }
 
+SHZ_FORCE_INLINE float shz_sqrtf_fsrra_safe(float x) SHZ_NOEXCEPT {
+    const float r = shz_sqrtf_fsrra(x);
+
+    return SHZ_UNLIKELY(x == 0.0f)? shz_opaquef(0.0f) : r;
+}
+
 SHZ_FORCE_INLINE float shz_sqrtf(float x) SHZ_NOEXCEPT {
 #ifdef SHZ_GNUC
     if(__builtin_constant_p(x))

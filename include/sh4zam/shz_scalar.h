@@ -274,6 +274,9 @@ SHZ_INLINE float shz_inv_sqrtf(float x) SHZ_NOEXCEPT;
 //! Returns the fast approximate square root of the given value, \p x.
 SHZ_INLINE float shz_sqrtf_fsrra(float x) SHZ_NOEXCEPT;
 
+//! Returns the fast approximate square root of the given value, \p x, using FSRRA, safely returning `0.0f` if \p x == `0.0f`.
+SHZ_INLINE float shz_sqrtf_fsrra_safe(float x) SHZ_NOEXCEPT;
+
 //! Returns the fast approximate square root of the given value, \p x, safely returning `0.0f` is \p x == `0.0f`.
 SHZ_INLINE float shz_sqrtf(float x) SHZ_NOEXCEPT;
 

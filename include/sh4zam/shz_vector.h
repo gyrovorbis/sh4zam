@@ -361,6 +361,24 @@ SHZ_INLINE shz_vec3_t shz_vec3_sqrtf(shz_vec3_t vec) SHZ_NOEXCEPT;
 //! Returns a 4D vector whose components are the square root of the given vector's components.
 SHZ_INLINE shz_vec4_t shz_vec4_sqrtf(shz_vec4_t vec) SHZ_NOEXCEPT;
 
+/*! Returns a 2D vector whose components are the fast approximate square root of the given vector's components.
+
+    \warning The Y component must not be `0.0f`.
+*/
+SHZ_INLINE shz_vec2_t shz_vec2_sqrtf_fsrra(shz_vec2_t vec) SHZ_NOEXCEPT;
+
+/*! Returns a 3D vector whose components are the fast approximate square root of the given vector's components.
+
+    \warning The Y and Z components must not be `0.0f`.
+*/
+SHZ_INLINE shz_vec3_t shz_vec3_sqrtf_fsrra(shz_vec3_t vec) SHZ_NOEXCEPT;
+
+/*! Returns a 4D vector whose components are the fast approximate square root of the given vector's components.
+
+    \warning The Y and W components must not be `0.0f`.
+*/
+SHZ_INLINE shz_vec4_t shz_vec4_sqrtf_fsrra(shz_vec4_t vec) SHZ_NOEXCEPT;
+
 
 //! @}
 
@@ -1687,6 +1705,13 @@ SHZ_DECLS_END
                  shz_vec3_t: shz_vec3_sqrtf, \
                  shz_vec4_t: shz_vec4_sqrtf)(vec)
 
+    //! C type-generic sqrtf_fsrra
+#   define shz_vec_sqrtf_fsrra(vec) \
+        _Generic((vec), \
+                 shz_vec2_t: shz_vec2_sqrtf_fsrra, \
+                 shz_vec3_t: shz_vec3_sqrtf_fsrra, \
+                 shz_vec4_t: shz_vec4_sqrtf_fsrra)(vec)
+
     //! C type-generic component-wise step
 #   define shz_vec_stepv(vec, edge) \
         _Generic((vec), \
@@ -1998,6 +2023,11 @@ SHZ_DECLS_END
     SHZ_FORCE_INLINE shz_vec2_t shz_vec_sqrtf(shz_vec2_t vec) SHZ_NOEXCEPT { return shz_vec2_sqrtf(vec); }
     SHZ_FORCE_INLINE shz_vec3_t shz_vec_sqrtf(shz_vec3_t vec) SHZ_NOEXCEPT { return shz_vec3_sqrtf(vec); }
     SHZ_FORCE_INLINE shz_vec4_t shz_vec_sqrtf(shz_vec4_t vec) SHZ_NOEXCEPT { return shz_vec4_sqrtf(vec); }
+
+    //! C++ type-generic fast approximate vector square root.
+    SHZ_FORCE_INLINE shz_vec2_t shz_vec_sqrtf_fsrra(shz_vec2_t vec) SHZ_NOEXCEPT { return shz_vec2_sqrtf_fsrra(vec); }
+    SHZ_FORCE_INLINE shz_vec3_t shz_vec_sqrtf_fsrra(shz_vec3_t vec) SHZ_NOEXCEPT { return shz_vec3_sqrtf_fsrra(vec); }
+    SHZ_FORCE_INLINE shz_vec4_t shz_vec_sqrtf_fsrra(shz_vec4_t vec) SHZ_NOEXCEPT { return shz_vec4_sqrtf_fsrra(vec); }
 
     //! C++ type-generic step: 0 per component if vec[i] < edge, else 1.
     SHZ_FORCE_INLINE shz_vec2_t shz_vec_step(shz_vec2_t vec, float       edge) SHZ_NOEXCEPT { return shz_vec2_step (vec, edge); }

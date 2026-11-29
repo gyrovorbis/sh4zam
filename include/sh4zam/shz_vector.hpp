@@ -296,6 +296,11 @@ struct vecN: C {
         return shz_vec_sqrtf(*static_cast<const CppType*>(this));
     }
 
+    //! Returns a new vector whose components are the fast approximate square root of the given vector.
+    SHZ_FORCE_INLINE CppType sqrtf_fsrra() const noexcept {
+        return shz_vec_sqrtf_fsrra(*static_cast<const CppType*>(this));
+    }
+
     //! Returns the dot product of the given vector and another.
     SHZ_FORCE_INLINE float dot(const CppType& other) const noexcept {
         return shz_vec_dot(*static_cast<const CppType*>(this), other);

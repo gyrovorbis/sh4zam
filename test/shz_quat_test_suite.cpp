@@ -727,10 +727,10 @@ GBL_TEST_CASE(slerp)
         const float d23 = q2.angle_between(q3);
         const float d34 = q3.angle_between(q4);
 
-        GBL_TEST_ERROR(d01, d12, 0.03f, GBL_TEST_ERROR_FUZZY);
-        GBL_TEST_ERROR(d12, d23, 0.03f, GBL_TEST_ERROR_FUZZY);
-        GBL_TEST_ERROR(d23, d34, 0.03f, GBL_TEST_ERROR_FUZZY);;
-        GBL_TEST_ERROR(d01, shz::pi_f / 8.0f, 0.03f, GBL_TEST_ERROR_FUZZY);
+        GBL_TEST_ERRORF(d01, d12, 0.03f, GBL_TEST_ERROR_FUZZY);
+        GBL_TEST_ERRORF(d12, d23, 0.03f, GBL_TEST_ERROR_FUZZY);
+        GBL_TEST_ERRORF(d23, d34, 0.03f, GBL_TEST_ERROR_FUZZY);;
+        GBL_TEST_ERRORF(d01, shz::pi_f / 8.0f, 0.03f, GBL_TEST_ERROR_FUZZY);
     }{ // Commutativity
         /* slerp(q, p, t) == slerp(p, q, 1-t) when dot(q,p) >= 0.
            The interpolated quaternion is the same point on the arc regardless of direction.

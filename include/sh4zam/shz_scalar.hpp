@@ -131,6 +131,8 @@ namespace shz {
     SHZ_FORCE_INLINE float inv_sqrtf(float x) noexcept { return shz_inv_sqrtf(x); }
     //! C++ wrapper around shz_sqrtf_fsrra().
     SHZ_FORCE_INLINE float sqrtf_fsrra(float x) noexcept { return shz_sqrtf_fsrra(x); }
+    //! C++ wrapper around shz_sqrtf_fsrra_safe().
+    SHZ_FORCE_INLINE float sqrtf_fsrra_safe(float x) noexcept { return shz_sqrtf_fsrra_safe(x); }
     //! C++ wrapper around shz_sqrtf().
     SHZ_FORCE_INLINE float sqrtf(float x) noexcept { return shz_sqrtf(x); }
     //! C++ wrapper around shz_invf_fsrra().
