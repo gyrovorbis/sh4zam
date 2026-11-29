@@ -213,6 +213,13 @@
 #   define SHZ_MEMORY_BARRIER_HARD()   __sync_synchronize()
     //! Prevents the compiler from reordering instructions beyond the barrier.
 #   define SHZ_INSTR_BARRIER()          asm volatile("")
+#   if SHZ_BACKEND == SHZ_SH4
+        //! Forces the float \p x to be computed before the barrier and prevents the compiler from sinking or reusing it past the barrier.
+#       define SHZ_FLOAT_BARRIER(x)     asm volatile("" : "+f" (x))
+#   else
+        //! Unimplemented for non-SH4 back-ends.
+#       define SHZ_FLOAT_BARRIER(x)     ((void)(x))
+#   endif
 #elif defined(SHZ_MSVC)
     //! Forces a function or type to be aligned by \p N bytes.
 #   define SHZ_ALIGNAS(N)              __declspec(align(N))
@@ -262,6 +269,8 @@
 #   define SHZ_MEMORY_BARRIER_HARD()
     //! Prevents the compiler from reordering instructions beyond the barrier.
 #   define SHZ_INSTR_BARRIER()
+    //! Unimplemented for MSVC.
+#   define SHZ_FLOAT_BARRIER(x)       ((void)(x))
 #endif
 
 #if defined(__has_attribute)

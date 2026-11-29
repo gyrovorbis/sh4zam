@@ -147,16 +147,16 @@ SHZ_INLINE float shz_remquof(float num, float denom, float* quot) SHZ_NOEXCEPT;
 //! Clamps a floating-point value by the given \p min and \p max values.
 SHZ_INLINE float shz_clampf(float value, float min, float max) SHZ_NOEXCEPT;
 
-//! Maps a value within the given range \p from to \p to, to be within the range of `0.0f += 1.0f`.
+//! Maps a value within the given range \p from to \p to, to be within the range of `0.0f` to `1.0f`. Returns `1.0f` when \p from == \p to.
 SHZ_INLINE float shz_normalizef(float current, float from, float to) SHZ_NOEXCEPT;
 
-//! Maps a value within the given range \p from to \p to, to be within the range of `0.0f + 1.0f` more quickly, provided \p to - \p from is a positive difference.
+//! Maps a value within the given range \p from to \p to, to be within the range of `0.0f` to `1.0f` more quickly, provided \p to - \p from is a positive difference.
 SHZ_INLINE float shz_normalizef_fsrra(float current, float from, float to) SHZ_NOEXCEPT;
 
 //! Maps a value within the given range \p inputStart to \p inputEnd, to be within the range of \p outputStart to \p outputEnd.
 SHZ_INLINE float shz_remapf(float value, float inputStart, float inputEnd, float outputStart, float outputEnd) SHZ_NOEXCEPT;
 
-//! Maps a value within the given range \p inputStart to \p inputEnd, to be within the range of \p outputStart to \p outputEnd more quickly, provided the \p outputEnd - \p outputStart is a positive difference.
+//! Maps a value within the given range \p inputStart to \p inputEnd, to be within the range of \p outputStart to \p outputEnd more quickly, provided \p inputEnd - \p inputStart is a positive difference.
 SHZ_INLINE float shz_remapf_fsrra(float value, float inputStart, float inputEnd, float outputStart, float outputEnd) SHZ_NOEXCEPT;
 
 //! Wraps the given \p value back to be within the range of \p min to \p max.
@@ -249,7 +249,7 @@ SHZ_INLINE float shz_randf(int* seed) SHZ_NOEXCEPT;
 //! Returns a random floating-point number between \p min and \p max, using and updating the given seed.
 SHZ_INLINE float shz_randf_range(int* seed, float min, float max) SHZ_NOEXCEPT;
 
-//! returns 0.0f if x < edge, otherwise 1.0f
+//! Returns `0.0f` if \p x < \p edge, otherwise `1.0f`.
 SHZ_INLINE float shz_stepf(float x, float edge) SHZ_NOEXCEPT;
 
 //! Returns 0.0f at/below edge0, 1.0f at/above edge1, smoothly varying in-between. edge0 must be less than edge1 or result is undefined.

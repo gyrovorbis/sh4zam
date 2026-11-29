@@ -288,16 +288,12 @@ SHZ_FORCE_INLINE float shz_clampf(float value, float min, float max) SHZ_NOEXCEP
 }
 
 SHZ_FORCE_INLINE float shz_normalizef(float current, float from, float to) SHZ_NOEXCEPT {
-    float t;
+    const float t = to - from;
+    float       q = (current - from) / t;
 
-    if((t = (to - from)) <= 0.0f) {
-        if(t == 0.0f)
-            return 1.0f;
-        else
-            return -shz_divf_fsrra(current - from, t);
-    }
+    SHZ_FLOAT_BARRIER(q);
 
-    return shz_divf_fsrra(current - from, t);
+    return SHZ_UNLIKELY(t == 0.0f)? 1.0f : q; 
 }
 
 SHZ_FORCE_INLINE float shz_normalizef_fsrra(float current, float from, float to) SHZ_NOEXCEPT {
