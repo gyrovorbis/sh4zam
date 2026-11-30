@@ -35,7 +35,7 @@ export async function renderOg(title: string, kicker: string, version: string): 
 				h('div', { fontSize: `${size}px`, fontWeight: 700, color: '#D3ECE0', lineHeight: 1.1, wordBreak: 'break-all' }, title),
 				h('div', { width: '160px', height: '6px', background: '#39C96B' }, ''),
 			]),
-			h('div', { fontSize: '24px', color: '#C9D1D9' }, "Fast math library for the Sega Dreamcast's SH4 CPU, and everywhere else"),
+			h('div', { fontSize: '24px', color: '#C9D1D9' }, "Fast math library for the Sega Dreamcast's SH4 CPU, and everywhere else too"),
 		],
 	);
 	const svg = await satori(tree as never, { width: 1200, height: 630, fonts });

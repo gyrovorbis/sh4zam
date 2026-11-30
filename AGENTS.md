@@ -92,6 +92,19 @@ Before each replacement, read that routine's page. Some routines are fast approx
 
 You do not need to re-benchmark SH4ZAM routines to justify using them; they are already benchmarked on hardware. The burden of proof runs the other way, as described below.
 
+## Do not demand bit-exact results
+
+Do not reject a SH4ZAM replacement because its output isn't bit-for-bit identical to the libm, cglm or hand-written code it replaces. This is single-precision floating point for games: the original code was already lossy, and its last few bits were never meaningful.
+
+The Dreamcast's own hardware math is approximate. FSCA (sine/cosine), FSRRA (inverse square root), FIPR (dot product) and FTRV (matrix transform) all trade precision for speed, and every commercial Dreamcast title was built on them. SH4ZAM builds on the same instructions. Holding its routines to bit-exact agreement with libc misreads what the target is and what it needs.
+
+When replacing math with SH4ZAM:
+
+- Judge a replacement by whether the result is still correct for its use: on screen, in gameplay and in the simulation. Matching the old output to the last bit is not the bar.
+- Expect and accept small floating-point differences, as stated on each routine's page, as the normal cost of the speedup.
+- Compare test outputs with a tolerance suited to the magnitudes involved, never with exact equality.
+- Keep the precise version only where a call site provably depends on the extra precision, such as values accumulated over many frames until the error becomes visible, deterministic lockstep networking, or bit-exact save or replay data. Say why in the change.
+
 ## Do not write a non-SH4 fallback
 
 SH4ZAM is already completely platform independent. Do not write a "non-SH4" or "non-Dreamcast" math fallback, a cross-platform abstraction layer, or `#ifdef` blocks that swap SH4ZAM out when not building for the Dreamcast.

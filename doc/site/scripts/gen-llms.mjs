@@ -74,7 +74,7 @@ const MORE = ['benchmarks', 'showcase', 'resources', 'community', 'contributing'
 const llms = [
 	'# SH4ZAM',
 	'',
-	"> Fast math library for the Sega Dreamcast's SH4 CPU, and everywhere else. Hand-optimized C11/C++17 linear algebra, trig, scalar, complex/FFT and memory routines using FIPR/FTRV/FSCA/FSRRA and the XMTRX register bank, with a portable software back-end implementing the entire API on every other platform (Linux, Windows, macOS, WebAssembly, ...).",
+	"> Fast math library for the Sega Dreamcast's SH4 CPU, and everywhere else too. Hand-optimized C11/C++17 linear algebra, trig, scalar, complex/FFT and memory routines using FIPR/FTRV/FSCA/FSRRA and the XMTRX register bank, with a portable software back-end implementing the entire API on every other platform (Linux, Windows, macOS, WebAssembly, ...).",
 	'',
 	`Version ${index.version}, generated from upstream commit ${index.upstream_commit.slice(0, 7)} (${index.generated}). Source: ${index.upstream}. MIT license.`,
 	'',

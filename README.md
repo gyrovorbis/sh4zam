@@ -4,7 +4,7 @@
   </a>
   <h3 align="center"><strong>SH4ZAM!</strong></h3>
   <p align="center">
-    Fast math library for the Sega Dreamcast's SH4 CPU, and everywhere else
+    Fast math library for the Sega Dreamcast's SH4 CPU, and everywhere else too
     <br />
     <a href="http://sh4zam.com"><strong>Explore the docs »</strong></a>
     <br />
@@ -34,15 +34,15 @@
 Since then, SH4ZAM has grown into a complete, general-purpose math library in the same vein as [cglm](https://github.com/recp/cglm) and [raymath](https://github.com/raysan5/raylib/blob/master/src/raymath.h), with scalar, trig, vector, matrix, quaternion, complex and memory APIs. The Dreamcast is still its home and its first priority: every routine is optimized for the SH4 and benchmarked on real hardware. But a portable C back-end implements the entire API, so the same code also builds and runs on Linux, Windows, macOS, WebAssembly and more. See [Platforms](#platforms).
 
 # Features
-- Dual, modern, interoperable C11 and C++17 APIs
+- Dual, interoperable C11 and C++17 APIs
 - Extra API features supported for C23, C++20 and C++23
 - Ergonomic, overhead-free composition from either C or C++
 - Clean header files, separating interface from implementation
 - Constexpr evaluation handled for both C and C++
 - Zero-cost conversion operators for interop with other APIs
-- Meticulously optimized for latest SH-GCC version 16.x
+- Meticulously optimized and benchmarked with SH-GCC 15, 16 and 17
 - Rigorously unit tested and validated on physical hardware
-- Heavily documented header files and external Doxygen site
+- Heavily documented header files and documentation site
 - Software back-end for using SH4ZAM in cross-platform codebases
 
 # APIs

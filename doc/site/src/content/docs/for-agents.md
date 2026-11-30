@@ -5,6 +5,18 @@ description: How LLMs, coding agents and scripts should read this site - llms.tx
 
 For LLMs, coding agents and scripts, and the people wiring them up. Everything on this site is static HTML with a plain Markdown twin of every page, plus a JSON index of every public symbol. No JavaScript is needed to read any of it.
 
+## Rules for using SH4ZAM in a project
+
+Before integrating SH4ZAM into a codebase, read [AGENTS.md](https://github.com/gyrovorbis/sh4zam/blob/master/AGENTS.md) in the repository. It is the authoritative set of instructions for AI agents. In short:
+
+- **Don't copy routines into another project.** Use the KallistiOS kos-ports build, a git submodule, or a whole, synchronized copy of the library.
+- **Use the API that matches the project's language**, with GNU extensions enabled: at least GNU C11 or C++17, preferably GNU C23 or C++23.
+- **Survey the API first,** and replace the codebase's libm, hand-rolled and third-party math with SH4ZAM where its accuracy and preconditions fit the call site.
+- **Don't demand bit-exact results.** The Dreamcast's own FSCA, FSRRA, FIPR and FTRV are approximations. Accept small floating-point differences, and keep a precise version only where a call site provably needs it.
+- **Don't write a non-SH4 fallback.** The software back-end already runs everywhere.
+- **Don't "optimize" around SH4ZAM without benchmarks on real SH4 hardware,** uncached and cached.
+- **Send fixes, optimizations and missing routines upstream** instead of patching around them locally.
+
 ## Start here
 
 1. Fetch [`/llms.txt`](/llms.txt). It is a short map of the site with the key facts inline.
