@@ -274,7 +274,7 @@ SHZ_FORCE_INLINE shz_vec3_t shz_vec3_dot3_sh4(shz_vec3_t l, shz_vec3_t r1, shz_v
     r1z = r3.z;
 
     asm volatile("fipr   fv4, fv0\n"
-        : "=f" (r2w)
+        : "+f" (r2w)
         : "f" (lx), "f" (ly), "f" (lz), "f" (lw),
           "f" (r2x), "f" (r2y), "f" (r2z));
 
