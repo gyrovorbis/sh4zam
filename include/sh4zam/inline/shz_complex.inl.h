@@ -96,14 +96,23 @@ SHZ_INLINE shz_complex_t shz_cprojf(shz_complex_t c) SHZ_NOEXCEPT {
 }
 
 SHZ_INLINE shz_complex_t shz_csqrtf(shz_complex_t c) SHZ_NOEXCEPT {
-    shz_complex_t result;
-    float mag = shz_cabsf(c);
+    // "Kahan's trick" to avoid catastrophic cancellation in complex sqrt calculation (also more efficient)
+    // https://math.stackexchange.com/questions/4330047/computing-the-square-root-of-complex-number-in-a-stable-manner
+    const float mag = shz_cabsf(c);
 
-    result.real = shz_sqrtf((mag + c.real) * 0.5f);
-    result.imag = shz_sqrtf(shz_fabsf((mag - c.real) * 0.5f));
-    result.imag = shz_copysignf(result.imag, c.imag);
+    if(mag == 0.0f)
+        return shz_cinitf(0.0f, shz_copysignf(0.0f, c.imag));
 
-    return result;
+    const float u     = shz_fmaf(0.5f, mag, 0.5f * shz_fabsf(c.real));
+    // We need both sqrt(u) and 1/sqrt(u)
+    const float inv_w = shz_inv_sqrtf_fsrra(u);
+    const float w     = u * inv_w;
+    const float s     = (0.5f * shz_fabsf(c.imag)) * inv_w;
+
+    if(c.real >= 0.0f)
+        return shz_cinitf(w, shz_copysignf(s, c.imag));
+    else
+        return shz_cinitf(s, shz_copysignf(w, c.imag));
 }
 
 SHZ_FORCE_INLINE shz_complex_t shz_cpowf(shz_complex_t base, shz_complex_t exp) SHZ_NOEXCEPT {
