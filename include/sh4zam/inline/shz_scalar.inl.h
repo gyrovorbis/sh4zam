@@ -379,19 +379,22 @@ SHZ_FORCE_INLINE float shz_barycentric_lerpf(float a, float b, float c, float u,
 
 SHZ_FORCE_INLINE bool shz_quadratic_roots(float a, float b, float c,
                                           float* root1, float* root2) SHZ_NOEXCEPT {
-    const float discriminant = (b * b) - (4.0f * a * c);
+    const float two_a = 2.0f * a;
+    const float two_c = 2.0f * c;
+    const float discriminant = (b * b) - (two_a * two_c);
 
     // One real root
     if(discriminant == 0.0f) {
-        *root1 = *root2 = shz_divf(-b, 2.0f * a);
+        *root1 = *root2 = shz_divf(-b, two_a);
         return true;
 
     // Two real roots
     } else if(discriminant > 0.0f) {
-        const float denom = shz_invf(2.0f * a);
+        const float denom = shz_invf(two_a);
+        const float root = shz_sqrtf_fsrra(discriminant);
 
-        *root1 = (-b + shz_sqrtf_fsrra(discriminant)) * denom;
-        *root2 = (-b - shz_sqrtf_fsrra(discriminant)) * denom;
+        *root1 = (-b + root) * denom;
+        *root2 = (-b - root) * denom;
         return true;
 
     // Two imaginary roots
