@@ -77,28 +77,46 @@ SHZ_FORCE_INLINE float shz_sincos_cotf(shz_sincos_t sincos) SHZ_NOEXCEPT {
     return shz_divf(sincos.cos, sincos.sin);
 }
 
+/* Under cproc, the single-value forms use FSIN or FCOS alone, because taking
+   one half of shz_sincosf() would still compute both. The results are the same. */
 SHZ_FORCE_INLINE float shz_sinf(float radians) SHZ_NOEXCEPT {
-#ifdef SHZ_GNUC
+#if defined(SHZ_CPROC)
+    return __builtin_ie64_fsin(radians);
+#else
+#   ifdef SHZ_GNUC
     if(__builtin_constant_p(radians))
         return __builtin_sinf(radians);
-#endif
+#   endif
     return shz_sincosf(radians).sin;
+#endif
 }
 
 SHZ_FORCE_INLINE float shz_sinf_deg(float degrees) SHZ_NOEXCEPT {
+#if defined(SHZ_CPROC)
+    return __builtin_ie64_fsin(SHZ_DEG_TO_RAD(degrees));
+#else
     return shz_sincosf_deg(degrees).sin;
+#endif
 }
 
 SHZ_FORCE_INLINE float shz_cosf(float radians) SHZ_NOEXCEPT {
-#ifdef SHZ_GNUC
+#if defined(SHZ_CPROC)
+    return __builtin_ie64_fcos(radians);
+#else
+#   ifdef SHZ_GNUC
     if(__builtin_constant_p(radians))
         return __builtin_cosf(radians);
-#endif
+#   endif
     return shz_sincosf(radians).cos;
+#endif
 }
 
 SHZ_FORCE_INLINE float shz_cosf_deg(float degrees) SHZ_NOEXCEPT {
+#if defined(SHZ_CPROC)
+    return __builtin_ie64_fcos(SHZ_DEG_TO_RAD(degrees));
+#else
     return shz_sincosf_deg(degrees).cos;
+#endif
 }
 
 SHZ_FORCE_INLINE float shz_tanf(float radians) SHZ_NOEXCEPT {

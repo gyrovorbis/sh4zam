@@ -27,6 +27,7 @@ Full notes: [v0.10.0 on GitHub](https://github.com/gyrovorbis/sh4zam/releases/ta
 - **New:** `shz_powif()`, `shz_quat_from_rotation_*()` and their 16-bit versions, `shz_quat_to_angles_zyx/zxy/yxz()`, `shz_xmtrx_rotate_dir()`, `shz_xmtrx_invert_rigid()`, `shz_xmtrx_trace_*()`, `shz_xmtrx_blend_3x4/4x3()` for skinning, `shz_mat4x4_inverse_rigid()`, adjugates, and the vector `sqrtf()`, `inv_sqrtf()` and `normalize_or()` routines.
 - **Documentation site** at sh4zam.com, generated from the headers.
 
+- Intuition Engine IE64 target (`SHZ_IE64`) on the software back-end, built with `Makefile.ie64` and the Intuition Engine Host SDK, with the FIPR and FTRV instructions under `-mfpvec`, and FMIN, FMAX, FRSQRT and FSINCOS under `-mfpext`.
 - Initial Cell Broadband Engine SPU back-end (`SHZ_BACKEND=SHZ_SPU`), vector routines only, added to CMake and to `SHZ_TLS_MODEL` auto-detection.
 - `shz_vec_inv_sqrtf()` and `shz_vec_sqrtf()` added to the type-generic routines and the C++ wrappers.
 - XMTRX, `shz_fmodf()` and `shz_memcpyN()` bug fixes; fixes to `load_apply_store_4x4` and `store_aligned32_4x4`.

@@ -30,3 +30,21 @@ docs-site:
     - npm ci
     - npm run build
     - npm run check
+
+test ie64:
+  stage: test
+  needs: []
+  except:
+    variables:
+      - $TEST_IE64_DISABLED
+  tags:
+    - linux
+  cache:
+    key:
+      files: [test/ie64/fetch_sdk.sh]
+    paths: [ie64-sdk/*/*.tar.xz]
+  script:
+    - IE64_SDK=$(sh test/ie64/fetch_sdk.sh ie64-sdk)
+    - export IE64_SDK IE64_ENGINE="$IE64_SDK/bin/ie_headless"
+    - sh test/ie64/fpvec/run.sh
+    - BENCH_MAX_NATIVE_DELTA=95313921 BENCH_MAX_HELPER_EXITS=0 sh test/ie64/timing/run_bench.sh 1

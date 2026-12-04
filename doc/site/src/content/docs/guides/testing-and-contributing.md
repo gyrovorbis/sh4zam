@@ -42,6 +42,18 @@ ninja -C build-sw
 build-sw/test/Sh4zamTests
 ```
 
+## Run on Intuition Engine IE64
+
+`make -f Makefile.ie64 check` builds and runs the IE64 checks; see [Install for Intuition Engine IE64](/guides/install-ie64/). Scripts in `test/ie64` go further:
+
+- `test/ie64/fixtures/run_fixtures.sh` builds the fixtures for IE64 and, with a host C compiler, for the host, and prints each one's exit status with the JIT, the interpreter and the host build.
+- `test/ie64/fpvec/run.sh` checks the compiler's default, `-mfpvec`, `-mno-fpvec`, `-mfpext` and `-mno-fpext` builds at `-O0` and `-O2`, as `test/ie64/fpvec/README.md` describes.
+- `test/ie64/timing/run_bench.sh` times a maths workload, as `test/ie64/timing/README.md` describes.
+
+The `test ie64` job in `.gitlab-ci.yml` gets the Host SDK with `test/ie64/fetch_sdk.sh` and runs `sh test/ie64/fpvec/run.sh`, which runs `check` in each of those builds. It needs a Linux runner tagged `linux` that meets the [requirements](/guides/install-ie64/#requirements), and `TEST_IE64_DISABLED` skips it. Its cache key follows the script, so pinning a new release downloads it again.
+
+The job then runs `test/ie64/timing/run_bench.sh` with `BENCH_MAX_NATIVE_DELTA` and `BENCH_MAX_HELPER_EXITS`, the benchmark's retired-instruction and helper exit differences with the pinned SDK. They do not depend on the runner's load, so the job fails when a change makes the benchmark run more native instructions or leave the JIT more often. When a change lowers them, or a new SDK is pinned, update the values in `.gitlab-ci.yml` to the ones that `run_bench.sh` reports. For timings, compare its `BENCH_SUMMARY` lines with a baseline from the same runner.
+
 ## Before you open a PR
 
 From upstream's contributing guide:
@@ -59,5 +71,6 @@ The [Code of Conduct](https://github.com/gyrovorbis/sh4zam/blob/master/CODE_OF_C
 
 - [Contributing](/contributing/)
 - [Install with CMake](/guides/install-cmake/)
+- [Install for Intuition Engine IE64](/guides/install-ie64/)
 - [Back-ends](/concepts/backends/)
 - [Community](/community/)
