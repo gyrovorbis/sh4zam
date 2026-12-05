@@ -628,12 +628,10 @@ SHZ_FORCE_INLINE float shz_expm1f(float x) SHZ_NOEXCEPT {
     if(__builtin_constant_p(x))
         return __builtin_expm1f(x);
 #endif
-    // For small |x|, e^x - 1 ≈ x + x^2/2 + x^3/6 + x^4/24
-    // Cutoff ~0.1f keeps error below single-precision float epsilon (~1e-7)
     if(shz_fabsf(x) < 0.1f) {
-        float x2 = x * x;
-        // Horner's method for speed and FMA (Fused Multiply-Add) optimization
-        return x + x2 * (0.5f + x * (0.16666667f + x * 0.041666668f));
+        const float x2 = x * x;
+        const float p = shz_fmaf(x, shz_fmaf(x, 0.041666668f, 0.16666667f), 0.5f);
+        return shz_fmaf(x2, p, x);
     }
 
     return shz_expf(x) - 1.0f;
@@ -691,14 +689,11 @@ SHZ_FORCE_INLINE float shz_erff(float x) SHZ_NOEXCEPT {
     const float p  =  0.47047f;
 
     // Compute powers of t directly for 4D dot product
-    float t  = shz_invf_fsrra(1.0f + p * abs_x);
-    float t2 = t * t;
-    float t3 = t2 * t;
-
-    // Evaluates a1*t + a2*t^2 + a3*t^3 + 0.0f*0.0f
-    float poly = shz_dot6f(t, t2, t3, a1, a2, a3);
-
-    float y = 1.0f - poly * shz_expf(-abs_x * abs_x);
+    const float t    = shz_invf_fsrra(shz_fmaf(p, abs_x, 1.0f));
+    const float t2   = t * t;
+    const float poly = shz_fmaf(t2, shz_fmaf(t,a3,a2), a1*t);
+    const float mexp = -shz_expf(-x*x);
+    const float y    = fmaf(poly, mexp, 1.0f);
     return shz_copysignf(y, x);
 }
 
