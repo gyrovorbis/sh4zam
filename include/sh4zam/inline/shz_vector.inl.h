@@ -793,20 +793,24 @@ SHZ_FORCE_INLINE shz_vec3_t shz_vec3_barycenter(shz_vec3_t p,
                                                 shz_vec3_t c) SHZ_NOEXCEPT {
     shz_vec3_t r;
 
-    shz_vec3_t v0 = shz_vec3_sub(b, a);
-    shz_vec3_t v1 = shz_vec3_sub(c, a);
-    shz_vec3_t v2 = shz_vec3_sub(p, a);
+    const shz_vec3_t v0 = shz_vec3_sub(b, a);
+    const shz_vec3_t v1 = shz_vec3_sub(c, a);
+    const shz_vec3_t v2 = shz_vec3_sub(p, a);
 
-    float d00 = shz_vec3_magnitude_sqr(v0);
-    float d01 = shz_vec3_dot(v0, v1);
-    float d11 = shz_vec3_magnitude_sqr(v1);
-    shz_vec2_t d2 = shz_vec3_dot2(v2, v0, v1);
-    float d20 = d2.x;
-    float d21 = d2.y;
-    float inv_denom = shz_invf(d00 * d11 - d01 * d01);
+    const float d00 = shz_vec3_magnitude_sqr(v0);
+    const float d01 = shz_vec3_dot(v0, v1);
+    const float md01= -d01;
+    const float d11 = shz_vec3_magnitude_sqr(v1);
+    const shz_vec2_t d2 = shz_vec3_dot2(v2, v0, v1);
+    const float d20 = d2.x;
+    const float d21 = d2.y;
+    const float inv_denom = shz_invf_fsrra(fmaf(md01, d01, d00 * d11));
+    
+    const float ny = fmaf(md01, d21, d11 * d20);
+    const float nz = fmaf(md01, d20, d00 * d21);
 
-    r.y = (d11 * d20 - d01 * d21) * inv_denom;
-    r.z = (d00 * d21 - d01 * d20) * inv_denom;
+    r.y = ny * inv_denom;
+    r.z = nz * inv_denom;
     r.x = 1.0f - (r.z + r.y);
 
     return r;
