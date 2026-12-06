@@ -438,10 +438,9 @@ SHZ_FORCE_INLINE float shz_lgammaf(float x) SHZ_NOEXCEPT {
     float inv_x  = shz_invf_fsrra(x);
     float inv_x2 = inv_x * inv_x;
     float inv_x3 = inv_x * inv_x2;
-    float inv_x5 = inv_x3 * inv_x2;
-    float series = shz_dot8f(inv_x, inv_x3, inv_x5, 0.0f, c1, c2, c3, 0.0f);
+    float series = shz_fmaf(inv_x3, shz_fmaf(inv_x2, c3, c2), c1*inv_x);
 
-    float pos_res = (x - 0.5f) * shz_logf(x) - x + HALF_LN_2PI + series - shz_logf(prod);
+    float pos_res = shz_fmaf(x - 0.5f, shz_logf(x), HALF_LN_2PI - x + series - shz_logf(prod));
 
     // Return either pos_res or (neg_offset - pos_res) without recursion
     return is_neg ? (neg_offset - pos_res) : pos_res;
