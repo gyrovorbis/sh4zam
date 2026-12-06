@@ -591,7 +591,7 @@ SHZ_FORCE_INLINE float shz_pow10f(float p) SHZ_NOEXCEPT {
     if(__builtin_constant_p(p))
         return __builtin_powf(10.0f, p);
 #endif
-    return shz_expf(2.302585092994046f * p);
+    return shz_pow2f(3.3219280928404489f * p);
 }
 
 SHZ_FORCE_INLINE float shz_powf(float x, float p) SHZ_NOEXCEPT {
