@@ -707,7 +707,7 @@ SHZ_FORCE_INLINE float shz_erff(float x) SHZ_NOEXCEPT {
     const float t2   = t * t;
     const float poly = shz_fmaf(t2, shz_fmaf(t,a3,a2), a1*t);
     const float mexp = -shz_expf(-x*x);
-    const float y    = fmaf(poly, mexp, 1.0f);
+    const float y    = shz_fmaf(poly, mexp, 1.0f);
     return shz_copysignf(y, x);
 }
 
