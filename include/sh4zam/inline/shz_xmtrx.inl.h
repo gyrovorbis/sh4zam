@@ -113,7 +113,7 @@ SHZ_FORCE_INLINE void shz_xmtrx_load_aligned4_4x4(const float matrix[16]) SHZ_NO
 
 SHZ_FORCE_INLINE void shz_xmtrx_load_unaligned_4x4(const float matrix[16]) SHZ_NOEXCEPT {
 #if SHZ_BACKEND == SHZ_SH4
-    if(!((uintptr_t)matrix & 7))
+    if(SHZ_IS_ALIGNED(matrix, 8))
         shz_xmtrx_load_4x4((const shz_mat4x4_t*)matrix);
     else
         shz_xmtrx_load_aligned4_4x4(matrix);
@@ -259,7 +259,7 @@ SHZ_FORCE_INLINE void shz_xmtrx_store_aligned4_4x4(float matrix[16]) SHZ_NOEXCEP
 
 SHZ_INLINE void shz_xmtrx_store_unaligned_4x4(float matrix[16]) SHZ_NOEXCEPT {
 #if SHZ_BACKEND == SHZ_SH4
-    if(!((uintptr_t)matrix & 7))
+    if(SHZ_IS_ALIGNED(matrix, 8))
         shz_xmtrx_store_4x4((shz_mat4x4_t*)matrix);
     else
         shz_xmtrx_store_aligned4_4x4(matrix);
@@ -609,6 +609,16 @@ SHZ_FORCE_INLINE void shz_xmtrx_init_rotation_yxz(float yAngle, float xAngle, fl
 #endif
 }
 
+SHZ_FORCE_INLINE void shz_xmtrx_init_rotation_yzx(float yAngle, float zAngle, float xAngle) SHZ_NOEXCEPT {
+#if SHZ_BACKEND == SHZ_SH4
+    shz_xmtrx_init_rotation_yzx_sh4(yAngle, zAngle, xAngle);
+#else
+    shz_xmtrx_init_rotation_y(yAngle);
+    shz_xmtrx_rotate_z(zAngle);
+    shz_xmtrx_rotate_x(xAngle);
+#endif
+}
+
 SHZ_FORCE_INLINE void shz_xmtrx_init_rotation_x_u16(uint16_t radians16) SHZ_NOEXCEPT {
 #if SHZ_BACKEND == SHZ_SH4
     shz_xmtrx_init_rotation_x_u16_sh4(radians16);
@@ -673,6 +683,16 @@ SHZ_FORCE_INLINE void shz_xmtrx_init_rotation_yxz_u16(uint16_t yAngle, uint16_t 
 #endif
 }
 
+SHZ_FORCE_INLINE void shz_xmtrx_init_rotation_yzx_u16(uint16_t yAngle, uint16_t zAngle, uint16_t xAngle) SHZ_NOEXCEPT {
+#if SHZ_BACKEND == SHZ_SH4
+    shz_xmtrx_init_rotation_yzx_u16_sh4(yAngle, zAngle, xAngle);
+#else
+    shz_xmtrx_init_rotation_y_u16(yAngle);
+    shz_xmtrx_rotate_z_u16(zAngle);
+    shz_xmtrx_rotate_x_u16(xAngle);
+#endif
+}
+
 SHZ_INLINE void shz_xmtrx_init_rotation_quat(shz_quat_t q) SHZ_NOEXCEPT {
 #if SHZ_BACKEND == SHZ_SH4
     shz_xmtrx_init_rotation_quat_sh4(q);
@@ -703,7 +723,7 @@ SHZ_FORCE_INLINE void shz_xmtrx_apply_aligned4_4x4(const float matrix[16]) SHZ_N
 
 SHZ_INLINE void shz_xmtrx_apply_unaligned_4x4(const float matrix[16]) SHZ_NOEXCEPT {
 #if SHZ_BACKEND == SHZ_SH4
-    if(!((uintptr_t)matrix & 0x7))
+    if(SHZ_IS_ALIGNED(matrix, 8))
         shz_xmtrx_apply_4x4((const shz_mat4x4_t*)matrix);
     else
         shz_xmtrx_apply_aligned4_4x4(matrix);
@@ -746,7 +766,7 @@ SHZ_FORCE_INLINE void shz_xmtrx_apply_reverse_aligned4_4x4(const float matrix[16
 
 SHZ_INLINE void shz_xmtrx_apply_reverse_unaligned_4x4(const float matrix[16]) SHZ_NOEXCEPT {
 #if SHZ_BACKEND == SHZ_SH4
-    if(!((uintptr_t)matrix & 0x7))
+    if(SHZ_IS_ALIGNED(matrix, 8))
         shz_xmtrx_apply_reverse_4x4((const shz_mat4x4_t*)matrix);
     else
         shz_xmtrx_apply_reverse_aligned4_4x4(matrix);
@@ -1177,6 +1197,16 @@ SHZ_FORCE_INLINE void shz_xmtrx_rotate_yxz(float yAngle, float xAngle, float zAn
 #endif
 }
 
+SHZ_FORCE_INLINE void shz_xmtrx_rotate_yzx(float yAngle, float zAngle, float xAngle) SHZ_NOEXCEPT {
+#if SHZ_BACKEND == SHZ_SH4
+    shz_xmtrx_rotate_yzx_sh4(yAngle, zAngle, xAngle);
+#else
+    shz_xmtrx_rotate_y(yAngle);
+    shz_xmtrx_rotate_z(zAngle);
+    shz_xmtrx_rotate_x(xAngle);
+#endif
+}
+
 SHZ_FORCE_INLINE void shz_xmtrx_rotate_xyz_u16(uint16_t xAngle, uint16_t yAngle, uint16_t zAngle) SHZ_NOEXCEPT {
 #if SHZ_BACKEND == SHZ_SH4
     shz_xmtrx_rotate_xyz_u16_sh4(xAngle, yAngle, zAngle);
@@ -1214,6 +1244,16 @@ SHZ_FORCE_INLINE void shz_xmtrx_rotate_yxz_u16(uint16_t yAngle, uint16_t xAngle,
     shz_xmtrx_rotate_y_u16(yAngle);
     shz_xmtrx_rotate_x_u16(xAngle);
     shz_xmtrx_rotate_z_u16(zAngle);
+#endif
+}
+
+SHZ_FORCE_INLINE void shz_xmtrx_rotate_yzx_u16(uint16_t yAngle, uint16_t zAngle, uint16_t xAngle) SHZ_NOEXCEPT {
+#if SHZ_BACKEND == SHZ_SH4
+    shz_xmtrx_rotate_yzx_u16_sh4(yAngle, zAngle, xAngle);
+#else
+    shz_xmtrx_rotate_y_u16(yAngle);
+    shz_xmtrx_rotate_z_u16(zAngle);
+    shz_xmtrx_rotate_x_u16(xAngle);
 #endif
 }
 
@@ -1312,6 +1352,7 @@ SHZ_INLINE void shz_xmtrx_load_apply_store_4x4(shz_mat4x4_t* out,
                                                const shz_mat4x4_t* mat1,
                                                const shz_mat4x4_t* mat2) SHZ_NOEXCEPT {
 #if SHZ_BACKEND == SHZ_SH4
+    SHZ_ASSERT_FPSCR_SZ_(0);
     shz_xmtrx_load_apply_store_4x4_sh4(out, mat1, mat2);
 #else
     shz_xmtrx_load_apply_store_4x4_sw(out, mat1, mat2);

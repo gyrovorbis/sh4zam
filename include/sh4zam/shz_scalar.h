@@ -373,6 +373,19 @@ SHZ_INLINE float shz_dot6f(float x1, float y1, float z1,
 SHZ_INLINE float shz_dot8f(float x1, float y1, float z1, float w1,
                            float x2, float y2, float z2, float w2) SHZ_NOEXCEPT;
 
+/*! Takes two sets of 4D vectors as 4 floats and calculates their dot product with the FIPR instruction.
+
+    Unlike shz_dot8f(), which is free to use either FIPR or regular FPU arithmetic, this routine
+    is guaranteed to emit a FIPR instruction on SH4, even when its arguments are compile-time
+    constants. Other back-ends compute the plain dot product.
+
+    \note FIPR is an approximation, so the result can differ slightly from the exact dot product.
+
+    \sa shz_dot8f()
+*/
+SHZ_INLINE float shz_fipr(float x1, float y1, float z1, float w1,
+                          float x2, float y2, float z2, float w2) SHZ_NOEXCEPT;
+
 //! Takes a 3D vector as 3 floats and calculates its squared magnitude using a fast approximation.
 SHZ_INLINE float shz_mag_sqr3f(float x, float y, float z) SHZ_NOEXCEPT;
 

@@ -314,6 +314,15 @@ SHZ_INLINE void shz_xmtrx_init_rotation_zxy(float zAngle, float xAngle, float yA
 */
 SHZ_INLINE void shz_xmtrx_init_rotation_yxz(float yAngle, float xAngle, float zAngle) SHZ_NOEXCEPT;
 
+/*! Initializes XMTRX to be a 3D Y-Z-X rotation matrix, with the corresponding angles given in radians.
+
+    \note
+    The given angles are represented as Tait-Bryan angles, representing an intrinsic rotation.
+
+    \sa shz_xmtrx_init_rotation_yxz(), shz_xmtrx_init_rotation_zxy()
+*/
+SHZ_INLINE void shz_xmtrx_init_rotation_yzx(float yAngle, float zAngle, float xAngle) SHZ_NOEXCEPT;
+
 /*! Equivalent to shz_xmtrx_init_rotation_x(), with a 16-bit binary angle (65536 per turn, the FSCA unit).
 
     For games whose orientations are stored as 16-bit angles, such as N64 titles. Signed 16-bit
@@ -348,6 +357,9 @@ SHZ_INLINE void shz_xmtrx_init_rotation_zxy_u16(uint16_t zAngle, uint16_t xAngle
 
 //! Equivalent to shz_xmtrx_init_rotation_yxz(), with 16-bit binary angles.
 SHZ_INLINE void shz_xmtrx_init_rotation_yxz_u16(uint16_t yAngle, uint16_t xAngle, uint16_t zAngle) SHZ_NOEXCEPT;
+
+//! Equivalent to shz_xmtrx_init_rotation_yzx(), with 16-bit binary angles.
+SHZ_INLINE void shz_xmtrx_init_rotation_yzx_u16(uint16_t yAngle, uint16_t zAngle, uint16_t xAngle) SHZ_NOEXCEPT;
 
 /*! Initializes XMTRX to the rotation about the X axis that turns local +Z toward the unit direction (0, \p y, \p z).
 
@@ -782,6 +794,9 @@ SHZ_INLINE void shz_xmtrx_rotate_zxy(float zRadians, float xRadians, float yRadi
 //! Multiplies and accumulates XMTRX by 3D rotation matrices about the Y then X then Z axes.
 SHZ_INLINE void shz_xmtrx_rotate_yxz(float yRadians, float xRadians, float zRadians) SHZ_NOEXCEPT;
 
+//! Multiplies and accumulates XMTRX by 3D rotation matrices about the Y then Z then X axes.
+SHZ_INLINE void shz_xmtrx_rotate_yzx(float yRadians, float zRadians, float xRadians) SHZ_NOEXCEPT;
+
 /*! Equivalent to shz_xmtrx_rotate_xyz(), with 16-bit binary angles (65536 per turn, the FSCA unit).
 
     For games whose orientations are stored as 16-bit angles. Signed 16-bit angles can be passed
@@ -800,6 +815,9 @@ SHZ_INLINE void shz_xmtrx_rotate_zxy_u16(uint16_t zAngle, uint16_t xAngle, uint1
 
 //! Equivalent to shz_xmtrx_rotate_yxz(), with 16-bit binary angles.
 SHZ_INLINE void shz_xmtrx_rotate_yxz_u16(uint16_t yAngle, uint16_t xAngle, uint16_t zAngle) SHZ_NOEXCEPT;
+
+//! Equivalent to shz_xmtrx_rotate_yzx(), with 16-bit binary angles.
+SHZ_INLINE void shz_xmtrx_rotate_yzx_u16(uint16_t yAngle, uint16_t zAngle, uint16_t xAngle) SHZ_NOEXCEPT;
 
 /*! Multiplies XMTRX by a 3D rotation matrix about an arbitrary axis.
 

@@ -86,6 +86,9 @@ SHZ_INLINE shz_quat_t shz_quat_from_rotation_zxy(float zAngle, float xAngle, flo
 //! Returns the quaternion of the rotation shz_xmtrx_init_rotation_yxz() builds, Qy * Qx * Qz, from angles in radians.
 SHZ_INLINE shz_quat_t shz_quat_from_rotation_yxz(float yAngle, float xAngle, float zAngle) SHZ_NOEXCEPT;
 
+//! Returns the quaternion of the rotation shz_xmtrx_init_rotation_yzx() builds, Qy * Qz * Qx, from angles in radians.
+SHZ_INLINE shz_quat_t shz_quat_from_rotation_yzx(float yAngle, float zAngle, float xAngle) SHZ_NOEXCEPT;
+
 /*! Equivalent to shz_quat_from_rotation_xyz(), with 16-bit binary angles (65536 per turn, the FSCA unit).
 
     For games whose orientations are stored as 16-bit angles, such as N64 titles. Signed 16-bit
@@ -105,6 +108,9 @@ SHZ_INLINE shz_quat_t shz_quat_from_rotation_zxy_u16(uint16_t zAngle, uint16_t x
 
 //! Equivalent to shz_quat_from_rotation_yxz(), with 16-bit binary angles.
 SHZ_INLINE shz_quat_t shz_quat_from_rotation_yxz_u16(uint16_t yAngle, uint16_t xAngle, uint16_t zAngle) SHZ_NOEXCEPT;
+
+//! Equivalent to shz_quat_from_rotation_yzx(), with 16-bit binary angles.
+SHZ_INLINE shz_quat_t shz_quat_from_rotation_yzx_u16(uint16_t yAngle, uint16_t zAngle, uint16_t xAngle) SHZ_NOEXCEPT;
 
 //! Initializes and returns a quaternion representing a rotation of \p angle radians about the given \p axis.
 SHZ_INLINE shz_quat_t shz_quat_from_axis_angle(shz_vec3_t axis, float angle) SHZ_NOEXCEPT;
@@ -243,6 +249,26 @@ SHZ_INLINE shz_vec3_t shz_quat_to_angles_zxy(shz_quat_t q) SHZ_NOEXCEPT;
     \sa shz_quat_from_rotation_yxz(), shz_quat_to_angles_zxy()
 */
 SHZ_INLINE shz_vec3_t shz_quat_to_angles_yxz(shz_quat_t q) SHZ_NOEXCEPT;
+
+/*! Decomposes the given quaternion into Y, Z, then X Tait-Bryan angles.
+
+    Returns the angles a, b, and c, in radians, such that the given quaternion is equal to
+    Qy(a) * Qz(b) * Qx(c), making this the inverse of
+    shz_quat_from_rotation_yzx(). The angles are returned in the same order as that routine
+    takes them: x = Y angle, y = Z angle, z = X angle.
+
+    The outer angles are in [-PI, PI] and the middle angle is in [-PI/2, PI/2].
+
+    \note   At gimbal lock, when the middle angle is +/-PI/2, the outer angles are not unique.
+            The returned angles still reconstruct the same rotation.
+
+    \param  q   Unit quaternion to decompose.
+
+    \returns    The Y, Z, and X angles of rotation, in radians.
+
+    \sa shz_quat_from_rotation_yzx(), shz_quat_to_angles_yxz()
+*/
+SHZ_INLINE shz_vec3_t shz_quat_to_angles_yzx(shz_quat_t q) SHZ_NOEXCEPT;
 
 //! Returns the squared magnitude of the given quaternion.
 SHZ_INLINE float shz_quat_magnitude_sqr(shz_quat_t quat) SHZ_NOEXCEPT;

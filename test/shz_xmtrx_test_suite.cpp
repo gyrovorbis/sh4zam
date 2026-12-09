@@ -733,6 +733,24 @@ GBL_TEST_CASE(init_rotation_yxz)
                                           [](float a0, float a1, float a2) { shz::xmtrx::init_rotation_yxz(a0, a1, a2); }));
 GBL_TEST_CASE_END
 
+GBL_TEST_CASE(init_rotation_yzx)
+    GBL_TEST_VERIFY(check_xmtrx_rotation_("yzx", true, [](float a0, float a1, float a2) {
+        shz::xmtrx::init_rotation_yzx(a0, a1, a2);
+    }));
+    GBL_TEST_VERIFY(check_xmtrx_rotation_("yzx", true, [](float a0, float a1, float a2) {
+        shz::xmtrx::init_rotation_yzx(shz::vec3(a2, a0, a1));
+    }));
+    // Double arguments must select the radian overload.
+    GBL_TEST_VERIFY(check_xmtrx_rotation_("yzx", true, [](float a0, float a1, float a2) {
+        shz::xmtrx::init_rotation_yzx(static_cast<double>(a0), static_cast<double>(a1), static_cast<double>(a2));
+    }));
+    // So must a double beside a float, and an integer beside floating-point arguments.
+    static_assert(noexcept(shz::xmtrx::init_rotation_yzx(0.3, -1.2f, 2.5)));
+    static_assert(noexcept(shz::xmtrx::init_rotation_yzx(0.3, -1, 2.5L)));
+    GBL_TEST_VERIFY(bench_xmtrx_rotation_("shz::xmtrx::init_rotation_yzx", "glm_mat4_identity + glm_rotate_y/z/x", "yzx", true,
+                                          [](float a0, float a1, float a2) { shz::xmtrx::init_rotation_yzx(a0, a1, a2); }));
+GBL_TEST_CASE_END
+
 static float u16_radians_(uint16_t angle) {
     return static_cast<int16_t>(angle) * (1.0f / shz::fsca_rad_factor);
 }
@@ -920,6 +938,20 @@ GBL_TEST_CASE(init_rotation_yxz_u16)
             shz::xmtrx::init_rotation_y(y);
             shz::xmtrx::rotate_x(x);
             shz::xmtrx::rotate_z(z);
+        }));
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(init_rotation_yzx_u16)
+    GBL_TEST_VERIFY(test_xmtrx_init_rotation_u16_("yzx",
+        "shz::xmtrx::init_rotation_yzx(uint16_t)",
+        "init_rotation_y + rotate_z + rotate_x (uint16_t)",
+        "glm_mat4_identity + glm_rotate_y/z/x",
+        [](uint16_t y, uint16_t z, uint16_t x) { shz::xmtrx::init_rotation_yzx(y, z, x); },
+        [](float y, float z, float x) { shz::xmtrx::init_rotation_yzx(y, z, x); },
+        [](uint16_t y, uint16_t z, uint16_t x) {
+            shz::xmtrx::init_rotation_y(y);
+            shz::xmtrx::rotate_z(z);
+            shz::xmtrx::rotate_x(x);
         }));
 GBL_TEST_CASE_END
 
@@ -5072,6 +5104,24 @@ GBL_TEST_CASE(rotate_yxz)
                                           [](float a0, float a1, float a2) { shz::xmtrx::rotate_yxz(a0, a1, a2); }));
 GBL_TEST_CASE_END
 
+GBL_TEST_CASE(rotate_yzx)
+    GBL_TEST_VERIFY(check_xmtrx_rotation_("yzx", false, [](float a0, float a1, float a2) {
+        shz::xmtrx::rotate_yzx(a0, a1, a2);
+    }));
+    GBL_TEST_VERIFY(check_xmtrx_rotation_("yzx", false, [](float a0, float a1, float a2) {
+        shz::xmtrx::rotate_yzx(shz::vec3(a2, a0, a1));
+    }));
+    // Double arguments must select the radian overload.
+    GBL_TEST_VERIFY(check_xmtrx_rotation_("yzx", false, [](float a0, float a1, float a2) {
+        shz::xmtrx::rotate_yzx(static_cast<double>(a0), static_cast<double>(a1), static_cast<double>(a2));
+    }));
+    // So must a double beside a float, and an integer beside floating-point arguments.
+    static_assert(noexcept(shz::xmtrx::rotate_yzx(0.3, -1.2f, 2.5)));
+    static_assert(noexcept(shz::xmtrx::rotate_yzx(0.3, -1, 2.5L)));
+    GBL_TEST_VERIFY(bench_xmtrx_rotation_("shz::xmtrx::rotate_yzx", "glm_rotate_y/z/x", "yzx", false,
+                                          [](float a0, float a1, float a2) { shz::xmtrx::rotate_yzx(a0, a1, a2); }));
+GBL_TEST_CASE_END
+
 GBL_TEST_CASE(rotate_xyz_u16)
     GBL_TEST_VERIFY(check_xmtrx_rotation_("xyz", false, [](float a0, float a1, float a2) {
         shz::xmtrx::rotate_xyz(fsca_angle_(a0), fsca_angle_(a1), fsca_angle_(a2));
@@ -5200,6 +5250,38 @@ GBL_TEST_CASE(rotate_yxz_u16)
     }
 GBL_TEST_CASE_END
 
+GBL_TEST_CASE(rotate_yzx_u16)
+    GBL_TEST_VERIFY(check_xmtrx_rotation_("yzx", false, [](float a0, float a1, float a2) {
+        shz::xmtrx::rotate_yzx(fsca_angle_(a0), fsca_angle_(a1), fsca_angle_(a2));
+    }));
+    // A double beside uint16_t angles must not select the radian overload.
+    GBL_TEST_VERIFY(check_xmtrx_rotation_("yzx", false, [](float a0, float a1, float a2) {
+        shz::xmtrx::rotate_yzx(static_cast<double>(fsca_angle_(a0)), fsca_angle_(a1), fsca_angle_(a2));
+    }));
+    (benchmark_cmp<void>)(
+        "shz::xmtrx::rotate_yzx(uint16_t)", [](uint16_t y, uint16_t z, uint16_t x) { shz::xmtrx::rotate_yzx(y, z, x); },
+        "rotate_y + rotate_z + rotate_x (uint16_t)", [](uint16_t y, uint16_t z, uint16_t x) {
+            shz::xmtrx::rotate_y(y);
+            shz::xmtrx::rotate_z(z);
+            shz::xmtrx::rotate_x(x);
+        },
+        fsca_angle_(0.3f), fsca_angle_(-1.2f), fsca_angle_(2.5f));
+    {
+        volatile uint16_t angles16[3] = { fsca_angle_(0.3f), fsca_angle_(-1.2f), fsca_angle_(2.5f) };
+        volatile float    angles[3]   = { 0.3f, -1.2f, 2.5f };
+
+        GBL_TEST_VERIFY((benchmark_cmp<void>)(
+            "shz::xmtrx::rotate_yzx(uint16_t)", [](const volatile uint16_t* a, const volatile float*) {
+                shz::xmtrx::rotate_yzx(static_cast<uint16_t>(a[0]), static_cast<uint16_t>(a[1]), static_cast<uint16_t>(a[2]));
+            },
+            "glm_rotate_y/z/x", [](const volatile uint16_t*, const volatile float* r) {
+                static volatile mat4 m;
+                glm_rotate_ordered_(*const_cast<mat4*>(&m), "yzx", r[0], r[1], r[2]);
+            },
+            angles16, angles));
+    }
+GBL_TEST_CASE_END
+
 GBL_TEST_REGISTER(read_write_registers,
                   read_write_rows,
                   read_write_cols,
@@ -5230,6 +5312,7 @@ GBL_TEST_REGISTER(read_write_registers,
                   init_rotation_zyx,
                   init_rotation_zxy,
                   init_rotation_yxz,
+                  init_rotation_yzx,
                   init_rotation_x_u16,
                   init_rotation_y_u16,
                   init_rotation_z_u16,
@@ -5237,6 +5320,7 @@ GBL_TEST_REGISTER(read_write_registers,
                   init_rotation_zyx_u16,
                   init_rotation_zxy_u16,
                   init_rotation_yxz_u16,
+                  init_rotation_yzx_u16,
                   init_rotation,
                   init_rotation_dir,
                   init_diagonal,
@@ -5304,10 +5388,12 @@ GBL_TEST_REGISTER(read_write_registers,
                   rotate_zyx,
                   rotate_zxy,
                   rotate_yxz,
+                  rotate_yzx,
                   rotate_xyz_u16,
                   rotate_zyx_u16,
                   rotate_zxy_u16,
                   rotate_yxz_u16,
+                  rotate_yzx_u16,
                   ortho,
                   frustum,
                   perspective,

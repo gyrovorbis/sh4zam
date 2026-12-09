@@ -91,6 +91,11 @@ namespace shz {
             return shz_quat_from_rotation_yxz(y, x, z);
         }
 
+        //! C++ convenience wrapper for shz_quat_from_rotation_yzx().
+        SHZ_FORCE_INLINE static quat from_rotation_yzx(float y, float z, float x) noexcept {
+            return shz_quat_from_rotation_yzx(y, z, x);
+        }
+
         //! C++ convenience wrapper for shz_quat_from_rotation_xyz_u16().
         SHZ_FORCE_INLINE static quat from_rotation_xyz(uint16_t x, uint16_t y, uint16_t z) noexcept {
             return shz_quat_from_rotation_xyz_u16(x, y, z);
@@ -109,6 +114,11 @@ namespace shz {
         //! C++ convenience wrapper for shz_quat_from_rotation_yxz_u16().
         SHZ_FORCE_INLINE static quat from_rotation_yxz(uint16_t y, uint16_t x, uint16_t z) noexcept {
             return shz_quat_from_rotation_yxz_u16(y, x, z);
+        }
+
+        //! C++ convenience wrapper for shz_quat_from_rotation_yzx_u16().
+        SHZ_FORCE_INLINE static quat from_rotation_yzx(uint16_t y, uint16_t z, uint16_t x) noexcept {
+            return shz_quat_from_rotation_yzx_u16(y, z, x);
         }
 
         //! Initializes a quaternion which is a rotation in \p angle radians about the given \p axis.
@@ -304,6 +314,11 @@ namespace shz {
         //! Returns the tait-bryan rotation angles about the Y, X, then Z axes which are represented by the given quaternion.
         SHZ_FORCE_INLINE vec3 to_angles_yxz() const noexcept {
             return shz_quat_to_angles_yxz(*this);
+        }
+
+        //! Returns the tait-bryan rotation angles about the Y, Z, then X axes which are represented by the given quaternion.
+        SHZ_FORCE_INLINE vec3 to_angles_yzx() const noexcept {
+            return shz_quat_to_angles_yzx(*this);
         }
 
         //! Returns both the axis and angle of rotation through the pointer arguments.

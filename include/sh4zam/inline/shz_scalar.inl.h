@@ -342,10 +342,12 @@ SHZ_FORCE_INLINE float shz_fabsf(float x) SHZ_NOEXCEPT {
 #endif
 }
 
-/* Compiler is smart enough to do the right thing regardless of flags for SH4.
-   Smarter than even using the builtin (seriously). */
 SHZ_FORCE_INLINE float shz_fmaf(float a, float b, float c) SHZ_NOEXCEPT {
+#if SHZ_BACKEND == SHZ_SH4
+    return shz_fmaf_sh4(a, b, c);
+#else
     return a * b + c;
+#endif
 }
 
 SHZ_FORCE_INLINE float shz_opaquef(float value) SHZ_NOEXCEPT {
@@ -527,6 +529,15 @@ SHZ_FORCE_INLINE float shz_dot8f(float x1, float y1, float z1, float w1,
     return shz_dot8f_sh4(x1, y1, z1, w1, x2, y2, z2, w2);
 #else
     return shz_dot8f_sw(x1, y1, z1, w1, x2, y2, z2, w2);
+#endif
+}
+
+SHZ_FORCE_INLINE float shz_fipr(float x1, float y1, float z1, float w1,
+                                float x2, float y2, float z2, float w2) SHZ_NOEXCEPT {
+#if SHZ_BACKEND == SHZ_SH4
+    return shz_fipr_sh4(x1, y1, z1, w1, x2, y2, z2, w2);
+#else
+    return shz_fipr_sw(x1, y1, z1, w1, x2, y2, z2, w2);
 #endif
 }
 

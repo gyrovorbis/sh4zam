@@ -77,6 +77,13 @@ SHZ_INLINE shz_quat_t shz_quat_from_rotation_yxz(float yAngle, float xAngle, flo
                                    shz_sincosf(zAngle * 0.5f), 1.0f, 1.0f, -1.0f, -1.0f);
 }
 
+SHZ_INLINE shz_quat_t shz_quat_from_rotation_yzx(float yAngle, float zAngle, float xAngle) SHZ_NOEXCEPT {
+    const shz_quat_t q = shz_quat_from_rotation_(shz_sincosf(yAngle * 0.5f), shz_sincosf(zAngle * 0.5f),
+                                                 shz_sincosf(xAngle * 0.5f), -1.0f, 1.0f, -1.0f, 1.0f);
+
+    return shz_quat_init(q.w, q.z, q.x, q.y);
+}
+
 SHZ_INLINE shz_quat_t shz_quat_from_rotation_xyz_u16(uint16_t xAngle, uint16_t yAngle, uint16_t zAngle) SHZ_NOEXCEPT {
     return shz_quat_from_rotation_(shz_sincosu16((int16_t)xAngle >> 1), shz_sincosu16((int16_t)yAngle >> 1),
                                    shz_sincosu16((int16_t)zAngle >> 1), -1.0f, 1.0f, -1.0f, 1.0f);
@@ -95,6 +102,13 @@ SHZ_INLINE shz_quat_t shz_quat_from_rotation_zxy_u16(uint16_t zAngle, uint16_t x
 SHZ_INLINE shz_quat_t shz_quat_from_rotation_yxz_u16(uint16_t yAngle, uint16_t xAngle, uint16_t zAngle) SHZ_NOEXCEPT {
     return shz_quat_from_rotation_(shz_sincosu16((int16_t)xAngle >> 1), shz_sincosu16((int16_t)yAngle >> 1),
                                    shz_sincosu16((int16_t)zAngle >> 1), 1.0f, 1.0f, -1.0f, -1.0f);
+}
+
+SHZ_INLINE shz_quat_t shz_quat_from_rotation_yzx_u16(uint16_t yAngle, uint16_t zAngle, uint16_t xAngle) SHZ_NOEXCEPT {
+    const shz_quat_t q = shz_quat_from_rotation_(shz_sincosu16((int16_t)yAngle >> 1), shz_sincosu16((int16_t)zAngle >> 1),
+                                                 shz_sincosu16((int16_t)xAngle >> 1), -1.0f, 1.0f, -1.0f, 1.0f);
+
+    return shz_quat_init(q.w, q.z, q.x, q.y);
 }
 
 SHZ_INLINE shz_quat_t shz_quat_from_axis_angle(shz_vec3_t axis, float angle) SHZ_NOEXCEPT {
@@ -181,6 +195,10 @@ SHZ_INLINE shz_vec3_t shz_quat_to_angles_zxy(shz_quat_t q) SHZ_NOEXCEPT {
 
 SHZ_INLINE shz_vec3_t shz_quat_to_angles_yxz(shz_quat_t q) SHZ_NOEXCEPT {
     return shz_vec3_neg(shz_quat_to_angles_xyz(shz_quat_init(q.w, -q.y, -q.x, -q.z)));
+}
+
+SHZ_INLINE shz_vec3_t shz_quat_to_angles_yzx(shz_quat_t q) SHZ_NOEXCEPT {
+    return shz_quat_to_angles_xyz(shz_quat_init(q.w, q.y, q.z, q.x));
 }
 
 SHZ_FORCE_INLINE shz_quat_t shz_quat_add(shz_quat_t q, shz_quat_t p) SHZ_NOEXCEPT {

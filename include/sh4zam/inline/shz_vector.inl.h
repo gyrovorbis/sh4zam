@@ -651,6 +651,10 @@ SHZ_FORCE_INLINE shz_vec3_t shz_vec3_rotate_yxz(shz_vec3_t vec, float yRadians, 
     return shz_vec3_rotate_y(shz_vec3_rotate_x(shz_vec3_rotate_z(vec, zRadians), xRadians), yRadians);
 }
 
+SHZ_FORCE_INLINE shz_vec3_t shz_vec3_rotate_yzx(shz_vec3_t vec, float yRadians, float zRadians, float xRadians) SHZ_NOEXCEPT {
+    return shz_vec3_rotate_y(shz_vec3_rotate_z(shz_vec3_rotate_x(vec, xRadians), zRadians), yRadians);
+}
+
 SHZ_FORCE_INLINE shz_vec3_t shz_vec3_rotate_dir(shz_vec3_t vec, float angle, shz_vec3_t axis) SHZ_NOEXCEPT {
 #if SHZ_BACKEND == SHZ_SH4
     return shz_vec3_rotate_dir_sh4(vec, shz_sincosf(angle), axis);
@@ -693,6 +697,10 @@ SHZ_FORCE_INLINE shz_vec3_t shz_vec3_rotate_zxy_u16(shz_vec3_t vec, uint16_t zAn
 
 SHZ_FORCE_INLINE shz_vec3_t shz_vec3_rotate_yxz_u16(shz_vec3_t vec, uint16_t yAngle, uint16_t xAngle, uint16_t zAngle) SHZ_NOEXCEPT {
     return shz_vec3_rotate_y_u16(shz_vec3_rotate_x_u16(shz_vec3_rotate_z_u16(vec, zAngle), xAngle), yAngle);
+}
+
+SHZ_FORCE_INLINE shz_vec3_t shz_vec3_rotate_yzx_u16(shz_vec3_t vec, uint16_t yAngle, uint16_t zAngle, uint16_t xAngle) SHZ_NOEXCEPT {
+    return shz_vec3_rotate_y_u16(shz_vec3_rotate_z_u16(shz_vec3_rotate_x_u16(vec, xAngle), zAngle), yAngle);
 }
 
 SHZ_FORCE_INLINE shz_vec3_t shz_vec3_rotate_dir_u16(shz_vec3_t vec, uint16_t radians16, shz_vec3_t axis) SHZ_NOEXCEPT {
@@ -826,6 +834,14 @@ SHZ_INLINE shz_vec3_t shz_vec3_perp(shz_vec3_t vec) SHZ_NOEXCEPT {
         cardinal_axis = shz_vec3_init(0.0f, 0.0f, 1.0f);
 
     return shz_vec3_cross(vec, cardinal_axis);
+}
+
+SHZ_FORCE_INLINE shz_vec2_t shz_vec2_perp(shz_vec2_t vec) SHZ_NOEXCEPT {
+    return shz_vec2_init(-vec.y, vec.x);
+}
+
+SHZ_FORCE_INLINE shz_vec2_t shz_vec2_perp_neg(shz_vec2_t vec) SHZ_NOEXCEPT {
+    return shz_vec2_init(vec.y, -vec.x);
 }
 
 SHZ_FORCE_INLINE shz_vec2_t shz_vec2_reject(shz_vec2_t v1, shz_vec2_t v2) SHZ_NOEXCEPT {

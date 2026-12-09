@@ -400,6 +400,8 @@ struct benchmark_tolerance {
     uint64_t absUncached   = 10;
 };
 
+inline constexpr benchmark_tolerance benchmark_tolerance_guarded{ .clearCached = 0.15f, .clearUncached = 0.15f };
+
 template<typename R, bool Quiet = false, benchmark_tolerance Tol = benchmark_tolerance{},
          typename ShzFn, typename RefFn, typename... Args>
 SHZ_NO_INLINE

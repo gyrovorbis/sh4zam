@@ -153,6 +153,8 @@ namespace shz {
     SHZ_FORCE_INLINE float dot6f(float x1, float y1, float z1, float x2, float y2, float z2) noexcept { return shz_dot6f(x1, y1, z1, x2, y2, z2); }
     //! C++ wrapper around shz_dot8f().
     SHZ_FORCE_INLINE float dot8f(float x1, float y1, float z1, float w1, float x2, float y2, float z2, float w2) noexcept { return shz_dot8f(x1, y1, z1, w1, x2, y2, z2, w2); }
+    //! C++ wrapper around shz_fipr().
+    SHZ_FORCE_INLINE float fipr(float x1, float y1, float z1, float w1, float x2, float y2, float z2, float w2) noexcept { return shz_fipr(x1, y1, z1, w1, x2, y2, z2, w2); }
     //! C++ wrapper around shz_mag_sqr3f().
     SHZ_FORCE_INLINE float mag_sqr3f(float x, float y, float z) noexcept { return shz_mag_sqr3f(x, y, z); }
     //! C++ wrapper around shz_mag_sqr4f().

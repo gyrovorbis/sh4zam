@@ -164,6 +164,10 @@ namespace shz {
             shz_mat4x4_init_rotation_yxz(this, yAngle, xAngle, zAngle);
         }
 
+        SHZ_FORCE_INLINE void init_rotation_yzx(float yAngle, float zAngle, float xAngle) noexcept {
+            shz_mat4x4_init_rotation_yzx(this, yAngle, zAngle, xAngle);
+        }
+
         SHZ_FORCE_INLINE void init_rotation_xyz(const vec3& angles) noexcept {
             shz_mat4x4_init_rotation_xyz(this, angles.x, angles.y, angles.z);
         }
@@ -178,6 +182,10 @@ namespace shz {
 
         SHZ_FORCE_INLINE void init_rotation_yxz(const vec3& angles) noexcept {
             shz_mat4x4_init_rotation_yxz(this, angles.y, angles.x, angles.z);
+        }
+
+        SHZ_FORCE_INLINE void init_rotation_yzx(const vec3& angles) noexcept {
+            shz_mat4x4_init_rotation_yzx(this, angles.y, angles.z, angles.x);
         }
 
         SHZ_FORCE_INLINE void init_rotation_x(uint16_t angle) noexcept {
@@ -238,6 +246,10 @@ namespace shz {
             shz_mat4x4_init_rotation_yxz_u16(this, yAngle, xAngle, zAngle);
         }
 
+        SHZ_FORCE_INLINE void init_rotation_yzx(uint16_t yAngle, uint16_t zAngle, uint16_t xAngle) noexcept {
+            shz_mat4x4_init_rotation_yzx_u16(this, yAngle, zAngle, xAngle);
+        }
+
         template<typename X, typename Y, typename Z, typename = std::enable_if_t<is_radians_v<X, Y, Z>>>
         SHZ_FORCE_INLINE void init_rotation_xyz(X xAngle, Y yAngle, Z zAngle) noexcept {
             shz_mat4x4_init_rotation_xyz(this, static_cast<float>(xAngle), static_cast<float>(yAngle), static_cast<float>(zAngle));
@@ -256,6 +268,11 @@ namespace shz {
         template<typename Y, typename X, typename Z, typename = std::enable_if_t<is_radians_v<Y, X, Z>>>
         SHZ_FORCE_INLINE void init_rotation_yxz(Y yAngle, X xAngle, Z zAngle) noexcept {
             shz_mat4x4_init_rotation_yxz(this, static_cast<float>(yAngle), static_cast<float>(xAngle), static_cast<float>(zAngle));
+        }
+
+        template<typename Y, typename Z, typename X, typename = std::enable_if_t<is_radians_v<Y, Z, X>>>
+        SHZ_FORCE_INLINE void init_rotation_yzx(Y yAngle, Z zAngle, X xAngle) noexcept {
+            shz_mat4x4_init_rotation_yzx(this, static_cast<float>(yAngle), static_cast<float>(zAngle), static_cast<float>(xAngle));
         }
 
         SHZ_FORCE_INLINE void init_rotation(float angle, float x, float y, float z) noexcept {
@@ -572,6 +589,10 @@ namespace shz {
             shz_mat4x4_rotate_yxz(this, yRadians, xRadians, zRadians);
         }
 
+        SHZ_FORCE_INLINE void rotate_yzx(float yRadians, float zRadians, float xRadians) noexcept {
+            shz_mat4x4_rotate_yzx(this, yRadians, zRadians, xRadians);
+        }
+
         SHZ_FORCE_INLINE void rotate_xyz(const vec3& angles) noexcept {
             shz_mat4x4_rotate_xyz(this, angles.x, angles.y, angles.z);
         }
@@ -586,6 +607,10 @@ namespace shz {
 
         SHZ_FORCE_INLINE void rotate_yxz(const vec3& angles) noexcept {
             shz_mat4x4_rotate_yxz(this, angles.y, angles.x, angles.z);
+        }
+
+        SHZ_FORCE_INLINE void rotate_yzx(const vec3& angles) noexcept {
+            shz_mat4x4_rotate_yzx(this, angles.y, angles.z, angles.x);
         }
 
         SHZ_FORCE_INLINE void rotate_x(uint16_t radians16) noexcept {
@@ -646,6 +671,10 @@ namespace shz {
             shz_mat4x4_rotate_yxz_u16(this, yAngle, xAngle, zAngle);
         }
 
+        SHZ_FORCE_INLINE void rotate_yzx(uint16_t yAngle, uint16_t zAngle, uint16_t xAngle) noexcept {
+            shz_mat4x4_rotate_yzx_u16(this, yAngle, zAngle, xAngle);
+        }
+
         template<typename X, typename Y, typename Z, typename = std::enable_if_t<is_radians_v<X, Y, Z>>>
         SHZ_FORCE_INLINE void rotate_xyz(X xRadians, Y yRadians, Z zRadians) noexcept {
             shz_mat4x4_rotate_xyz(this, static_cast<float>(xRadians), static_cast<float>(yRadians), static_cast<float>(zRadians));
@@ -664,6 +693,11 @@ namespace shz {
         template<typename Y, typename X, typename Z, typename = std::enable_if_t<is_radians_v<Y, X, Z>>>
         SHZ_FORCE_INLINE void rotate_yxz(Y yRadians, X xRadians, Z zRadians) noexcept {
             shz_mat4x4_rotate_yxz(this, static_cast<float>(yRadians), static_cast<float>(xRadians), static_cast<float>(zRadians));
+        }
+
+        template<typename Y, typename Z, typename X, typename = std::enable_if_t<is_radians_v<Y, Z, X>>>
+        SHZ_FORCE_INLINE void rotate_yzx(Y yRadians, Z zRadians, X xRadians) noexcept {
+            shz_mat4x4_rotate_yzx(this, static_cast<float>(yRadians), static_cast<float>(zRadians), static_cast<float>(xRadians));
         }
 
         SHZ_FORCE_INLINE void rotate(float radians, float xAxis, float yAxis, float zAxis) noexcept {

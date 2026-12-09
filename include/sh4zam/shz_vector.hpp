@@ -542,6 +542,16 @@ struct vec2: vecN<vec2, shz_vec2_t, 2> {
         return shz_vec2_cross(*this, other);
     }
 
+    //! C++ wrapper for shz_vec2_perp().
+    SHZ_FORCE_INLINE vec2 perp() const noexcept {
+        return shz_vec2_perp(*this);
+    }
+
+    //! C++ wrapper for shz_vec2_perp_neg().
+    SHZ_FORCE_INLINE vec2 perp_neg() const noexcept {
+        return shz_vec2_perp_neg(*this);
+    }
+
 /*! \name  Rotations
     \brief Routines for rotating a given vector.
 
@@ -728,6 +738,14 @@ struct vec3: vecN<vec3, shz_vec3_t, 3> {
         return shz_vec3_rotate_yxz(*this, y, x, z);
     }
 
+    /*! Rotates a 3D vector by a Y-Z-X rotation, with the corresponding angles given in radians.
+
+        \sa shz::xmtrx::init_rotation_yzx()
+    */
+    SHZ_FORCE_INLINE vec3 rotate_yzx(float y, float z, float x) const noexcept {
+        return shz_vec3_rotate_yzx(*this, y, z, x);
+    }
+
     /*! Rotates a 3D vector by a Y-X-Z rotation, taking the X, Y, and Z angles in radians as a vector.
 
         \sa shz::xmtrx::init_rotation_yxz()
@@ -736,9 +754,22 @@ struct vec3: vecN<vec3, shz_vec3_t, 3> {
         return shz_vec3_rotate_yxz(*this, angles.y, angles.x, angles.z);
     }
 
+    /*! Rotates a 3D vector by a Y-Z-X rotation, taking the X, Y, and Z angles in radians as a vector.
+
+        \sa shz::xmtrx::init_rotation_yzx()
+    */
+    SHZ_FORCE_INLINE vec3 rotate_yzx(const vec3& angles) const noexcept {
+        return shz_vec3_rotate_yzx(*this, angles.y, angles.z, angles.x);
+    }
+
     //! C++ wrapper for shz_vec3_rotate_yxz_u16().
     SHZ_FORCE_INLINE vec3 rotate_yxz(uint16_t y, uint16_t x, uint16_t z) const noexcept {
         return shz_vec3_rotate_yxz_u16(*this, y, x, z);
+    }
+
+    //! C++ wrapper for shz_vec3_rotate_yzx_u16().
+    SHZ_FORCE_INLINE vec3 rotate_yzx(uint16_t y, uint16_t z, uint16_t x) const noexcept {
+        return shz_vec3_rotate_yzx_u16(*this, y, z, x);
     }
 
     /*! Rotates a 3D vector by the given number of radians about the given axis.

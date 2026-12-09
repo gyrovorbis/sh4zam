@@ -38,6 +38,11 @@ SHZ_FORCE_INLINE float shz_dot8f_sw(float x1, float y1, float z1, float w1,
     return (x1 * x2) + (y1 * y2) + (z1 * z2) + (w1 * w2);
 }
 
+SHZ_FORCE_INLINE float shz_fipr_sw(float x1, float y1, float z1, float w1,
+                                   float x2, float y2, float z2, float w2) SHZ_NOEXCEPT {
+    return shz_dot8f_sw(x1, y1, z1, w1, x2, y2, z2, w2);
+}
+
 SHZ_FORCE_INLINE float shz_mag_sqr4f_sw(float x, float y, float z, float w) SHZ_NOEXCEPT {
     return (x * x) + (y * y) + (z * z) + (w * w);
 }

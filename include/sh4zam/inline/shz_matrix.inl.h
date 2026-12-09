@@ -94,6 +94,11 @@ SHZ_INLINE void shz_mat4x4_init_rotation_yxz(shz_mat4x4_t* mat, float yAngle, fl
     shz_xmtrx_store_4x4(mat);
 }
 
+SHZ_INLINE void shz_mat4x4_init_rotation_yzx(shz_mat4x4_t* mat, float yAngle, float zAngle, float xAngle) SHZ_NOEXCEPT {
+    shz_xmtrx_init_rotation_yzx(yAngle, zAngle, xAngle);
+    shz_xmtrx_store_4x4(mat);
+}
+
 SHZ_INLINE void shz_mat4x4_init_rotation_x_u16(shz_mat4x4_t* mat, uint16_t xAngle) SHZ_NOEXCEPT {
     shz_xmtrx_init_rotation_x_u16(xAngle);
     shz_xmtrx_store_4x4(mat);
@@ -177,6 +182,11 @@ SHZ_INLINE void shz_mat4x4_init_rotation_zxy_u16(shz_mat4x4_t* mat, uint16_t zAn
 
 SHZ_INLINE void shz_mat4x4_init_rotation_yxz_u16(shz_mat4x4_t* mat, uint16_t yAngle, uint16_t xAngle, uint16_t zAngle) SHZ_NOEXCEPT {
     shz_xmtrx_init_rotation_yxz_u16(yAngle, xAngle, zAngle);
+    shz_xmtrx_store_4x4(mat);
+}
+
+SHZ_INLINE void shz_mat4x4_init_rotation_yzx_u16(shz_mat4x4_t* mat, uint16_t yAngle, uint16_t zAngle, uint16_t xAngle) SHZ_NOEXCEPT {
+    shz_xmtrx_init_rotation_yzx_u16(yAngle, zAngle, xAngle);
     shz_xmtrx_store_4x4(mat);
 }
 
@@ -552,6 +562,12 @@ SHZ_FORCE_INLINE void shz_mat4x4_rotate_yxz(shz_mat4x4_t* mat, float yRadians, f
     shz_xmtrx_store_4x4(mat);
 }
 
+SHZ_FORCE_INLINE void shz_mat4x4_rotate_yzx(shz_mat4x4_t* mat, float yRadians, float zRadians, float xRadians) SHZ_NOEXCEPT {
+    shz_xmtrx_load_4x4(mat);
+    shz_xmtrx_rotate_yzx(yRadians, zRadians, xRadians);
+    shz_xmtrx_store_4x4(mat);
+}
+
 SHZ_INLINE void shz_mat4x4_rotate_x_u16(shz_mat4x4_t* mat, uint16_t radians16) SHZ_NOEXCEPT {
     shz_xmtrx_load_4x4(mat);
     shz_xmtrx_rotate_x_u16(radians16);
@@ -627,6 +643,12 @@ SHZ_FORCE_INLINE void shz_mat4x4_rotate_zxy_u16(shz_mat4x4_t* mat, uint16_t zAng
 SHZ_FORCE_INLINE void shz_mat4x4_rotate_yxz_u16(shz_mat4x4_t* mat, uint16_t yAngle, uint16_t xAngle, uint16_t zAngle) SHZ_NOEXCEPT {
     shz_xmtrx_load_4x4(mat);
     shz_xmtrx_rotate_yxz_u16(yAngle, xAngle, zAngle);
+    shz_xmtrx_store_4x4(mat);
+}
+
+SHZ_FORCE_INLINE void shz_mat4x4_rotate_yzx_u16(shz_mat4x4_t* mat, uint16_t yAngle, uint16_t zAngle, uint16_t xAngle) SHZ_NOEXCEPT {
+    shz_xmtrx_load_4x4(mat);
+    shz_xmtrx_rotate_yzx_u16(yAngle, zAngle, xAngle);
     shz_xmtrx_store_4x4(mat);
 }
 

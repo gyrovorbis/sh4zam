@@ -8,6 +8,7 @@
  *      - Compiler attributes
  *      - TLS model
  *      - Conversion utilities
+ *      - Alignment utilities
  *
  *  \author    2025, 2026 Falco Girgis
  *  \copyright MIT License
@@ -367,6 +368,16 @@
 #endif
 //! @}
 //! \endcond
+
+/*! \name Alignment Utilities
+    \brief Macros for checking and ensuring variable alignment.
+    @{
+*/
+//! Returns true when \p ptr has given alignment of \p n (which must be a power-of-two).
+#define SHZ_IS_ALIGNED(ptr, n)      (!(((uintptr_t)(ptr)) & ((uintptr_t)(n) - 1u)))
+//! Debug-only macro for ensuring properly aligned pointers are passed to routines which require specific alignment.
+#define SHZ_ASSERT_ALIGNED(ptr, n)  assert(SHZ_IS_ALIGNED((ptr), (n)))
+//! @}
 
 /*! \name TLS Utilities
     \brief Macros for declaring and managing thread-local variables.

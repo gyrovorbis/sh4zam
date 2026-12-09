@@ -931,6 +931,49 @@ SHZ_INLINE float shz_vec3_triple(shz_vec3_t a, shz_vec3_t b, shz_vec3_t c) SHZ_N
 //! Returns a vector which is perpendicular to the given vector.
 SHZ_INLINE shz_vec3_t shz_vec3_perp(shz_vec3_t vec) SHZ_NOEXCEPT;
 
+/*! Returns a vector which is perpendicular to the given 2D vector.
+
+    Rotates \p vec a quarter turn in the positive direction, returning `(-y, x)`. This takes
+    +X to +Y, the same direction as shz_vec2_rotate() with an angle of #SHZ_F_PI_2, but it is
+    exact: the result holds the input's own components, swapped, with one negated.
+
+    As with shz_vec3_perp(), the result is not normalized. It has the same length as \p vec,
+    and a zero vector returns a zero vector.
+
+    \note Whether this is a counter-clockwise or a clockwise turn on screen depends on which way
+          +Y points: counter-clockwise when +Y is up, as in world and view space, and clockwise
+          when +Y is down, as in screen space.
+
+    \param vec  The 2D vector to find a perpendicular of.
+
+    \returns    \p vec rotated by +90 degrees: `(-vec.y, vec.x)`.
+
+    \sa shz_vec2_perp_neg(), shz_vec3_perp(), shz_vec2_rotate(), shz_vec2_cross()
+*/
+SHZ_INLINE shz_vec2_t shz_vec2_perp(shz_vec2_t vec) SHZ_NOEXCEPT;
+
+/*! Returns the perpendicular of the given 2D vector that points the opposite way from shz_vec2_perp().
+
+    Rotates \p vec a quarter turn in the negative direction, returning `(y, -x)`. This takes
+    +X to -Y, the same direction as shz_vec2_rotate() with an angle of -#SHZ_F_PI_2, but it is
+    exact: the result holds the input's own components, swapped, with one negated.
+
+    The result is the negation of shz_vec2_perp(), and undoes it: applying one after the other
+    gives back \p vec. It is not normalized, it has the same length as \p vec, and a zero vector
+    returns a zero vector.
+
+    \note Whether this is a clockwise or a counter-clockwise turn on screen depends on which way
+          +Y points: clockwise when +Y is up, as in world and view space, and counter-clockwise
+          when +Y is down, as in screen space.
+
+    \param vec  The 2D vector to find a perpendicular of.
+
+    \returns    \p vec rotated by -90 degrees: `(vec.y, -vec.x)`.
+
+    \sa shz_vec2_perp(), shz_vec3_perp(), shz_vec2_rotate(), shz_vec2_cross()
+*/
+SHZ_INLINE shz_vec2_t shz_vec2_perp_neg(shz_vec2_t vec) SHZ_NOEXCEPT;
+
 //! Computes barycentric coordinates `<u, v, w>` for point p, within the plane of the triangle with vertices \p a, \p b, and \p c.
 SHZ_INLINE shz_vec3_t shz_vec3_barycenter(shz_vec3_t p, shz_vec3_t a, shz_vec3_t b, shz_vec3_t c) SHZ_NOEXCEPT;
 
@@ -1106,6 +1149,27 @@ SHZ_INLINE shz_vec3_t shz_vec3_rotate_zxy(shz_vec3_t vec, float zRadians, float 
 */
 SHZ_INLINE shz_vec3_t shz_vec3_rotate_yxz(shz_vec3_t vec, float yRadians, float xRadians, float zRadians) SHZ_NOEXCEPT;
 
+/*! Rotates the given 3D vector by a Y-Z-X rotation, with the corresponding angles given in radians.
+
+    The result is equivalent to transforming \p vec by the matrix built by shz_xmtrx_init_rotation_yzx().
+
+    \note
+    The given angles are represented as Tait-Bryan angles, representing an intrinsic rotation.
+
+    \warning
+    This routine should only be used for one-off rotations of a single vector.
+    To rotate multiple vectors in a batch, use the XMTRX API.
+
+    \param  vec         The vector to rotate.
+    \param  yRadians    Angle about the Y axis, in radians.
+    \param  zRadians    Angle about the Z axis, in radians.
+    \param  xRadians    Angle about the X axis, in radians.
+    \returns            \p vec rotated by the given angles.
+
+    \sa shz_xmtrx_init_rotation_yzx(), shz_vec3_rotate_z(), shz_vec3_rotate_y(), shz_vec3_rotate_x()
+*/
+SHZ_INLINE shz_vec3_t shz_vec3_rotate_yzx(shz_vec3_t vec, float yRadians, float zRadians, float xRadians) SHZ_NOEXCEPT;
+
 /*! Rotates the given 3D vector by \p angle radians about the given axis.
 
     The axis does not need to be normalized.
@@ -1233,6 +1297,18 @@ SHZ_INLINE shz_vec3_t shz_vec3_rotate_zxy_u16(shz_vec3_t vec, uint16_t zAngle, u
     \sa shz_vec3_rotate_yxz(), shz_xmtrx_init_rotation_yxz_u16()
 */
 SHZ_INLINE shz_vec3_t shz_vec3_rotate_yxz_u16(shz_vec3_t vec, uint16_t yAngle, uint16_t xAngle, uint16_t zAngle) SHZ_NOEXCEPT;
+
+/*! Equivalent to shz_vec3_rotate_yzx(), with 16-bit binary angles.
+
+    \param  vec         The vector to rotate.
+    \param  yAngle      Angle about the Y axis, as a 16-bit binary angle.
+    \param  zAngle      Angle about the Z axis, as a 16-bit binary angle.
+    \param  xAngle      Angle about the X axis, as a 16-bit binary angle.
+    \returns            \p vec rotated by the given angles.
+
+    \sa shz_vec3_rotate_yzx(), shz_xmtrx_init_rotation_yzx_u16()
+*/
+SHZ_INLINE shz_vec3_t shz_vec3_rotate_yzx_u16(shz_vec3_t vec, uint16_t yAngle, uint16_t zAngle, uint16_t xAngle) SHZ_NOEXCEPT;
 
 /*! Equivalent to shz_vec3_rotate(), with a 16-bit binary angle.
 

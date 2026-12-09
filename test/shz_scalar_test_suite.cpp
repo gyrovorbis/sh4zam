@@ -616,10 +616,21 @@ GBL_TEST_CASE(copysignf)
 GBL_TEST_CASE_END
 
 GBL_TEST_CASE(fmaf)
+    auto test = [&](float a, float b, float c) {
+        GBL_CTX_BEGIN(pCtx);
+        GBL_TEST_ERRORF(shz::fmaf(volatile_cast(a), volatile_cast(b), volatile_cast(c)),
+                        a * b + c, 0.01f, GBL_TEST_ERROR_ABSOLUTE);
+        GBL_CTX_END();
+    };
+
     GBL_TEST_VERIFY(shz::fmaf(volatile_cast(1.0f), volatile_cast( 2.0f), volatile_cast( 3.0f)) ==  5.0f);
     GBL_TEST_VERIFY(shz::fmaf(volatile_cast(0.0f), volatile_cast( 1.0f), volatile_cast( 4.0f)) ==  4.0f);
     GBL_TEST_VERIFY(shz::fmaf(volatile_cast(3.0f), volatile_cast(-1.0f), volatile_cast(-5.0f)) == -8.0f);
     GBL_TEST_VERIFY(shz::fmaf(volatile_cast(0.5f), volatile_cast( 0.5f), volatile_cast(-0.25f)) == 0.0f);
+    GBL_TEST_VERIFY(shz::fmaf(3.0f, -1.0f, -5.0f) == -8.0f);
+
+    for(int i = 0; i < 32; ++i)
+        GBL_TEST_CALL(test(gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f)));
 
     GBL_TEST_VERIFY(
         (benchmark_cmp<float>)("shz::fmaf", bench_fn(shz::fmaf),
@@ -1140,6 +1151,34 @@ GBL_TEST_CASE(dot8f)
                            -1.0f, 2.0f, 3.333f, 4.0f, 1.0f, -22.0f, 3.0f, 4.5555f);
 GBL_TEST_CASE_END
 
+GBL_TEST_CASE(fipr)
+    auto test = [&](float x1, float y1, float z1, float w1, float x2, float y2, float z2, float w2) {
+        GBL_CTX_BEGIN(pCtx);
+        GBL_TEST_ERRORF(shz::fipr(volatile_cast(x1), volatile_cast(y1), volatile_cast(z1), volatile_cast(w1),
+                                  volatile_cast(x2), volatile_cast(y2), volatile_cast(z2), volatile_cast(w2)),
+                        x1 * x2 + y1 * y2 + z1 * z2 + w1 * w2, shz::fipr_max_error, GBL_TEST_ERROR_ABSOLUTE);
+        GBL_TEST_ERRORF(shz::fipr(x1, y1, z1, w1, x2, y2, z2, w2),
+                        x1 * x2 + y1 * y2 + z1 * z2 + w1 * w2, shz::fipr_max_error, GBL_TEST_ERROR_ABSOLUTE);
+        GBL_CTX_END();
+    };
+
+    GBL_TEST_CALL(test( 1.0f,   2.0f, 3.0f,    4.0f,       1.0f,   2.0f, 3.0f, 4.0f));
+    GBL_TEST_CALL(test(-1.0f,   2.0f, 3.333f,  4.0f,       1.0f, -22.0f, 3.0f, 4.5555f));
+    GBL_TEST_CALL(test(-1.0f,   0.0f, 3.333f, -4.4345f,    1.0f, -22.0f, 3.0f, 4.5555f));
+    GBL_TEST_CALL(test( 0.0f,   0.0f, 0.0f,    0.0f,       5.0f,  -6.0f, 7.0f, 8.0f));
+
+    for(int i = 0; i < 32; ++i)
+        GBL_TEST_CALL(test(gblRandUniform(-10.0f, 10.0f), gblRandUniform(-10.0f, 10.0f), gblRandUniform(-10.0f, 10.0f), gblRandUniform(-10.0f, 10.0f),
+                           gblRandUniform(-10.0f, 10.0f), gblRandUniform(-10.0f, 10.0f), gblRandUniform(-10.0f, 10.0f), gblRandUniform(-10.0f, 10.0f)));
+
+    (benchmark_cmp<float>)("shz::fipr", bench_fn(shz::fipr),
+                           "x1 * x2 + y1 * y2 + z1 * z2 + w1 * w2",
+                           [](float x1, float y1, float z1, float w1, float x2, float y2, float z2, float w2) {
+                               return x1 * x2 + y1 * y2 + z1 * z2 + w1 * w2;
+                           },
+                           -1.0f, 2.0f, 3.333f, 4.0f, 1.0f, -22.0f, 3.0f, 4.5555f);
+GBL_TEST_CASE_END
+
 GBL_TEST_CASE(mag_sqr3f)
     auto test = [&](float x, float y, float z) {
         GBL_CTX_BEGIN(pCtx);
@@ -1422,6 +1461,7 @@ GBL_TEST_REGISTER(fminf,
                   divf_fsrra,
                   dot6f,
                   dot8f,
+                  fipr,
                   mag_sqr3f,
                   mag_sqr4f,
                   pow2f,

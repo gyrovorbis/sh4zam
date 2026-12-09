@@ -1168,6 +1168,92 @@ GBL_TEST_CASE(vec3RotateYXZ)
     }
 GBL_TEST_CASE_END
 
+GBL_TEST_CASE(vec3RotateYZX)
+    GBL_TEST_VERIFY(shz::vec3(1.0f, 2.0f, 3.0f).rotate_yzx(0.0f, 0.0f, 0.0f) == shz::vec3(1.0f, 2.0f, 3.0f));
+
+    for(int i = 0; i < 32; ++i) {
+        const shz::vec3 vec = shz::vec3(gblRandUniform(-100.0f, 100.0f),
+                                        gblRandUniform(-100.0f, 100.0f),
+                                        gblRandUniform(-100.0f, 100.0f));
+        const float     y   = gblRandUniform(-shz::tau_f, shz::tau_f);
+        const float     x   = gblRandUniform(-shz::tau_f, shz::tau_f);
+        const float     z   = gblRandUniform(-shz::tau_f, shz::tau_f);
+        const shz::vec3 res = vec.rotate_yzx(y, z, x);
+        shz_glm_vec3    in, ref;
+        vec3            euler = { x, y, z };
+        mat4            m;
+
+        in.shz = vec;
+        glm_euler_yzx(euler, m);
+        glm_vec3_rotate_m4(m, in.glm, ref.glm);
+
+        GBL_TEST_ERRORF(res.x, ref.shz.x, 0.05f, GBL_TEST_ERROR_ABSOLUTE);
+        GBL_TEST_ERRORF(res.y, ref.shz.y, 0.05f, GBL_TEST_ERROR_ABSOLUTE);
+        GBL_TEST_ERRORF(res.z, ref.shz.z, 0.05f, GBL_TEST_ERROR_ABSOLUTE);
+
+        shz::xmtrx::init_rotation_yzx(y, z, x);
+        const shz::vec3 xmt = shz::xmtrx::transform(vec);
+
+        GBL_TEST_VERIFY(shz_equalf(res.x, xmt.x) && shz_equalf(res.y, xmt.y) && shz_equalf(res.z, xmt.z));
+
+        const shz::vec3 vres = vec.rotate_yzx(shz::vec3(x, y, z));
+
+        GBL_TEST_VERIFY(shz_equalf(vres.x, res.x) && shz_equalf(vres.y, res.y) && shz_equalf(vres.z, res.z));
+    }
+
+    {
+        [[maybe_unused]]
+        alignas(32) static volatile float out[3];
+        alignas(32) static shz::mat4x4    saved;
+        volatile float                    angles[3] = { gblRandUniform(-shz::tau_f, shz::tau_f),
+                                                         gblRandUniform(-shz::tau_f, shz::tau_f),
+                                                         gblRandUniform(-shz::tau_f, shz::tau_f) };
+
+        GBL_TEST_VERIFY(
+            (benchmark_cmp<void>)("shz::vec3::rotate_yzx",
+                                  [&](const shz::vec3& v, const volatile float* a) {
+                                      const shz::vec3 o = v.rotate_yzx(a[0], a[1], a[2]);
+                                      out[0] = o.x; out[1] = o.y; out[2] = o.z;
+                                  },
+                                  "shz::xmtrx save + init_rotation_yzx + transform + load",
+                                  [&](const shz::vec3& v, const volatile float* a) {
+                                      shz::xmtrx::store(&saved);
+                                      shz::xmtrx::init_rotation_yzx(a[0], a[1], a[2]);
+                                      const shz::vec3 o = shz::xmtrx::transform(v);
+                                      shz::xmtrx::load(saved);
+                                      out[0] = o.x; out[1] = o.y; out[2] = o.z;
+                                  },
+                                  shz::vec3(gblRandUniform(-100.0f, 100.0f),
+                                            gblRandUniform(-100.0f, 100.0f),
+                                            gblRandUniform(-100.0f, 100.0f)),
+                                  &angles[0])
+        );
+
+        GBL_TEST_VERIFY(
+            (benchmark_cmp<void>)("shz::vec3::rotate_yzx",
+                                  [&](const shz::vec3& v, const volatile float* a) {
+                                      const shz::vec3 o = v.rotate_yzx(a[0], a[1], a[2]);
+                                      out[0] = o.x; out[1] = o.y; out[2] = o.z;
+                                  },
+                                  "glm_euler_yzx + glm_vec3_rotate_m4",
+                                  [&](const shz::vec3& v, const volatile float* a) {
+                                      shz_glm_vec3 in, res;
+                                      vec3         euler = { a[2], a[0], a[1] };
+                                      mat4         m;
+
+                                      in.shz = v;
+                                      glm_euler_yzx(euler, m);
+                                      glm_vec3_rotate_m4(m, in.glm, res.glm);
+                                      out[0] = res.shz.x; out[1] = res.shz.y; out[2] = res.shz.z;
+                                  },
+                                  shz::vec3(gblRandUniform(-100.0f, 100.0f),
+                                            gblRandUniform(-100.0f, 100.0f),
+                                            gblRandUniform(-100.0f, 100.0f)),
+                                  &angles[0])
+        );
+    }
+GBL_TEST_CASE_END
+
 GBL_TEST_CASE(vec2Rotate_u16)
     for(int i = 0; i < 32; ++i) {
         const shz::vec2 vec = shz::vec2(gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f));
@@ -1534,6 +1620,59 @@ GBL_TEST_CASE(vec3RotateYXZ_u16)
 
                                       in.shz = shz::vec3(v[0], v[1], v[2]);
                                       glm_euler_yxz(euler, m);
+                                      glm_vec3_rotate_m4(m, in.glm, res.glm);
+                                      out[0] = res.shz.x; out[1] = res.shz.y; out[2] = res.shz.z;
+                                  },
+                                  &angles16[0], &in[0])
+        );
+    }
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(vec3RotateYZX_u16)
+    for(int i = 0; i < 32; ++i) {
+        const shz::vec3 vec = vec3RotateRand_();
+        const uint16_t  y16 = static_cast<uint16_t>(gblRandUniform(0.0f, 65535.0f));
+        const uint16_t  x16 = static_cast<uint16_t>(gblRandUniform(0.0f, 65535.0f));
+        const uint16_t  z16 = static_cast<uint16_t>(gblRandUniform(0.0f, 65535.0f));
+        const shz::vec3 res = vec.rotate_yzx(y16, z16, x16);
+        shz_glm_vec3    in, ref;
+        vec3            euler = { x16 * (1.0f / shz::fsca_rad_factor), y16 * (1.0f / shz::fsca_rad_factor), z16 * (1.0f / shz::fsca_rad_factor) };
+        mat4            m;
+
+        in.shz = vec;
+        glm_euler_yzx(euler, m);
+        glm_vec3_rotate_m4(m, in.glm, ref.glm);
+
+        GBL_TEST_VERIFY((res - shz::vec3(ref.shz)).magnitude() <= 1e-3f * vec.magnitude());
+    }
+
+    {
+        [[maybe_unused]]
+        alignas(32) static volatile float out[3];
+        volatile uint16_t                 angles16[3] = { 0x2000, 0x5000, 0xa000 };
+        volatile float                    in[6]       = { gblRandUniform(-100.0f, 100.0f),
+                                                          gblRandUniform(-100.0f, 100.0f),
+                                                          gblRandUniform(-100.0f, 100.0f),
+                                                          0x2000 * (1.0f / shz::fsca_rad_factor),
+                                                          0x5000 * (1.0f / shz::fsca_rad_factor),
+                                                          0xa000 * (1.0f / shz::fsca_rad_factor) };
+
+        GBL_TEST_VERIFY(
+            (benchmark_cmp<void>)("shz::vec3::rotate_yzx(uint16_t)",
+                                  [&](const volatile uint16_t* a, const volatile float* v) {
+                                      const shz::vec3 o = shz::vec3(v[0], v[1], v[2]).rotate_yzx(static_cast<uint16_t>(a[0]),
+                                                                                                static_cast<uint16_t>(a[1]),
+                                                                                                static_cast<uint16_t>(a[2]));
+                                      out[0] = o.x; out[1] = o.y; out[2] = o.z;
+                                  },
+                                  "glm_euler_yzx + glm_vec3_rotate_m4",
+                                  [&](const volatile uint16_t*, const volatile float* v) {
+                                      shz_glm_vec3 in, res;
+                                      vec3         euler = { v[5], v[3], v[4] };
+                                      mat4         m;
+
+                                      in.shz = shz::vec3(v[0], v[1], v[2]);
+                                      glm_euler_yzx(euler, m);
                                       glm_vec3_rotate_m4(m, in.glm, res.glm);
                                       out[0] = res.shz.x; out[1] = res.shz.y; out[2] = res.shz.z;
                                   },
@@ -2968,6 +3107,62 @@ static bool test_reject_() {
     return true;
 }
 
+GBL_TEST_CASE(vec2Perp)
+    GBL_TEST_VERIFY(shz::vec2(1.0f, 0.0f).perp() == shz::vec2(0.0f, 1.0f));
+    GBL_TEST_VERIFY(shz::vec2(0.0f, 1.0f).perp() == shz::vec2(-1.0f, 0.0f));
+    GBL_TEST_VERIFY(shz::vec2(3.0f, -4.0f).perp() == shz::vec2(4.0f, 3.0f));
+    GBL_TEST_VERIFY(shz::vec2(0.0f, 0.0f).perp() == shz::vec2(0.0f, 0.0f));
+
+    for(int i = 0; i < 32; ++i) {
+        const shz::vec2 vec = shz::vec2(gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f));
+        const shz::vec2 res = volatile_cast(vec).perp();
+
+        GBL_TEST_VERIFY(res.x == -vec.y && res.y == vec.x);
+        GBL_TEST_VERIFY(res.perp_neg().x == vec.x && res.perp_neg().y == vec.y);
+        GBL_TEST_VERIFY((res - vec.rotate(shz::pi_f_2)).magnitude() <= 1e-3f * vec.magnitude());
+        GBL_TEST_VERIFY(vec.cross(res) > 0.0f);
+    }
+
+    (benchmark_cmp<shz::vec2>)("shz::vec2::perp",
+                               [](const shz::vec2& v) { return v.perp(); },
+                               "glm_vec2_rotate(GLM_PI_2)",
+                               [](const shz::vec2& v) {
+                                   shz_glm_vec2 in, out;
+                                   in.shz = v;
+                                   glm_vec2_rotate(in.glm, GLM_PI_2, out.glm);
+                                   return shz::vec2(out.shz);
+                               },
+                               shz::vec2(gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f)));
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(vec2PerpNeg)
+    GBL_TEST_VERIFY(shz::vec2(1.0f, 0.0f).perp_neg() == shz::vec2(0.0f, -1.0f));
+    GBL_TEST_VERIFY(shz::vec2(0.0f, 1.0f).perp_neg() == shz::vec2(1.0f, 0.0f));
+    GBL_TEST_VERIFY(shz::vec2(3.0f, -4.0f).perp_neg() == shz::vec2(-4.0f, -3.0f));
+    GBL_TEST_VERIFY(shz::vec2(0.0f, 0.0f).perp_neg() == shz::vec2(0.0f, 0.0f));
+
+    for(int i = 0; i < 32; ++i) {
+        const shz::vec2 vec = shz::vec2(gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f));
+        const shz::vec2 res = volatile_cast(vec).perp_neg();
+
+        GBL_TEST_VERIFY(res.x == vec.y && res.y == -vec.x);
+        GBL_TEST_VERIFY(res.perp().x == vec.x && res.perp().y == vec.y);
+        GBL_TEST_VERIFY((res - vec.rotate(-shz::pi_f_2)).magnitude() <= 1e-3f * vec.magnitude());
+        GBL_TEST_VERIFY(vec.cross(res) < 0.0f);
+    }
+
+    (benchmark_cmp<shz::vec2>)("shz::vec2::perp_neg",
+                               [](const shz::vec2& v) { return v.perp_neg(); },
+                               "glm_vec2_rotate(-GLM_PI_2)",
+                               [](const shz::vec2& v) {
+                                   shz_glm_vec2 in, out;
+                                   in.shz = v;
+                                   glm_vec2_rotate(in.glm, -GLM_PI_2, out.glm);
+                                   return shz::vec2(out.shz);
+                               },
+                               shz::vec2(gblRandUniform(-100.0f, 100.0f), gblRandUniform(-100.0f, 100.0f)));
+GBL_TEST_CASE_END
+
 GBL_TEST_CASE(vec2Reject)
     GBL_TEST_VERIFY((test_reject_<2, shz::vec2>()));
     GBL_TEST_VERIFY(shz::vec2(3.0f, 4.0f).reject(shz::vec2(1.0f, 0.0f)) == shz::vec2(0.0f, 4.0f));
@@ -3407,6 +3602,7 @@ GBL_TEST_REGISTER(vec2Construct,
                   vec3RotateZYX,
                   vec3RotateZXY,
                   vec3RotateYXZ,
+                  vec3RotateYZX,
                   vec2Rotate_u16,
                   vec3RotateX_u16,
                   vec3RotateY_u16,
@@ -3415,10 +3611,13 @@ GBL_TEST_REGISTER(vec2Construct,
                   vec3RotateZYX_u16,
                   vec3RotateZXY_u16,
                   vec3RotateYXZ_u16,
+                  vec3RotateYZX_u16,
                   vec3Rotate_u16,
                   vec3RotateDir_u16,
                   vec3Orthonormalize,
                   vec3Triple,
+                  vec2Perp,
+                  vec2PerpNeg,
                   vec2Reject,
                   vec3Reject,
                   vec4Reject,

@@ -1522,6 +1522,24 @@ GBL_TEST_CASE(rotate_yxz)
                                            [](shz::mat4x4& m, float a0, float a1, float a2) { m.rotate_yxz(a0, a1, a2); }));
 GBL_TEST_CASE_END
 
+GBL_TEST_CASE(rotate_yzx)
+    GBL_TEST_VERIFY(check_mat4x4_rotation_("yzx", [](shz::mat4x4& m, float a0, float a1, float a2) {
+        m.rotate_yzx(a0, a1, a2);
+    }));
+    GBL_TEST_VERIFY(check_mat4x4_rotation_("yzx", [](shz::mat4x4& m, float a0, float a1, float a2) {
+        m.rotate_yzx(shz::vec3(a2, a0, a1));
+    }));
+    // Double arguments must select the radian overload.
+    GBL_TEST_VERIFY(check_mat4x4_rotation_("yzx", [](shz::mat4x4& m, float a0, float a1, float a2) {
+        m.rotate_yzx(static_cast<double>(a0), static_cast<double>(a1), static_cast<double>(a2));
+    }));
+    // So must a double beside a float, and an integer beside floating-point arguments.
+    static_assert(noexcept(std::declval<shz::mat4x4&>().rotate_yzx(0.3, -1.2f, 2.5)));
+    static_assert(noexcept(std::declval<shz::mat4x4&>().rotate_yzx(0.3, -1, 2.5L)));
+    GBL_TEST_VERIFY(bench_mat4x4_rotation_("shz::mat4x4::rotate_yzx", "glm_rotate_y/z/x", "yzx",
+                                           [](shz::mat4x4& m, float a0, float a1, float a2) { m.rotate_yzx(a0, a1, a2); }));
+GBL_TEST_CASE_END
+
 static float u16_radians_(uint16_t angle) {
     return static_cast<int16_t>(angle) * (1.0f / SHZ_FSCA_RAD_FACTOR);
 }
@@ -1614,6 +1632,7 @@ SHZ_MAT4X4_ROTATION_U16_CASE_3(init_rotation_xyz, "xyz", "glm_mat4_identity + gl
 SHZ_MAT4X4_ROTATION_U16_CASE_3(init_rotation_zyx, "zyx", "glm_mat4_identity + glm_rotate_z/y/x", true)
 SHZ_MAT4X4_ROTATION_U16_CASE_3(init_rotation_zxy, "zxy", "glm_mat4_identity + glm_rotate_z/x/y", true)
 SHZ_MAT4X4_ROTATION_U16_CASE_3(init_rotation_yxz, "yxz", "glm_mat4_identity + glm_rotate_y/x/z", true)
+SHZ_MAT4X4_ROTATION_U16_CASE_3(init_rotation_yzx, "yzx", "glm_mat4_identity + glm_rotate_y/z/x", true)
 SHZ_MAT4X4_ROTATION_U16_CASE_1(rotate_x,          "x",   "glm_rotate_x",                         false)
 SHZ_MAT4X4_ROTATION_U16_CASE_1(rotate_y,          "y",   "glm_rotate_y",                         false)
 SHZ_MAT4X4_ROTATION_U16_CASE_1(rotate_z,          "z",   "glm_rotate_z",                         false)
@@ -1621,6 +1640,7 @@ SHZ_MAT4X4_ROTATION_U16_CASE_3(rotate_xyz,        "xyz", "glm_rotate_x/y/z",    
 SHZ_MAT4X4_ROTATION_U16_CASE_3(rotate_zyx,        "zyx", "glm_rotate_z/y/x",                     false)
 SHZ_MAT4X4_ROTATION_U16_CASE_3(rotate_zxy,        "zxy", "glm_rotate_z/x/y",                     false)
 SHZ_MAT4X4_ROTATION_U16_CASE_3(rotate_yxz,        "yxz", "glm_rotate_y/x/z",                     false)
+SHZ_MAT4X4_ROTATION_U16_CASE_3(rotate_yzx,        "yzx", "glm_rotate_y/z/x",                     false)
 
 // Applies a rotation to identity for comparing overloads.
 template<typename F>
@@ -1860,7 +1880,7 @@ GBL_TEST_CASE(init_billboard_x)
     glm_mat4_identity(ref.glm);
     GBL_TEST_VERIFY(res.shz == ref.shz);
 
-    GBL_TEST_VERIFY((benchmark_cmp<void>)(
+    GBL_TEST_VERIFY((benchmark_cmp<void, false, benchmark_tolerance_guarded>)(
         "shz::mat4x4::init_billboard_x", [&](const volatile float* v) {
             res.shz.init_billboard_x(shz::vec3(v[0], v[1], v[2]), shz::vec3(v[3], v[4], v[5]));
         },
@@ -1906,7 +1926,7 @@ GBL_TEST_CASE(init_billboard_y)
     glm_mat4_identity(ref.glm);
     GBL_TEST_VERIFY(res.shz == ref.shz);
 
-    GBL_TEST_VERIFY((benchmark_cmp<void>)(
+    GBL_TEST_VERIFY((benchmark_cmp<void, false, benchmark_tolerance_guarded>)(
         "shz::mat4x4::init_billboard_y", [&](const volatile float* v) {
             res.shz.init_billboard_y(shz::vec3(v[0], v[1], v[2]), shz::vec3(v[3], v[4], v[5]));
         },
@@ -1949,7 +1969,7 @@ GBL_TEST_CASE(init_billboard_z)
     glm_mat4_identity(ref.glm);
     GBL_TEST_VERIFY(res.shz == ref.shz);
 
-    GBL_TEST_VERIFY((benchmark_cmp<void>)(
+    GBL_TEST_VERIFY((benchmark_cmp<void, false, benchmark_tolerance_guarded>)(
         "shz::mat4x4::init_billboard_z", [&](const volatile float* v) {
             res.shz.init_billboard_z(shz::vec3(v[0], v[1], v[2]), shz::vec3(v[3], v[4], v[5]));
         },
@@ -1998,7 +2018,7 @@ GBL_TEST_CASE(billboard_x)
     res = dense_matrix();
     ref = dense_matrix();
 
-    GBL_TEST_VERIFY((benchmark_cmp<void>)(
+    GBL_TEST_VERIFY((benchmark_cmp<void, false, benchmark_tolerance_guarded>)(
         "shz::mat4x4::billboard_x", [&](const volatile float* v) {
             res.shz.billboard_x(shz::vec3(v[0], v[1], v[2]), shz::vec3(v[3], v[4], v[5]));
         },
@@ -2048,7 +2068,7 @@ GBL_TEST_CASE(billboard_y)
     res = dense_matrix();
     ref = dense_matrix();
 
-    GBL_TEST_VERIFY((benchmark_cmp<void>)(
+    GBL_TEST_VERIFY((benchmark_cmp<void, false, benchmark_tolerance_guarded>)(
         "shz::mat4x4::billboard_y", [&](const volatile float* v) {
             res.shz.billboard_y(shz::vec3(v[0], v[1], v[2]), shz::vec3(v[3], v[4], v[5]));
         },
@@ -2098,7 +2118,7 @@ GBL_TEST_CASE(billboard_z)
     res = dense_matrix();
     ref = dense_matrix();
 
-    GBL_TEST_VERIFY((benchmark_cmp<void>)(
+    GBL_TEST_VERIFY((benchmark_cmp<void, false, benchmark_tolerance_guarded>)(
         "shz::mat4x4::billboard_z", [&](const volatile float* v) {
             res.shz.billboard_z(shz::vec3(v[0], v[1], v[2]), shz::vec3(v[3], v[4], v[5]));
         },
@@ -2133,6 +2153,8 @@ GBL_TEST_CASE(rotation_doubles)
                     rotated_mat4x4_([](shz::mat4x4& m) { m.init_rotation_zxy(x, y, z); }));
     GBL_TEST_VERIFY(rotated_mat4x4_([](shz::mat4x4& m) { m.init_rotation_yxz(xd, y, zd); }) ==
                     rotated_mat4x4_([](shz::mat4x4& m) { m.init_rotation_yxz(x, y, z); }));
+    GBL_TEST_VERIFY(rotated_mat4x4_([](shz::mat4x4& m) { m.init_rotation_yzx(xd, y, zd); }) ==
+                    rotated_mat4x4_([](shz::mat4x4& m) { m.init_rotation_yzx(x, y, z); }));
 
     GBL_TEST_VERIFY(rotated_mat4x4_([](shz::mat4x4& m) { m.rotate_x(xd); }) ==
                     rotated_mat4x4_([](shz::mat4x4& m) { m.rotate_x(x); }));
@@ -2154,6 +2176,8 @@ GBL_TEST_CASE(init_rotation_vec3)
                     rotated_mat4x4_([&](shz::mat4x4& m) { m.init_rotation_zxy(z, x, y); }));
     GBL_TEST_VERIFY(rotated_mat4x4_([&](shz::mat4x4& m) { m.init_rotation_yxz(angles); }) ==
                     rotated_mat4x4_([&](shz::mat4x4& m) { m.init_rotation_yxz(y, x, z); }));
+    GBL_TEST_VERIFY(rotated_mat4x4_([&](shz::mat4x4& m) { m.init_rotation_yzx(angles); }) ==
+                    rotated_mat4x4_([&](shz::mat4x4& m) { m.init_rotation_yzx(y, z, x); }));
 GBL_TEST_CASE_END
 
 GBL_TEST_CASE(permute_wzyx)
@@ -2199,6 +2223,7 @@ GBL_TEST_REGISTER(init_identity,
                   rotate_zyx,
                   rotate_zxy,
                   rotate_yxz,
+                  rotate_yzx,
                   init_rotation_x_u16,
                   init_rotation_y_u16,
                   init_rotation_z_u16,
@@ -2206,6 +2231,7 @@ GBL_TEST_REGISTER(init_identity,
                   init_rotation_zyx_u16,
                   init_rotation_zxy_u16,
                   init_rotation_yxz_u16,
+                  init_rotation_yzx_u16,
                   rotate_x_u16,
                   rotate_y_u16,
                   rotate_z_u16,
@@ -2213,6 +2239,7 @@ GBL_TEST_REGISTER(init_identity,
                   rotate_zyx_u16,
                   rotate_zxy_u16,
                   rotate_yxz_u16,
+                  rotate_yzx_u16,
                   init_rotation_x_yz,
                   init_rotation_y_xz,
                   init_rotation_z_xy,

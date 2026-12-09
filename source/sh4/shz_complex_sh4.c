@@ -27,6 +27,7 @@
 
 // Fully initializes XMTRX to be a 2pt butterfly with the given twiddle factor.
 SHZ_INLINE void shz_xmtrx_init_fft_butterfly(float twiddle_angle) {
+    SHZ_ASSERT_FPSCR_SZ_(0);
     asm volatile(R"(
         ftrc    %0, fpul
         frchg
@@ -62,6 +63,7 @@ SHZ_INLINE void shz_xmtrx_init_fft_butterfly(float twiddle_angle) {
     WARNING: This routine calls FSCHG only once, returning in FMOV.D mode, for gainz.
 */
 SHZ_INLINE void shz_xmtrx_update_fft_butterfly(float twiddle_angle) {
+    SHZ_ASSERT_FPSCR_SZ_(0);
     asm volatile(R"(
         ftrc    %0, fpul
         frchg
@@ -91,6 +93,7 @@ SHZ_INLINE void shz_xmtrx_update_fft_butterfly(float twiddle_angle) {
 
 // Apply all twiddle factors for the given stage with a 2-PT butterfly DIF.
 static void shz_fft_2pt(shz_complex_t* s, size_t size, size_t stage, float factor) {
+    SHZ_ASSERT_FPSCR_SZ_(0);
     float angle = 0.0f;
 
     for(size_t twiddle = 0; twiddle < stage; ++twiddle) {
@@ -116,6 +119,7 @@ static void shz_fft_2pt(shz_complex_t* s, size_t size, size_t stage, float facto
 
 // Apply all twiddle factors for the given stage with an unrolled 4-PT butterfly DIF.
 static void shz_fft_4pt(shz_complex_t* s, size_t size, size_t stage, float factor) {
+    SHZ_ASSERT_FPSCR_SZ_(0);
     const size_t inc = (stage << 1);
     float angle = 0.0f;
 
@@ -148,6 +152,7 @@ static void shz_fft_4pt(shz_complex_t* s, size_t size, size_t stage, float facto
 
 // Apply all twiddle factors for the given stage with an unrolled 8-PT butterfly DIF.
 static void shz_fft_8pt(shz_complex_t* s, size_t size, size_t stage, float factor) {
+    SHZ_ASSERT_FPSCR_SZ_(0);
     const size_t inc1 = (stage << 1);
     const size_t inc2 = (inc1  << 1);
 
@@ -200,6 +205,7 @@ static void shz_fft_8pt(shz_complex_t* s, size_t size, size_t stage, float facto
 
 // Apply all twiddle factors for the given stage with an unrolled 16-PT butterfly DIF.
 static void shz_fft_16pt(shz_complex_t* s, size_t size, size_t stage, float factor) {
+    SHZ_ASSERT_FPSCR_SZ_(0);
     const size_t inc1   = (stage << 1);
     const size_t inc2   = (inc1  << 1);
     const size_t inc3   = (inc2  << 1);
@@ -279,6 +285,7 @@ static void shz_fft_16pt(shz_complex_t* s, size_t size, size_t stage, float fact
 
 // Iterates over the given complex sample buffer, reversing the order of its bits.
 static void shz_fft_bit_reverse(shz_complex_t* s, size_t size) {
+    SHZ_ASSERT_FPSCR_SZ_(0);
     size_t j = 0, k;
 
     SHZ_FSCHG();
@@ -316,7 +323,8 @@ static void shz_fft_bit_reverse(shz_complex_t* s, size_t size) {
 */
 void shz_fft_dc(shz_complex_t* s, size_t size) {
     // Buffer must be 8-byte aligned and a nonzero power-of-two size.
-    assert(size && !(size & (size - 1)) && !((uintptr_t)s & 0x7));
+    assert(size && !(size & (size - 1)));
+    SHZ_ASSERT_ALIGNED(s, 8);
 
     // Calculate smallest angle in radians for each twiddle increment.
     const float twiddle_inc = shz_divf_fsrra(-2.0f * SHZ_F_PI, size) * SHZ_FSCA_RAD_FACTOR;

@@ -339,6 +339,11 @@ struct xmtrx {
         shz_xmtrx_init_rotation_yxz(y, x, z);
     }
 
+    //! C++ wrapper around shz_xmtrx_init_rotation_yzx().
+    SHZ_FORCE_INLINE static void init_rotation_yzx(float y, float z, float x) noexcept {
+        shz_xmtrx_init_rotation_yzx(y, z, x);
+    }
+
     //! C++ wrapper around shz_xmtrx_init_rotation_xyz(), taking the X, Y, and Z angles in radians as a vector.
     SHZ_FORCE_INLINE static void init_rotation_xyz(const vec3& angles) noexcept {
         shz_xmtrx_init_rotation_xyz(angles.x, angles.y, angles.z);
@@ -357,6 +362,11 @@ struct xmtrx {
     //! C++ wrapper around shz_xmtrx_init_rotation_yxz(), taking the X, Y, and Z angles in radians as a vector.
     SHZ_FORCE_INLINE static void init_rotation_yxz(const vec3& angles) noexcept {
         shz_xmtrx_init_rotation_yxz(angles.y, angles.x, angles.z);
+    }
+
+    //! C++ wrapper around shz_xmtrx_init_rotation_yzx(), taking the X, Y, and Z angles in radians as a vector.
+    SHZ_FORCE_INLINE static void init_rotation_yzx(const vec3& angles) noexcept {
+        shz_xmtrx_init_rotation_yzx(angles.y, angles.z, angles.x);
     }
 
     //! C++ wrapper around shz_xmtrx_init_rotation_x_u16().
@@ -394,6 +404,11 @@ struct xmtrx {
         shz_xmtrx_init_rotation_yxz_u16(y, x, z);
     }
 
+    //! C++ wrapper around shz_xmtrx_init_rotation_yzx_u16().
+    SHZ_FORCE_INLINE static void init_rotation_yzx(uint16_t y, uint16_t z, uint16_t x) noexcept {
+        shz_xmtrx_init_rotation_yzx_u16(y, z, x);
+    }
+
     //! C++ wrapper around shz_xmtrx_init_rotation_xyz().
     template<typename X, typename Y, typename Z, typename = std::enable_if_t<is_radians_v<X, Y, Z>>>
     SHZ_FORCE_INLINE static void init_rotation_xyz(X x, Y y, Z z) noexcept {
@@ -416,6 +431,12 @@ struct xmtrx {
     template<typename Y, typename X, typename Z, typename = std::enable_if_t<is_radians_v<Y, X, Z>>>
     SHZ_FORCE_INLINE static void init_rotation_yxz(Y y, X x, Z z) noexcept {
         shz_xmtrx_init_rotation_yxz(static_cast<float>(y), static_cast<float>(x), static_cast<float>(z));
+    }
+
+    //! C++ wrapper around shz_xmtrx_init_rotation_yzx().
+    template<typename Y, typename Z, typename X, typename = std::enable_if_t<is_radians_v<Y, Z, X>>>
+    SHZ_FORCE_INLINE static void init_rotation_yzx(Y y, Z z, X x) noexcept {
+        shz_xmtrx_init_rotation_yzx(static_cast<float>(y), static_cast<float>(z), static_cast<float>(x));
     }
 
     //! C++ wrapper around shz_xmtrx_init_rotation().
@@ -825,6 +846,11 @@ struct xmtrx {
         shz_xmtrx_rotate_yxz(y, x, z);
     }
 
+    //! C++ wrapper around shz_xmtrx_rotate_yzx().
+    SHZ_FORCE_INLINE static void rotate_yzx(float y, float z, float x) noexcept {
+        shz_xmtrx_rotate_yzx(y, z, x);
+    }
+
     //! C++ wrapper around shz_xmtrx_rotate_xyz(), taking the X, Y, and Z angles in radians as a vector.
     SHZ_FORCE_INLINE static void rotate_xyz(const vec3& angles) noexcept {
         shz_xmtrx_rotate_xyz(angles.x, angles.y, angles.z);
@@ -843,6 +869,11 @@ struct xmtrx {
     //! C++ wrapper around shz_xmtrx_rotate_yxz(), taking the X, Y, and Z angles in radians as a vector.
     SHZ_FORCE_INLINE static void rotate_yxz(const vec3& angles) noexcept {
         shz_xmtrx_rotate_yxz(angles.y, angles.x, angles.z);
+    }
+
+    //! C++ wrapper around shz_xmtrx_rotate_yzx(), taking the X, Y, and Z angles in radians as a vector.
+    SHZ_FORCE_INLINE static void rotate_yzx(const vec3& angles) noexcept {
+        shz_xmtrx_rotate_yzx(angles.y, angles.z, angles.x);
     }
 
     //! C++ wrapper around shz_xmtrx_rotate_xyz().
@@ -869,6 +900,12 @@ struct xmtrx {
         shz_xmtrx_rotate_yxz(static_cast<float>(y), static_cast<float>(x), static_cast<float>(z));
     }
 
+    //! C++ wrapper around shz_xmtrx_rotate_yzx().
+    template<typename Y, typename Z, typename X, typename = std::enable_if_t<is_radians_v<Y, Z, X>>>
+    SHZ_FORCE_INLINE static void rotate_yzx(Y y, Z z, X x) noexcept {
+        shz_xmtrx_rotate_yzx(static_cast<float>(y), static_cast<float>(z), static_cast<float>(x));
+    }
+
     //! C++ wrapper around shz_xmtrx_rotate_xyz_u16().
     SHZ_FORCE_INLINE static void rotate_xyz(uint16_t x, uint16_t y, uint16_t z) noexcept {
         shz_xmtrx_rotate_xyz_u16(x, y, z);
@@ -887,6 +924,11 @@ struct xmtrx {
     //! C++ wrapper around shz_xmtrx_rotate_yxz_u16().
     SHZ_FORCE_INLINE static void rotate_yxz(uint16_t y, uint16_t x, uint16_t z) noexcept {
         shz_xmtrx_rotate_yxz_u16(y, x, z);
+    }
+
+    //! C++ wrapper around shz_xmtrx_rotate_yzx_u16().
+    SHZ_FORCE_INLINE static void rotate_yzx(uint16_t y, uint16_t z, uint16_t x) noexcept {
+        shz_xmtrx_rotate_yzx_u16(y, z, x);
     }
 
     //! C++ wrapper around shz_xmtrx_rotate().

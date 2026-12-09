@@ -106,6 +106,9 @@ namespace {
         { "yxz", shz_mat4x4_init_rotation_yxz, shz::quat::from_rotation_yxz, shz::quat::from_rotation_yxz,
           [](const shz::quat& q) { return q.to_angles_yxz(); },
           { { 0.0f, 1.0f, 0.0f }, { 1.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 1.0f } } },
+        { "yzx", shz_mat4x4_init_rotation_yzx, shz::quat::from_rotation_yzx, shz::quat::from_rotation_yzx,
+          [](const shz::quat& q) { return q.to_angles_yzx(); },
+          { { 0.0f, 1.0f, 0.0f }, { 0.0f, 0.0f, 1.0f }, { 1.0f, 0.0f, 0.0f } } },
     };
 
     GBL_RESULT verify_from_rotation(GblTestSuite* pSelf, const euler_order& order) {
@@ -364,6 +367,18 @@ GBL_TEST_CASE(from_rotation_yxz)
     );
 GBL_TEST_CASE_END
 
+GBL_TEST_CASE(from_rotation_yzx)
+    GBL_TEST_CALL(verify_from_rotation(GBL_SELF_TYPE_NAME, euler_orders[4]));
+
+    GBL_TEST_VERIFY(
+        (benchmark_cmp<shz::quat>)("shz::quat::from_rotation_yzx",
+                                   [](float x, float y, float z) { return shz::quat::from_rotation_yzx(y, z, x); },
+                                   "glm_euler_yzx_quat",
+                                   [](float x, float y, float z) { return glm_euler_quat(glm_euler_yzx_quat, x, y, z); },
+                                   0.4f, -0.8f, 1.2f)
+    );
+GBL_TEST_CASE_END
+
 GBL_TEST_CASE(from_rotation_xyz_u16)
     GBL_TEST_CALL(verify_from_rotation_u16(GBL_SELF_TYPE_NAME, euler_orders[0]));
 
@@ -411,6 +426,21 @@ GBL_TEST_CASE(from_rotation_yxz_u16)
                                "glm_euler_yxz_quat",
                                [](uint16_t x, uint16_t y, uint16_t z) {
                                    return glm_euler_quat(glm_euler_yxz_quat, u16_to_radians(x), u16_to_radians(y), u16_to_radians(z));
+                               },
+                               uint16_t{0x1234}, uint16_t{0xdcba}, uint16_t{0x5678});
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(from_rotation_yzx_u16)
+    GBL_TEST_CALL(verify_from_rotation_u16(GBL_SELF_TYPE_NAME, euler_orders[4]));
+
+    GBL_TEST_VERIFY(shz::quat::from_rotation_yzx(uint16_t{0}, static_cast<uint16_t>(int16_t{-0x4000}), uint16_t{0}) ==
+                    shz::quat::from_axis_angle({0.0f, 0.0f, 1.0f}, -shz::pi_f_2));
+
+    (benchmark_cmp<shz::quat>)("shz::quat::from_rotation_yzx(uint16_t)",
+                               [](uint16_t x, uint16_t y, uint16_t z) { return shz::quat::from_rotation_yzx(y, z, x); },
+                               "glm_euler_yzx_quat",
+                               [](uint16_t x, uint16_t y, uint16_t z) {
+                                   return glm_euler_quat(glm_euler_yzx_quat, u16_to_radians(x), u16_to_radians(y), u16_to_radians(z));
                                },
                                uint16_t{0x1234}, uint16_t{0xdcba}, uint16_t{0x5678});
 GBL_TEST_CASE_END
@@ -522,6 +552,18 @@ GBL_TEST_CASE(to_angles_yxz)
         const auto q = shz::quat::from_rotation_xyz(0.4f, -0.8f, 1.2f);
         GBL_TEST_VERIFY(
             (benchmark_cmp<shz::vec3>)("shz::quat::to_angles_yxz", [](const shz::quat& q) { return q.to_angles_yxz(); },
+                                       "glm_quat_mat4 + glm_euler_angles", bench_fn(glm_to_angles_xyz), q)
+        );
+    }
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(to_angles_yzx)
+    GBL_TEST_CALL(verify_to_angles(GBL_SELF_TYPE_NAME, euler_orders[4]));
+
+    {
+        const auto q = shz::quat::from_rotation_xyz(0.4f, -0.8f, 1.2f);
+        GBL_TEST_VERIFY(
+            (benchmark_cmp<shz::vec3>)("shz::quat::to_angles_yzx", [](const shz::quat& q) { return q.to_angles_yzx(); },
                                        "glm_quat_mat4 + glm_euler_angles", bench_fn(glm_to_angles_xyz), q)
         );
     }
@@ -1066,10 +1108,12 @@ GBL_TEST_REGISTER(identity,
                   from_rotation_zyx,
                   from_rotation_zxy,
                   from_rotation_yxz,
+                  from_rotation_yzx,
                   from_rotation_xyz_u16,
                   from_rotation_zyx_u16,
                   from_rotation_zxy_u16,
                   from_rotation_yxz_u16,
+                  from_rotation_yzx_u16,
                   transform_vec3,
                   slerp,
                   nlerp,
@@ -1088,6 +1132,7 @@ GBL_TEST_REGISTER(identity,
                   to_angles_zyx,
                   to_angles_zxy,
                   to_angles_yxz,
+                  to_angles_yzx,
                   load_wxyz,
                   load_xyzw,
                   store_wxyz,
