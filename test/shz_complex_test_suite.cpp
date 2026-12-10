@@ -1121,7 +1121,7 @@ GBL_TEST_CASE(casechf)
     };
     GBL_TEST_VERIFY(test({1.0f, 0.0f}));
     GBL_TEST_VERIFY(test({0.5f, 0.0f}));
-    GBL_TEST_VERIFY(test({2.0f, 0.0f}));
+    GBL_TEST_VERIFY(test({2.0f, 0.25f}));
     GBL_TEST_VERIFY(test({0.5f, 0.5f}));
     GBL_TEST_VERIFY(test({0.5f, -0.5f}));
     GBL_TEST_VERIFY(test({-0.5f, 0.5f}));
