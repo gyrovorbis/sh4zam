@@ -1040,10 +1040,18 @@ GBL_TEST_CASE(cacoshf)
         return fabsf(result.real - expected.real()) <= SHZ_COMPLEX_ERROR_APPROX &&
                fabsf(result.imag - expected.imag()) <= SHZ_COMPLEX_ERROR_APPROX;
     };
+    GBL_TEST_VERIFY(test({0.0f, 0.0f}));
+    GBL_TEST_VERIFY(test({0.5f, 0.0f}));
+    GBL_TEST_VERIFY(test({-0.5f, 0.0f}));
     GBL_TEST_VERIFY(test({1.0f, 0.0f}));
+    GBL_TEST_VERIFY(test({-1.0f, 0.0f}));
     GBL_TEST_VERIFY(test({2.0f, 0.0f}));
+    GBL_TEST_VERIFY(test({-2.0f, 0.0f}));
     GBL_TEST_VERIFY(test({0.0f, 1.0f}));
     GBL_TEST_VERIFY(test({1.0f, 1.0f}));
+    GBL_TEST_VERIFY(test({1.0f, -1.0f}));
+    GBL_TEST_VERIFY(test({-1.0f, 1.0f}));
+    GBL_TEST_VERIFY(test({-1.0f, -1.0f}));
     GBL_TEST_VERIFY((benchmark_cmp<shz::complex>)(
         "shz::cacoshf",
         bench_fn(shz::cacoshf),
@@ -1113,7 +1121,13 @@ GBL_TEST_CASE(casechf)
     };
     GBL_TEST_VERIFY(test({1.0f, 0.0f}));
     GBL_TEST_VERIFY(test({0.5f, 0.0f}));
+    GBL_TEST_VERIFY(test({2.0f, 0.25f}));
     GBL_TEST_VERIFY(test({0.5f, 0.5f}));
+    GBL_TEST_VERIFY(test({0.5f, -0.5f}));
+    GBL_TEST_VERIFY(test({-0.5f, 0.5f}));
+    GBL_TEST_VERIFY(test({-0.5f, -0.5f}));
+    GBL_TEST_VERIFY(test({-1.0f, 0.5f}));
+    GBL_TEST_VERIFY(test({-1.0f, -0.5f}));
     GBL_TEST_VERIFY((benchmark_cmp<shz::complex>)(
         "shz::casechf",
         bench_fn(shz::casechf),

@@ -265,3 +265,4 @@ Special thanks to the following individuals who have either directly or indirect
 - Haikuno
 - Brendan "Cypress" Lawson
 - Kyle Mayer
+- Hugo Labrande
