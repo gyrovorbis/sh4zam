@@ -266,8 +266,8 @@ SHZ_INLINE shz_complex_t shz_casinhf(shz_complex_t c) SHZ_NOEXCEPT {
 }
 
 SHZ_INLINE shz_complex_t shz_cacoshf(shz_complex_t c) SHZ_NOEXCEPT {
-    
-    const float ax = shz_fabsf(c.real); const float ay = shz_fabsf(c.imag);
+    const float ax = shz_fabsf(c.real);
+    const float ay = shz_fabsf(c.imag);
     const shz_complex_t w = shz_csqrtf(
                             shz_cinitf(shz_fmaf(ax, ax, -shz_fmaf(ay, ay, 1.0f)), 2.0f * ax * ay));
     const shz_complex_t l  = shz_clogf(shz_cinitf(ax + w.real, ay + w.imag));
