@@ -5,6 +5,10 @@ description: SH4ZAM release notes - v0.11.0, v0.10.0 and earlier
 
 Release notes summarized from the upstream tags and release commits. The full history is on [GitHub](https://github.com/gyrovorbis/sh4zam/commits/master); tagged releases are listed under [tags](https://github.com/gyrovorbis/sh4zam/tags).
 
+## Since v0.11.0 (unreleased)
+
+- Intuition Engine IE64 target (`SHZ_IE64`) on the software back-end, built with `Makefile.ie64` and the Intuition Engine Host SDK, with the FIPR and FTRV instructions under `-mfpvec`, and FMIN, FMAX, FRSQRT and FSINCOS under `-mfpext`.
+
 ## v0.11.0 (2026-11-29): 16-bit rotations, billboards, full-range math.h, GCC 15.2 GAINZ
 
 Full notes, with every benchmark table: [v0.11.0 on GitHub](https://github.com/gyrovorbis/sh4zam/releases/tag/v0.11.0). Every benchmark for this release is on the [Benchmarks](/benchmarks/) page.

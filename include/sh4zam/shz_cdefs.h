@@ -38,6 +38,7 @@
 #define SHZ_X86_64  5     //!< Back-end for x86_64 architectures.
 #define SHZ_SPU     6     //!< Back-end for the Cell B/E SPU architecture.
 #define SHZ_WASM    8     //!< Back-end for WebAssembly.
+#define SHZ_IE64    9     //!< Target for Intuition Engine's IE64 (uses the SW back-end).
 #define SHZ_SW      ~0    //!< Generic C-based software back-end.
 //! @}
 
@@ -46,7 +47,9 @@
     Determines the actual architecture we're building for.
 */
 #ifndef SHZ_TARGET
-#   if defined(__SH__) || defined(__sh__)
+#   if defined(__ie64__)
+#       define SHZ_TARGET   SHZ_IE64
+#   elif defined(__SH__) || defined(__sh__)
 #       define SHZ_TARGET   SHZ_SH4
 #   elif defined(__powerpc__) || defined(__PPC__) || defined(_ARCH_PPC)
 #       define SHZ_TARGET    SHZ_PPC
@@ -98,6 +101,8 @@
 #       define SHZ_TLS_MODEL    SHZ_TLS_IMPLICIT  // SH4 toolchain supports compiler-level TLS.
 #   elif SHZ_TARGET == SHZ_SPU || SHZ_TARGET == SHZ_PPC
 #       define SHZ_TLS_MODEL    SHZ_TLS_DISABLED  // SPU + PPC toolchains don't support TLS.
+#   elif SHZ_TARGET == SHZ_IE64
+#       define SHZ_TLS_MODEL    SHZ_TLS_DISABLED  // The IE64 SDK's C library is single-threaded.
 #   else
 #       define SHZ_TLS_MODEL    SHZ_TLS_PTHREAD   // SW target uses pthread-based TLS for compatibilty.
 #   endif
@@ -120,6 +125,8 @@
 #   else
 #       define SHZ_GCC      1   //!< Defined when building for GCC.
 #   endif
+#elif defined(__ie64__)
+#   define SHZ_CPROC        1   //!< Defined when building with the IE64 SDK's cproc compiler.
 #else
 #   define SHZ_GNUC         1   // Unknown compiler -- assume it's GCC-compatible?
 #endif
@@ -143,9 +150,11 @@
 #define SHZ_DECLARE_STRUCT(n, t)            struct n; typedef struct n t
 //! Macro which forward declares a manually aligned struct and its typedef.
 #define SHZ_DECLARE_STRUCT_ALIGNED(n, t, a) struct SHZ_ALIGNAS(a) n; typedef struct n t
+#ifndef SHZ_CPROC // SHZ_ALIASING has no effect under cproc.
 //! Macro for defining a struct which may safely alias memory as the given type.
-#define SHZ_DEFINE_ALIASING_STRUCT(alias, type) \
-    typedef struct SHZ_ALIASING alias { type value; } alias
+#   define SHZ_DEFINE_ALIASING_STRUCT(alias, type) \
+        typedef struct SHZ_ALIASING alias { type value; } alias
+#endif
 //! @}
 
 //! \cond
@@ -221,6 +230,80 @@
         //! Unimplemented for non-SH4 back-ends.
 #       define SHZ_FLOAT_BARRIER(x)     ((void)(x))
 #   endif
+#elif defined(SHZ_CPROC)
+#   include <stdatomic.h>
+
+    /* The IE64 FP builtins that the library uses. Library headers do not
+       include <intuitionengine.h>, so its prototypes are repeated here. */
+    float __builtin_ie64_fabs(float);
+    float __builtin_ie64_fsqrt(float);
+    float __builtin_ie64_fsin(float);
+    float __builtin_ie64_fcos(float);
+#   if defined(__IE64_FPVEC__)
+    /* The SDK exposes these builtins with -mfpvec. */
+    float __builtin_ie64_fipr(const float*, const float*);
+    void __builtin_ie64_ftrv(const float*, float*);
+#   endif
+#   if defined(__IE64_FPEXT__)
+    /* The SDK exposes these builtins with -mfpext. */
+    float __builtin_ie64_frsqrt(float);
+    float __builtin_ie64_fmin(float, float);
+    float __builtin_ie64_fmax(float, float);
+    void __builtin_ie64_fsincos(float, float*, float*);
+#   endif
+
+    /* cproc rejects some GNU attributes, such as aligned on a struct, and
+       ignores others, such as vector_size and may_alias. */
+    //! Unsupported by cproc: types keep their natural alignment.
+#   define SHZ_ALIGNAS(N)
+    //! IE64 has no SIMD registers, so \p N bytes become an array of N/4 floats, as on SH4.
+#   define SHZ_SIMD(N)                 [(N)/4]
+    //! Unsupported by cproc.
+#   define SHZ_HOT
+    //! Unsupported by cproc.
+#   define SHZ_COLD
+    //! Unsupported by cproc.
+#   define SHZ_FAST_MATH
+    //! Unsupported by cproc.
+#   define SHZ_NO_FAST_MATH
+    //! Unsupported by cproc.
+#   define SHZ_NO_UNROLL_LOOPS
+    //! Unsupported by cproc.
+#   define SHZ_NO_OPTIMIZATION
+    //! Unsupported by cproc.
+#   define SHZ_FUNC_ALIGNAS(N)
+    //! cproc has no forced inlining, so this requests ordinary inlining.
+#   define SHZ_FORCE_INLINE            SHZ_INLINE
+    //! Unsupported by cproc.
+#   define SHZ_NO_INLINE
+    //! Unsupported by cproc.
+#   define SHZ_FLATTEN
+    //! Tells cproc not to introduce any extra padding for the given type. Put it after the struct or union keyword.
+#   define SHZ_PACKED                  __attribute__((packed))
+    //! Unsupported by cproc.
+#   define SHZ_PURE
+    //! Unsupported by cproc.
+#   define SHZ_CONST
+    //! Empty under cproc: the IE64 build provides no shz_alias_* types or aliasing structs.
+#   define SHZ_ALIASING
+    //! Unsupported by cproc.
+#   define SHZ_DEPRECATED(m)
+    //! cproc accepts __builtin_expect but ignores the hint.
+#   define SHZ_LIKELY(e)               __builtin_expect(!!(e), 1)
+    //! cproc accepts __builtin_expect but ignores the hint.
+#   define SHZ_UNLIKELY(e)             __builtin_expect(!!(e), 0)
+    //! Tells cproc that a code path can never be reached, which is undefined behaviour if it is.
+#   define SHZ_UNREACHABLE()           __builtin_unreachable()
+    //! Tells cproc the pointer parameter is unique and is not aliased by another parameter.
+#   define SHZ_RESTRICT                restrict
+    //! Creates a software memory barrier beyond which any loads or stores may not be reordered
+#   define SHZ_MEMORY_BARRIER_SOFT()   atomic_signal_fence(memory_order_seq_cst)
+    //! Creates a hardware memory barrier beyond which any loads or stores may not be reordered
+#   define SHZ_MEMORY_BARRIER_HARD()   atomic_thread_fence(memory_order_seq_cst)
+    //! Prevents the compiler from reordering instructions beyond the barrier.
+#   define SHZ_INSTR_BARRIER()         atomic_signal_fence(memory_order_seq_cst)
+    //! Unimplemented for cproc.
+#   define SHZ_FLOAT_BARRIER(x)        ((void)(x))
 #elif defined(SHZ_MSVC)
     //! Forces a function or type to be aligned by \p N bytes.
 #   define SHZ_ALIGNAS(N)              __declspec(align(N))
@@ -296,9 +379,12 @@
     //! Dummy define provided for C++ compatibility
 #   define SHZ_NOEXCEPT
 
-#   ifdef SHZ_MSVC
-        //! Temporary struct initialization statement to use within C for MSVC.
+#   if defined(SHZ_MSVC) || defined(SHZ_CPROC)
+        //! Temporary struct initialization statement to use within C for MSVC and cproc.
 #       define SHZ_INIT(type, ...)      ((type){ __VA_ARGS__ })
+#   endif
+
+#   ifdef SHZ_MSVC
         //! Zero-overhead value-conversion macro for shitty MSVC which emits warnings, despite this being perfectly valid.
 #       define SHZ_CONVERT(type, value) \
             __pragma(warning(push)) \
@@ -312,8 +398,10 @@
             }){ (value) }).to) \
             __pragma(warning(pop))
 #   else
+#       ifndef SHZ_CPROC
         //! Temporary struct initialization statement to use within C.
-#       define SHZ_INIT(type, ...)      ({ type r = { __VA_ARGS__ }; r; })
+#           define SHZ_INIT(type, ...)  ({ type r = { __VA_ARGS__ }; r; })
+#       endif
         //! Zero-overhead value-conversion macro for NON SHITTY C compilers.
 #       define SHZ_CONVERT(type, value) \
             (((struct { \
@@ -454,6 +542,7 @@
 #endif
 //! @}
 
+#ifndef SHZ_CPROC // SHZ_ALIASING has no effect under cproc.
 /*! \name  Aliasing Types
  *  \brief Types which may break C/C++'s strict aliasing rules
  *  @{
@@ -475,5 +564,6 @@ typedef SHZ_ALIASING uint64_t shz_alias_uint64_t;
 //! double type whose value may be aliased as another type.
 typedef SHZ_ALIASING double   shz_alias_double_t;
 //! @}
+#endif
 
 #endif // SHZ_CDEFS_H

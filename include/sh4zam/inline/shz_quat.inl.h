@@ -381,6 +381,7 @@ SHZ_INLINE shz_vec3_t shz_quat_transform_vec3(shz_quat_t q, shz_vec3_t v) SHZ_NO
 #endif
 }
 
+#ifndef SHZ_CPROC // SHZ_ALIASING has no effect under cproc.
 SHZ_FORCE_INLINE shz_quat_t shz_quat_load_wxyz(const void* data) SHZ_NOEXCEPT {
     const shz_alias_float_t* flt = (const shz_alias_float_t*)data;
 
@@ -404,6 +405,7 @@ SHZ_FORCE_INLINE void shz_quat_store_xyzw(shz_quat_t quat, void* data) SHZ_NOEXC
 
     flt[0] = quat.x; flt[1] = quat.y; flt[2] = quat.z; flt[3] = quat.w;
 }
+#endif
 
 //! \endcond
 

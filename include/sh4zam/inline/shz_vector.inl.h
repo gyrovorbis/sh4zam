@@ -237,7 +237,12 @@ SHZ_FORCE_INLINE float shz_vec3_magnitude_sqr(shz_vec3_t vec) SHZ_NOEXCEPT {
 }
 
 SHZ_FORCE_INLINE float shz_vec4_magnitude_sqr(shz_vec4_t vec) SHZ_NOEXCEPT {
+#if defined(SHZ_CPROC) && defined(__IE64_FPVEC__)
+    /* FIPR of the vector with itself sums the squares in order, as shz_mag_sqr4f does. */
+    return __builtin_ie64_fipr(vec.e, vec.e);
+#else
     return shz_mag_sqr4f(vec.x, vec.y, vec.z, vec.w);
+#endif
 }
 
 SHZ_FORCE_INLINE float shz_vec2_magnitude(shz_vec2_t vec) SHZ_NOEXCEPT {
@@ -451,8 +456,13 @@ SHZ_FORCE_INLINE float shz_vec3_dot(shz_vec3_t vec1, shz_vec3_t vec2) SHZ_NOEXCE
 }
 
 SHZ_FORCE_INLINE float shz_vec4_dot(shz_vec4_t vec1, shz_vec4_t vec2) SHZ_NOEXCEPT {
+#if defined(SHZ_CPROC) && defined(__IE64_FPVEC__)
+    /* FIPR sums x, y, z, w in order, as shz_dot8f does. */
+    return __builtin_ie64_fipr(vec1.e, vec2.e);
+#else
     return shz_dot8f(vec1.x, vec1.y, vec1.z, vec1.w,
                      vec2.x, vec2.y, vec2.z, vec2.w);
+#endif
 }
 
 SHZ_FORCE_INLINE float shz_vec2_distance(shz_vec2_t vec1, shz_vec2_t vec2) SHZ_NOEXCEPT {

@@ -11,6 +11,7 @@ Pick one:
 
 - **KallistiOS (Dreamcast).** SH4ZAM is an official part of [kos-ports](https://github.com/KallistiOS/kos-ports). If you followed the standard KallistiOS setup, it is already installed. Otherwise run `make install` from `kos-ports/sh4zam`. Details: [Install with KallistiOS](/guides/install-kallistios/).
 - **CMake (any platform).** `mkdir build && cd build && cmake .. && make && make install` from the repo root. On anything that is not a Dreamcast this builds the portable software back-end. Details: [Install with CMake](/guides/install-cmake/).
+- **Intuition Engine IE64.** `make -f Makefile.ie64 install PREFIX="$HOME/.local/ie64"` from the repo root with the Intuition Engine Host SDK in `IE64_SDK`. It provides the C API only. Details, and how to compile and link a program: [Install for Intuition Engine IE64](/guides/install-ie64/).
 
 ## Include and link
 

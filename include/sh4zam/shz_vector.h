@@ -51,8 +51,10 @@ typedef struct shz_vec2 {
 //! Alternate typedef for the shz_vec2 struct for those who hate POSIX-style.
 typedef shz_vec2_t shz_vec2;
 
+#ifndef SHZ_CPROC // SHZ_ALIASING has no effect under cproc.
 //! Structure which may safely alias arbitrary memory as a shz_vec2_t.
 SHZ_DEFINE_ALIASING_STRUCT(shz_alias_vec2_t, shz_vec2_t);
+#endif
 
 /*! 3D Vector type
  *
@@ -79,8 +81,10 @@ typedef struct shz_vec3 {
 //! Alternate typedef for the shz_vec3 struct for those who hate POSIX-style.
 typedef shz_vec3_t shz_vec3;
 
+#ifndef SHZ_CPROC // SHZ_ALIASING has no effect under cproc.
 //! Structure which may safely alias arbitrary memory as a shz_vec3_t.
 SHZ_DEFINE_ALIASING_STRUCT(shz_alias_vec3_t, shz_vec3_t);
+#endif
 
 /*! 4D Vector type
  *
@@ -112,8 +116,39 @@ typedef struct shz_vec4 {
 //! Alternate typedef for the shz_vec4 struct for those who hate POSIX-style.
 typedef shz_vec4_t shz_vec4;
 
+#ifndef SHZ_CPROC // SHZ_ALIASING has no effect under cproc.
 //! Structure which may safely alias arbitrary memory as a shz_vec4_t.
 SHZ_DEFINE_ALIASING_STRUCT(shz_alias_vec4_t, shz_vec4_t);
+#endif
+
+#ifdef SHZ_CPROC
+#   include <stddef.h>
+
+static_assert(sizeof(shz_vec2_t) == 8, "shz_vec2_t size");
+static_assert(alignof(shz_vec2_t) == 4, "shz_vec2_t alignment");
+static_assert(offsetof(shz_vec2_t, e) == 0, "shz_vec2_t.e offset");
+static_assert(offsetof(shz_vec2_t, x) == 0, "shz_vec2_t.x offset");
+static_assert(offsetof(shz_vec2_t, y) == 4, "shz_vec2_t.y offset");
+
+static_assert(sizeof(shz_vec3_t) == 12, "shz_vec3_t size");
+static_assert(alignof(shz_vec3_t) == 4, "shz_vec3_t alignment");
+static_assert(offsetof(shz_vec3_t, e) == 0, "shz_vec3_t.e offset");
+static_assert(offsetof(shz_vec3_t, x) == 0, "shz_vec3_t.x offset");
+static_assert(offsetof(shz_vec3_t, y) == 4, "shz_vec3_t.y offset");
+static_assert(offsetof(shz_vec3_t, z) == 8, "shz_vec3_t.z offset");
+static_assert(offsetof(shz_vec3_t, xy) == 0, "shz_vec3_t.xy offset");
+
+static_assert(sizeof(shz_vec4_t) == 16, "shz_vec4_t size");
+static_assert(alignof(shz_vec4_t) == 4, "shz_vec4_t alignment");
+static_assert(offsetof(shz_vec4_t, e) == 0, "shz_vec4_t.e offset");
+static_assert(offsetof(shz_vec4_t, x) == 0, "shz_vec4_t.x offset");
+static_assert(offsetof(shz_vec4_t, y) == 4, "shz_vec4_t.y offset");
+static_assert(offsetof(shz_vec4_t, z) == 8, "shz_vec4_t.z offset");
+static_assert(offsetof(shz_vec4_t, w) == 12, "shz_vec4_t.w offset");
+static_assert(offsetof(shz_vec4_t, xy) == 0, "shz_vec4_t.xy offset");
+static_assert(offsetof(shz_vec4_t, zw) == 8, "shz_vec4_t.zw offset");
+static_assert(offsetof(shz_vec4_t, xyz) == 0, "shz_vec4_t.xyz offset");
+#endif
 
 /*! \name  Initializers
     \brief Component-based initialization routines.
@@ -1377,6 +1412,7 @@ SHZ_DECLS_END
     @{
 */
 
+#ifndef SHZ_CPROC // SHZ_ALIASING has no effect under cproc.
 //! Dereferences the given pointer to a sequence of 2 floats as a shz_vec2_t.
 #define shz_vec2_deref(ptr) ((*((shz_alias_vec2_t*)(ptr))).value)
 
@@ -1385,6 +1421,7 @@ SHZ_DECLS_END
 
 //! Dereferences the given pointer to a sequence of 4 floats as a shz_vec4_t.
 #define shz_vec4_deref(ptr) ((*((shz_alias_vec4_t*)(ptr))).value)
+#endif
 
 //! Converts the given \p value or expression to the equivalent 2D SH4ZAM vector value.
 #define shz_vec2_from(value) SHZ_CONVERT(shz_vec2_t, value)

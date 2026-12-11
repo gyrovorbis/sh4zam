@@ -21,7 +21,14 @@
 #define SHZ_SCALAR_SW_INL_H
 
 SHZ_FORCE_INLINE float shz_inv_sqrtf_fsrra_sw(float x) SHZ_NOEXCEPT {
+#if defined(SHZ_CPROC) && defined(__IE64_FPEXT__)
+    /* FRSQRT rounds the square root and then its reciprocal, as below. */
+    return __builtin_ie64_frsqrt(x);
+#elif defined(SHZ_CPROC)
+    return 1.0f / __builtin_ie64_fsqrt(x);
+#else
     return 1.0f / sqrtf(x);
+#endif
 }
 
 SHZ_FORCE_INLINE float shz_dot6f_sw(float x1, float y1, float z1,
@@ -48,7 +55,12 @@ SHZ_FORCE_INLINE float shz_mag_sqr4f_sw(float x, float y, float z, float w) SHZ_
 }
 
 SHZ_FORCE_INLINE float shz_cbrt_magic_sw(float x) SHZ_NOEXCEPT {
+    /* cproc ignores may_alias, so the IE64 build converts the bits with SHZ_CONVERT. */
+#if defined(SHZ_CPROC)
+    uint32_t eax = SHZ_CONVERT(uint32_t, x);  // mov eax, x (as bits)
+#else
     uint32_t eax = *(shz_alias_uint32_t *)&x; // mov eax, x (as bits)
+#endif
     uint32_t ecx = eax;                       // mov ecx, eax
 
     eax &= 0x7FFFFFFFu;                       // clear sign
@@ -61,7 +73,11 @@ SHZ_FORCE_INLINE float shz_cbrt_magic_sw(float x) SHZ_NOEXCEPT {
     ecx &= 0x80000000u;                       // keep original sign bit
     eax |= ecx;                               // combine sign + new magnitude
 
+#if defined(SHZ_CPROC)
+    return SHZ_CONVERT(float, eax);   // z as float
+#else
     return *(shz_alias_float_t*)&eax; // z as float
+#endif
 }
 
 //! \endcond

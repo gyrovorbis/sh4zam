@@ -12,10 +12,9 @@
     This SW backend simulates it with a file-scoped static matrix.
 
     \note
-    Because shz_xmtrx.h is included before shz_matrix.h, the matrix
-    struct types (shz_mat4x4_t, etc.) are only forward-declared at
-    this point. All access to matrix pointer parameters must go
-    through casts to float, shz_vec4_t, shz_vec3_t, or shz_vec2_t pointers.
+    shz_quat.h, shz_xmtrx.h and shz_matrix.h include their inline files
+    only once all three have declared their types, so matrix members are
+    available here.
 
     \author 2026 Falco Girgis
 
@@ -62,6 +61,13 @@ void shz_xmtrx_load_apply_store_3x3_sw(shz_mat3x3_t* out, const shz_mat3x3_t* ma
 
 /* result = state * vec (simulates ftrv instruction) */
 static inline shz_vec4_t shz_xmtrx_ftrv_(shz_vec4_t v) {
+#if defined(SHZ_CPROC) && defined(__IE64_FPVEC__)
+    /* FTRV reads the columns in memory order and sums each row from left to
+       right, as the software path below does. */
+    shz_vec4_t result = v;
+    __builtin_ie64_ftrv(shz_xmtrx_state_()->elem, result.e);
+    return result;
+#else
     const shz_vec4_t* SHZ_RESTRICT c = shz_xmtrx_state_()->col;
     return shz_vec4_init(
         c[0].x * v.x + c[1].x * v.y + c[2].x * v.z + c[3].x * v.w,
@@ -69,6 +75,7 @@ static inline shz_vec4_t shz_xmtrx_ftrv_(shz_vec4_t v) {
         c[0].z * v.x + c[1].z * v.y + c[2].z * v.z + c[3].z * v.w,
         c[0].w * v.x + c[1].w * v.y + c[2].w * v.z + c[3].w * v.w
     );
+#endif
 }
 
 /* state = state * B (forward multiply: transform each column of B by state) */
@@ -326,7 +333,7 @@ SHZ_FORCE_INLINE void shz_xmtrx_load_3x3_sw(const shz_mat3x3_t* matrix) SHZ_NOEX
 
 SHZ_FORCE_INLINE void shz_xmtrx_load_transpose_3x3_sw(const shz_mat3x3_t* mat) SHZ_NOEXCEPT {
     shz_xmtrx__t* xmtrx_state_ = shz_xmtrx_state_();
-    shz_alias_float_t* matrix = (shz_alias_float_t*)mat;
+    const float* matrix = mat->elem;
     xmtrx_state_->col[0] = shz_vec4_init(matrix[0], matrix[3], matrix[6], 0.0f);
     xmtrx_state_->col[1] = shz_vec4_init(matrix[1], matrix[4], matrix[7], 0.0f);
     xmtrx_state_->col[2] = shz_vec4_init(matrix[2], matrix[5], matrix[8], 0.0f);

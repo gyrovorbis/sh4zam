@@ -321,7 +321,11 @@ SHZ_INLINE void shz_mat4x4_set_diagonal(shz_mat4x4_t* mat, float x, float y, flo
 }
 
 SHZ_INLINE void shz_mat4x4_apply(shz_mat4x4_t* dst, const shz_mat4x4_t* src) SHZ_NOEXCEPT {
+#if SHZ_TARGET != SHZ_IE64 || SHZ_BACKEND != SHZ_SW
     shz_xmtrx_load_apply_store_4x4(dst, dst, src);
+#else
+    shz_mat4x4_mult_sw(dst, dst, src);
+#endif
 }
 
 SHZ_INLINE void shz_mat4x4_apply_unaligned(shz_mat4x4_t* dst, const float mat[16]) SHZ_NOEXCEPT {
@@ -677,7 +681,11 @@ SHZ_INLINE void shz_mat4x4_rotate_dir_u16(shz_mat4x4_t* mat, uint16_t radians16,
 }
 
 SHZ_INLINE void shz_mat4x4_mult(shz_mat4x4_t* mat, const shz_mat4x4_t* lhs, const shz_mat4x4_t* rhs) SHZ_NOEXCEPT {
+#if SHZ_TARGET != SHZ_IE64 || SHZ_BACKEND != SHZ_SW
     shz_xmtrx_load_apply_store_4x4(mat, lhs, rhs);
+#else
+    shz_mat4x4_mult_sw(mat, lhs, rhs);
+#endif
 }
 
 SHZ_INLINE void shz_mat4x4_mult_unaligned(shz_mat4x4_t* mat, const shz_mat4x4_t* lhs, const float rhs[16]) SHZ_NOEXCEPT {

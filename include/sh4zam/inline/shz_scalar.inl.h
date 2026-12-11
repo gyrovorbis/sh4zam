@@ -31,12 +31,21 @@
 
 // Plain comparisons, not __builtin_fminf() and __builtin_fmaxf(): without -ffinite-math-only
 // GCC makes each of those a call to libm. Both return b where either argument is a NaN.
+// IE64's FMIN and FMAX are defined as these comparisons.
 SHZ_FORCE_INLINE float shz_fminf(float a, float b) SHZ_NOEXCEPT {
+#if defined(SHZ_CPROC) && defined(__IE64_FPEXT__)
+    return __builtin_ie64_fmin(a, b);
+#else
     return (a < b)? a : b;
+#endif
 }
 
 SHZ_FORCE_INLINE float shz_fmaxf(float a, float b) SHZ_NOEXCEPT {
+#if defined(SHZ_CPROC) && defined(__IE64_FPEXT__)
+    return __builtin_ie64_fmax(a, b);
+#else
     return (a > b)? a : b;
+#endif
 }
 
 SHZ_FORCE_INLINE bool shz_equalf(float a, float b) SHZ_NOEXCEPT {
@@ -335,7 +344,9 @@ SHZ_FORCE_INLINE float shz_wrapf_fsrra(float value, float min, float max) SHZ_NO
    fabsf() isn't optimal... but in the meantime, it is.
 */
 SHZ_FORCE_INLINE float shz_fabsf(float x) SHZ_NOEXCEPT {
-#ifdef SHZ_GNUC
+#if defined(SHZ_CPROC)
+    return __builtin_ie64_fabs(x);
+#elif defined(SHZ_GNUC)
     return __builtin_fabsf(x);
 #else
     return fabsf(x);

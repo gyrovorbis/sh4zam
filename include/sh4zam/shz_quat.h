@@ -18,7 +18,9 @@
 #define SHZ_QUAT_H
 
 #include "shz_vector.h"
-#include "shz_mem.h"
+#if SHZ_TARGET != SHZ_IE64 // shz_mem.h does not support IE64.
+#   include "shz_mem.h"
+#endif
 
 /*! \defgroup quat Quaternions
     \brief    Routines for quaternion math.
@@ -51,8 +53,23 @@ typedef struct shz_quat {
 //! Alternate shz_quat_t C typedef for those who hate POSIX style.
 typedef shz_quat_t shz_quat;
 
+#ifndef SHZ_CPROC // SHZ_ALIASING has no effect under cproc.
 //! Structure which may safely alias arbitrary memory as a shz_quat_t.
 SHZ_DEFINE_ALIASING_STRUCT(shz_alias_quat_t, shz_quat_t);
+#endif
+
+#ifdef SHZ_CPROC
+#   include <stddef.h>
+
+static_assert(sizeof(shz_quat_t) == 16, "shz_quat_t size");
+static_assert(alignof(shz_quat_t) == 4, "shz_quat_t alignment");
+static_assert(offsetof(shz_quat_t, e) == 0, "shz_quat_t.e offset");
+static_assert(offsetof(shz_quat_t, w) == 0, "shz_quat_t.w offset");
+static_assert(offsetof(shz_quat_t, x) == 4, "shz_quat_t.x offset");
+static_assert(offsetof(shz_quat_t, y) == 8, "shz_quat_t.y offset");
+static_assert(offsetof(shz_quat_t, z) == 12, "shz_quat_t.z offset");
+static_assert(offsetof(shz_quat_t, axis) == 4, "shz_quat_t.axis offset");
+#endif
 
 /*! \name  Initialization
     \brief Routines for creating and initializing quaternions.
@@ -459,6 +476,7 @@ SHZ_INLINE shz_vec3_t shz_quat_transform_vec3(shz_quat_t q, shz_vec3_t v) SHZ_NO
     @{
 */
 
+#ifndef SHZ_CPROC // SHZ_ALIASING has no effect under cproc.
 /*! Loads a layout-compatible chunk of memory as a shz_quat_t in WXYZ order.
 
     \note This is a zero-overhead conversion, typically.
@@ -517,6 +535,7 @@ SHZ_INLINE void shz_quat_store_xyzw(shz_quat_t quat, void* data) SHZ_NOEXCEPT;
 
 //! Dereferences the given pointer to a sequence of 4 floats (in WXYZ order) as a shz_quat_t.
 #define shz_quat_deref(ptr)         ((*((shz_alias_quat_t*)(ptr))).value)
+#endif
 
 //! Conversion operator for converting any value of a compatible-type into a shz_quat_t.
 #define shz_quat_from(value)        SHZ_CONVERT(shz_quat_t, value)
