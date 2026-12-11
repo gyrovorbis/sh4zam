@@ -96,14 +96,15 @@ SHZ_INLINE shz_complex_t shz_cprojf(shz_complex_t c) SHZ_NOEXCEPT {
 }
 
 SHZ_INLINE shz_complex_t shz_csqrtf(shz_complex_t c) SHZ_NOEXCEPT {
-    shz_complex_t result;
-    float mag = shz_cabsf(c);
+    const float mag = shz_cabsf(c);
+    const float u     = (mag + shz_fabsf(c.real)) * 0.5f;
+    const float inv_w = shz_inv_sqrtf(u);
+    const float w     = u * inv_w;
+    const float s     = (0.5f * shz_fabsf(c.imag)) * inv_w;
+    const float re    = (c.real < 0.0f)? s : w;
+    const float im    = (c.real < 0.0f)? w : s;
 
-    result.real = shz_sqrtf((mag + c.real) * 0.5f);
-    result.imag = shz_sqrtf(shz_fabsf((mag - c.real) * 0.5f));
-    result.imag = shz_copysignf(result.imag, c.imag);
-
-    return result;
+    return shz_cinitf(re, shz_copysignf(im, c.imag));
 }
 
 SHZ_FORCE_INLINE shz_complex_t shz_cpowf(shz_complex_t base, shz_complex_t exp) SHZ_NOEXCEPT {
