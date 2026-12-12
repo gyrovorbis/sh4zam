@@ -41,7 +41,8 @@ if(PLATFORM_DREAMCAST)
          source/sh4/shz_complex_sh4.c
          source/sh4/shz_matrix_sh4.c
          source/sh4/shz_xmtrx_sh4.s
-         source/sh4/shz_mem_sh4.s)
+         source/sh4/shz_mem_sh4.s
+         source/sh4/shz_mem_sh4.c)
 endif()
 
 list(APPEND SHZ_SOURCES

@@ -1024,7 +1024,7 @@ static int render_model(pvr_list_t list)
         dV[1]->v->y = v2->y;
         dV[1]->v->z = v2->z;
         // if (num_texcoords > 0 && (faces[i].t2 >= 0) && (faces[i].t2 < num_texcoords))
-        if (use_tex) 
+        if (use_tex)
         {
             dV[1]->v->u = texcoords[faces[i].t2].u;
             dV[1]->v->v = texcoords[faces[i].t2].v;
@@ -1045,7 +1045,7 @@ static int render_model(pvr_list_t list)
         dV[2]->v->z = v3->z;
 
         // if (num_texcoords > 0 && (faces[i].t3 >= 0) && (faces[i].t3 < num_texcoords))
-        if (use_tex) 
+        if (use_tex)
         {
             dV[2]->v->u = texcoords[faces[i].t3].u;
             dV[2]->v->v = texcoords[faces[i].t3].v;

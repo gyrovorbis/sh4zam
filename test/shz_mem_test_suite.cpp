@@ -1,6 +1,11 @@
 #include "shz_test_scenario.h"
 #include "shz_test.hpp"
 #include "sh4zam/shz_mem.hpp"
+#include "shz_memcpy_plot.hpp"
+
+#include <string>
+#include <utility>
+#include <cstdio>
 
 #if SHZ_BACKEND == SHZ_SH4
 #   include <fastmem/fastmem.h>
@@ -123,8 +128,51 @@ GBL_TEST_CASE(memcpy128)
 GBL_TEST_CASE_END
 
 GBL_TEST_CASE(memcpy)
-    GBL_TEST_VERIFY((memcpy_verify<BUFFER_SIZE, 8, 32, PADDING>)(shz::memcpy));
-    GBL_TEST_VERIFY((memcpy_bench <BUFFER_SIZE, 8, 32, PADDING>)(shz::memcpy));
+    auto shz_memcpy_ = [](void* d, const void* s, size_t n) { return shz::memcpy(d, s, n); };
+
+    auto typed = []<typename D, typename S, size_t... Ns>(std::index_sequence<Ns...>) {
+        alignas(32) static uint8_t srcbuf[256];
+        alignas(32) static uint8_t dstbuf[256];
+        bool ok = true;
+
+        gblRandBuffer(srcbuf, sizeof(srcbuf));
+
+        auto one = [&]<size_t N>(size_t soff, size_t doff) {
+            memset(dstbuf, 0xAA, sizeof(dstbuf));
+            shz::memcpy(reinterpret_cast<D*>(dstbuf + 32 + doff),
+                        reinterpret_cast<const S*>(srcbuf + 32 + soff), N);
+
+            bool good = !::memcmp(dstbuf + 32 + doff, srcbuf + 32 + soff, N);
+            for(size_t i = 0; i < sizeof(dstbuf); ++i)
+                if((i < 32 + doff || i >= 32 + doff + N) && dstbuf[i] != 0xAA)
+                    good = false;
+
+            if(!good)
+                std::println("FAIL typed memcpy N={} soff={} doff={} sizeof(D)={} sizeof(S)={}",
+                             N, soff, doff, sizeof(D), sizeof(S));
+            ok &= good;
+        };
+
+        for(size_t soff = 0; soff < 4; soff += alignof(S))
+            for(size_t doff = 0; doff < 4; doff += alignof(D))
+                (one.template operator()<Ns>(soff, doff), ...);
+
+        return ok;
+    };
+
+    using sizes_ = std::index_sequence<0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 15, 16, 17, 20, 22,
+                                       31, 32, 33, 63, 64, 65, 66, 100, 128, 129, 130>;
+
+    GBL_TEST_VERIFY((typed.template operator()<float,    uint16_t>(sizes_{})));
+    GBL_TEST_VERIFY((typed.template operator()<uint16_t, float   >(sizes_{})));
+    GBL_TEST_VERIFY((typed.template operator()<float,    uint8_t >(sizes_{})));
+    GBL_TEST_VERIFY((typed.template operator()<uint8_t,  float   >(sizes_{})));
+    GBL_TEST_VERIFY((typed.template operator()<uint16_t, uint16_t>(sizes_{})));
+    GBL_TEST_VERIFY((typed.template operator()<uint32_t, uint32_t>(sizes_{})));
+    GBL_TEST_VERIFY((typed.template operator()<bool,     bool    >(sizes_{})));
+
+    GBL_TEST_VERIFY((memcpy_verify<BUFFER_SIZE, 8, 32, PADDING>)(shz_memcpy_));
+    GBL_TEST_VERIFY((memcpy_bench <BUFFER_SIZE, 8, 32, PADDING>)(shz_memcpy_));
 GBL_TEST_CASE_END
 
 GBL_TEST_CASE(memcpy_fast)
@@ -342,6 +390,10 @@ GBL_TEST_CASE(memcpy_alignment_sweep_full)
     (memcpy_offset_bench<512,  3, 17, PADDING>)("shz::memcpy s+3  d+17");
 GBL_TEST_CASE_END
 
+GBL_TEST_CASE(memcpy_plot)
+    GBL_TEST_VERIFY(memcpy_plot{}.run());
+GBL_TEST_CASE_END
+
 GBL_TEST_CASE(memset8)
     static MemcpyBuffer<BUFFER_SIZE + 32, 32, PADDING> dst;
     constexpr uint64_t value = 0x0123456789abcdefull;
@@ -399,4 +451,5 @@ GBL_TEST_REGISTER(memcpy1,
                   memcpy_profile,
                   memcpy_alignment_sweep,
                   memcpy_alignment_sweep_full,
+                  memcpy_plot,
                   memset8)

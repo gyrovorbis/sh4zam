@@ -32,7 +32,12 @@ SHZ_FORCE_INLINE void shz_dcache_alloc_line_sw(void* src) SHZ_NOEXCEPT { (void)s
 
 SHZ_FORCE_INLINE void* shz_memcpy_sw(      void* SHZ_RESTRICT dst,
                                      const void* SHZ_RESTRICT src,
-                                     size_t              bytes) SHZ_NOEXCEPT {
+                                     size_t              bytes,
+                                     size_t              dstalign,
+                                     size_t              srcalign) SHZ_NOEXCEPT {
+    (void)dstalign;
+    (void)srcalign;
+
     return memcpy(dst, src, bytes);
 }
 

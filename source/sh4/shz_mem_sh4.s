@@ -1,5 +1,5 @@
 !! \file
-!  \brief   ASM implementation of select memcpyN() routines. 
+!  \brief   ASM implementation of select memcpyN() routines.
 !  \ingroup memory
 !
 !  This file contains the out-of-line assembly implementations of assorted

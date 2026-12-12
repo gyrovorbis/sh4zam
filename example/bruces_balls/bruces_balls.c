@@ -13,7 +13,7 @@
     back the rendering performance in terms of polygons per second. It
     does so by using KOS's "Direct Rendering" PVR API, which submits geometry
     to the PowerVR GPU via filling and flushing the two store queues to the
-    TA in alternation. Ths is the fastest rendering path. 
+    TA in alternation. Ths is the fastest rendering path.
 
     \note
     This example is written in C23.
@@ -57,7 +57,7 @@ static_assert(alignof(Ball) == 32); // Ensure we are exactly aligned to start on
 /*! Precomputes and caches the polygon header used for drawing balls.
 
     For maximum performance, do not waste time dynamically compiling
-    polygon contexts into headers each frame. Do it once and cache 
+    polygon contexts into headers each frame. Do it once and cache
     the result!
 */
 static void cache_polygon_header(pvr_poly_hdr_t* poly_header) {
@@ -79,10 +79,10 @@ static void cache_polygon_header(pvr_poly_hdr_t* poly_header) {
 }
 
 //! Submits the polygon header for the ball vertex strip to the PowerVR GPU.
-static void submit_polygon_header(const pvr_poly_hdr_t* poly_header, 
+static void submit_polygon_header(const pvr_poly_hdr_t* poly_header,
                                   pvr_dr_state_t* dr_state) {
     /* Ensure the header is resident within the cache before shz_sq_memcpy32() uses it.
-       
+
        NOTE: Do not do this blindly. You can only have one prefetch in-flight at a time,
        and it takes approximately 10-12 cycles for the prefetch to complete before the
        data is ready. Accessing the data befoere the prefetch completes OR issuing a second
@@ -98,9 +98,9 @@ static void setup_projection_view(shz_mat4x4_t* mat) {
     constexpr float screen_width  = 640.0f;
     constexpr float screen_height = 480.0f;
     constexpr float near_z        = 0.0f;
-    constexpr float fov           = SHZ_DEG_TO_RAD(60.0f);   
+    constexpr float fov           = SHZ_DEG_TO_RAD(60.0f);
     constexpr float aspect        = screen_width / screen_height;
-    
+
     // Preallocate the cache line containing the first 32-bytes of the matrix.
     shz_dcache_alloc_line(mat);
     /* Initialize XMTRX to a permutation matrix which swizzles the order of any
@@ -111,19 +111,19 @@ static void setup_projection_view(shz_mat4x4_t* mat) {
     */
     shz_xmtrx_init_permutation_wxyz();
     /* Apply a screen-space transform, scaling the vertex positions to the viewport.
-       
+
        This is because the final positions used for rendering by the PVR need to be
        in screen-space rather than normalized device coordinates!
-       
+
        NOTE: KOS's mat_perspective() does this automatically for you, but we do it
        explicitly in SH4ZAM for fine-grained control.
-    
+
     */
     shz_xmtrx_screen(screen_width, screen_height);
     // Allocate the cache line above the second half of the matrix.
     shz_dcache_alloc_line(((void*)mat) + 32);
     /* Apply a perspective projection matrix.
-    
+
        NOTE: far_z is automatically expected to be FLOAT_MAX, so it
        is not explicitly configured here.
     */
@@ -137,8 +137,8 @@ static void setup_projection_view(shz_mat4x4_t* mat) {
     This is the matrix which each position vector of a ball gets
     transformed against.
 */
-static void apply_model_matrix(shz_vec3_t pos, 
-                               shz_vec2_t rot, 
+static void apply_model_matrix(shz_vec3_t pos,
+                               shz_vec2_t rot,
                                const shz_mat4x4_t* proj_view) {
     // Load the cached projection view matrix.
     shz_xmtrx_load_4x4(proj_view);
@@ -159,13 +159,13 @@ static void apply_model_matrix(shz_vec3_t pos,
           misses and increased register pressure.
 */
 SHZ_NO_UNROLL_LOOPS
-static void render_sphere(float radius, 
-                          uint32_t base_color, 
+static void render_sphere(float radius,
+                          uint32_t base_color,
                           pvr_dr_state_t* dr_state) {
     // Precompute values used to compute the balls' angles.
     constexpr float stackStep = SHZ_F_PI / SPHERE_STACKS;
     constexpr float sliceStep = SHZ_F_PI * 2.0f / SPHERE_SLICES;
-    
+
     /* "Warm up" the two store queues by pre-initializing the color values of both.
         This is an advanced technique whereby you can avoid having to write data
         unnecessarily to the store queues which remains constant for every vertex.
@@ -182,17 +182,17 @@ static void render_sphere(float radius,
         // Compute the angle of the current and next stacks/
         const float stackAngle = SHZ_F_PI_2 - stack * stackStep;
         const float nextStackAngle = SHZ_F_PI_2 - (stack + 1) * stackStep;
-        
+
         // Retrieve both the sin and cosine for the given angles as pairs.
         shz_sincos_t sc1 = shz_sincosf(stackAngle);
         shz_sincos_t sc2 = shz_sincosf(nextStackAngle);
-        
+
         // Compute Z positions and radii for two vertices.
         const float z1 = sc1.sin;
         const float r1 = sc1.cos;
         const float z2 = sc2.sin;
         const float r2 = sc2.cos;
-        
+
         /* Warm up the SQs by setting the vertex command, which is held constant until
            the very last vertex is submitted, which needs to send an end-of-list command.
         */
@@ -293,14 +293,14 @@ static void render_sphere(float radius,
             vert1->z = trans_pos1.w;
             // Submit this vertex to the PVR's TA now that we've filled it in.
             pvr_dr_commit(vert1);
-           
+
             // Calculate local position for the next vertex.
             shz_vec3_t local_pos2 = shz_vec3_scale(shz_vec3_init(sc_slice.cos * r1, sc_slice.sin * r1, z2), radius);
             // Transform local coords extended into 4D by XMTRX.
             shz_vec4_t trans_pos2 = shz_xmtrx_transform_vec4(shz_vec3_vec4(local_pos2, 1.0f));
             // Deswizzle our transformed position, undoing our permutation matrix we applied to the perspective matrix.
             trans_pos2 = shz_vec4_swizzle(trans_pos2, 1, 2, 3, 0);
-            
+
             // Map a pointer to a PVR vertex into a store queue.
             pvr_vertex_t* vert2 = pvr_dr_target(*dr_state);
 
@@ -308,7 +308,7 @@ static void render_sphere(float radius,
             SHZ_MEMORY_BARRIER_SOFT();
 
             // Signal that this is the last vertex in the triangle strip.
-            vert2->flags = PVR_CMD_VERTEX_EOL;  
+            vert2->flags = PVR_CMD_VERTEX_EOL;
             // Calculate 1/W to be used for perspective division.
             trans_pos2.w = shz_invf_fsrra(trans_pos2.w);
             // Write X perspective divided by W into the SQ.
@@ -337,7 +337,7 @@ static void init_balls(Ball *balls) {
     constexpr float    START_X   = -((GRID_COLS - 1) * SPACING_X) / 2.0f;
     constexpr float    START_Y   = -((GRID_ROWS - 1) * SPACING_Y) / 2.0f;
     constexpr float    BASE_Z    = 35.0f;
-    
+
     unsigned idx = 0;
     for(unsigned y = 0; y < GRID_ROWS; y++) {
         for(unsigned x = 0; x < GRID_COLS; x++) {
@@ -354,9 +354,9 @@ static void init_balls(Ball *balls) {
                 balls[idx].vel = shz_vec2_init(0.01f  + (idx % 5) * 0.002f,
                                                0.015f + (idx % 7) * 0.002f);
                 // Give each ball an initial color.
-                balls[idx].color = 0xff000000 
+                balls[idx].color = 0xff000000
                                  | (((idx * 11) % 256) << 16)
-                                 | (((idx *  7) % 256) <<  8) 
+                                 | (((idx *  7) % 256) <<  8)
                                  | (((idx *  5) % 256) <<  0);
                 idx++;
             }
@@ -370,11 +370,11 @@ static bool check_exit(void) {
     maple_device_t* cont = maple_enum_type(0, MAPLE_FUNC_CONTROLLER);
 
     /* Check whether we found such a device.
-    
+
         NOTE: SOMETIMES using SHZ_LIKELY() and SHZ_UNLIKELY() to tell the compiler
         about the likelihood of a condition being true results in better code
-        generation, typically with inner contionals within a for loop... 
-       
+        generation, typically with inner contionals within a for loop...
+
         We're only using it here for educational purposes. ;)
     */
     if(SHZ_LIKELY(cont)) {
@@ -397,7 +397,7 @@ static void update_frame_stats(void) {
         unsigned frames;    //!< The number of rames that have run within the last second.
         float    fps;       //!< The last calculated framerate.
     } stats;                //!< Static instance of statistics, which persists between frames.
- 
+
     // Report that another frame has run.
     stats.frames++;
     // Grab the current timestamp using the highest precision timer.
@@ -406,18 +406,18 @@ static void update_frame_stats(void) {
     // Check whether we are running for the first time.
     if(SHZ_UNLIKELY(!stats.fps_timer)) {
         // Initialize the fps_timer for the first pass.
-        stats.fps_timer = current_time; 
+        stats.fps_timer = current_time;
     // Check whether a second has ellapsed.
     } else if(current_time - stats.fps_timer >= 1000000000) {
         // Calculate how many frames were able to run within the last second.
         stats.fps = stats.frames / ((current_time - stats.fps_timer) / 1000000000.0f);
         // Calculate the number of polygons which were rendered within the last second.
         float pps = TRIANGLES_TOTAL * stats.fps;
-        
+
         // Output statistics.
-        printf("FPS: %.4f | PPS: %.4fM | Tris: %u\n", 
+        printf("FPS: %.4f | PPS: %.4fM | Tris: %u\n",
                stats.fps, pps / 1000000.0f, TRIANGLES_TOTAL);
-        
+
         // Rest our stats for the next second.
         stats.frames = 0;
         stats.fps_timer = timer_ns_gettime64();
@@ -434,7 +434,7 @@ int main(int argc, const char *argv[]) {
     pvr_poly_hdr_t poly_header;
     //! PVR direct rendering state, required to submit geometry with the DR API.
     pvr_dr_state_t dr_state;
-    
+
     // Initialize the PVR.
     pvr_init(&(const pvr_init_params_t) {
         // The only tile bins we need are those for opaque geometry. This is 32 bins per TA tile.
@@ -447,10 +447,10 @@ int main(int argc, const char *argv[]) {
     setup_projection_view(&projection_view);
     // Precache our polygon header.
     cache_polygon_header(&poly_header);
-    
+
     // Set up Bruce's balls.
     init_balls(balls);
-    
+
     // Print initial metrics.
     printf("======== Lets play with Bruce's Balls!!! ========\n");
     printf("Rendering %u balls, %u triangles\n", BALL_COUNT, TRIANGLES_TOTAL);
@@ -469,7 +469,7 @@ int main(int argc, const char *argv[]) {
         SHZ_PREFETCH(&balls[0]);
 
         // Submit our polygon header used by all of Bruce's balls.
-        submit_polygon_header(&poly_header, &dr_state);   
+        submit_polygon_header(&poly_header, &dr_state);
 
         // Render Bruce's balls.
         for(unsigned i = 0; i < BALL_COUNT; i++) {
@@ -484,7 +484,7 @@ int main(int argc, const char *argv[]) {
             //! Render Bruce's current ball.
             render_sphere(1.0f, balls[i].color, &dr_state);
         }
-        
+
         // Finish submitting geometry to the opaque geometry list.
         pvr_list_finish();
         // Finish rendering the current scene.
@@ -492,7 +492,7 @@ int main(int argc, const char *argv[]) {
         // Update our stats for this frame.
         update_frame_stats();
     }
-    
+
     // Shut down the GPU before we exit.
     pvr_shutdown();
 

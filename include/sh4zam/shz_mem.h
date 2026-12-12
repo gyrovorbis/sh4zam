@@ -1,5 +1,5 @@
 /*! \file
- *  \brief   Memory API 
+ *  \brief   Memory API
  *  \ingroup memory
  *
  *  API built around copying, assigning, and working with memory.
@@ -47,6 +47,10 @@
  //! Used to prepopulate the cache line mapping to the given address, before it is used.
  #define SHZ_PREFETCH(ptr)  SHZ_PREFETCH_(ptr)
 
+ //! Top-level generic memcpy() routine which dispatches into actual function, automatically passing alignments.
+ #define shz_memcpy(dst, src, bytes) \
+    (shz_memcpy)((dst), (src), (bytes), SHZ_ALIGNOF_DEREF(dst), SHZ_ALIGNOF_DEREF(src))
+
 SHZ_DECLS_BEGIN
 
 /*! \name  C stdlib Replacements
@@ -72,9 +76,11 @@ SHZ_DECLS_BEGIN
     \warning
     \p dst and \p src buffers should not be overlapping.
 
-    \param  dst     Destination buffer to copy into.
-    \param  src     Source buffer to copy from.
-    \param  bytes   Total number of bytes to copy.
+    \param  dst         Destination buffer to copy into.
+    \param  src         Source buffer to copy from.
+    \param  bytes       Total number of bytes to copy.
+    \param  dstalign    Destination buffer alignment in bytes.
+    \param  srcalign    Source buffer alignment in bytes.
 
     \returns        \p dst buffer pointer.
 
@@ -82,9 +88,11 @@ SHZ_DECLS_BEGIN
     shz_memcpy64(), shz_memcpy128()
 */
 SHZ_ACCESS(write_only, 1, 3) SHZ_ACCESS(read_only, 2, 3)
-SHZ_INLINE void* shz_memcpy(      void* SHZ_RESTRICT dst,
-                            const void* SHZ_RESTRICT src,
-                                 size_t              bytes) SHZ_NOEXCEPT;
+SHZ_INLINE void* (shz_memcpy)(      void* SHZ_RESTRICT dst,
+                              const void* SHZ_RESTRICT src,
+                                   size_t              bytes,
+                                   size_t              dstalign,
+                                   size_t              srcalign) SHZ_NOEXCEPT;
 
 /*! Generic drop-in fast memmove() replacement.
 

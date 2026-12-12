@@ -1,4 +1,4 @@
-# PVR DMA RENDERING 
+# PVR DMA RENDERING
 
 ## Features
  - Uses KOS's `pvr_vertbuf_tail()`/`pvr_vertbuf_written()` API for DMA scene submission.
@@ -7,14 +7,14 @@
  - Shows off PVR hardware fog.
 
 ## Controls
-- analog stick up: move forward 
-- analog stick down: move backward 
+- analog stick up: move forward
+- analog stick down: move backward
 - analog stick left: turn left
 - analog stick right: turn right
 - dpad up: move vertically up
 - dpad down: move vertically down
 - dpad left: decrease PVR fog far-plane
-- dpad right: increase PVR fog far-plane 
+- dpad right: increase PVR fog far-plane
 - L trigger: decrease PVR fog near-plane
 - R trigger: increase PVR fog near-plane
 - A button: disable texturing/enable debug vertex coloring

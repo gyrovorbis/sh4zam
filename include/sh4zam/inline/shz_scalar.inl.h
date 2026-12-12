@@ -293,7 +293,7 @@ SHZ_FORCE_INLINE float shz_normalizef(float current, float from, float to) SHZ_N
 
     SHZ_FLOAT_BARRIER(q);
 
-    return SHZ_UNLIKELY(t == 0.0f)? 1.0f : q; 
+    return SHZ_UNLIKELY(t == 0.0f)? 1.0f : q;
 }
 
 SHZ_FORCE_INLINE float shz_normalizef_fsrra(float current, float from, float to) SHZ_NOEXCEPT {
@@ -448,7 +448,7 @@ SHZ_FORCE_INLINE float shz_sqrtf(float x) SHZ_NOEXCEPT {
 #if SHZ_BACKEND == SHZ_SH4
     return shz_sqrtf_sh4(x);
 #else
-    return (x == 0.0f)? 0.0f : shz_sqrtf_fsrra(x);
+    return sqrtf(x);
 #endif
 }
 

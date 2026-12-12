@@ -912,7 +912,7 @@ SHZ_INLINE void shz_xmtrx_scale_reverse(float x, float y, float z) SHZ_NOEXCEPT;
     This operation is equivalent to:
         shz_xmtrx_load_4x4(matrix1);
         shz_xmtrx_apply_4x4(matrix2);
-    
+
     However, it has been optimized and pipelined for performing the load
     and multiply in parallel.
 

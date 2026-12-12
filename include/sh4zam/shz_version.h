@@ -3,7 +3,7 @@
  *
  *  This file provides the utility macros and constants needed for implementing
  *  compile/link-time version checking of the SH4ZAM library.
- * 
+ *
  *  \author     2026 Falco Girgis
  *  \copyright  MIT License
  *

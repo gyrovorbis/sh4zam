@@ -14,7 +14,8 @@ Before integrating SH4ZAM into a codebase, read [AGENTS.md](https://github.com/g
 - **Survey the API first,** and replace the codebase's libm, hand-rolled and third-party math with SH4ZAM where its accuracy and preconditions fit the call site.
 - **Don't demand bit-exact results.** The Dreamcast's own FSCA, FSRRA, FIPR and FTRV are approximations. Accept small floating-point differences, and keep a precise version only where a call site provably needs it.
 - **Don't write a non-SH4 fallback.** The software back-end already runs everywhere.
-- **Don't "optimize" around SH4ZAM without benchmarks on real SH4 hardware,** uncached and cached.
+- **Define `NDEBUG` for release builds and benchmarks.** Debug builds `assert()` alignment, sizes, indices and FPU state on every call. A failed assert is a broken precondition at the call site: fix the call, not the check.
+- **Don't "optimize" around SH4ZAM without benchmarks on real SH4 hardware,** built with `NDEBUG`, uncached and cached.
 - **Send fixes, optimizations and missing routines upstream** instead of patching around them locally.
 
 ## Start here

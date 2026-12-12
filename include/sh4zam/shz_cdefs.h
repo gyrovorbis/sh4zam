@@ -377,6 +377,21 @@
 #define SHZ_IS_ALIGNED(ptr, n)      (!(((uintptr_t)(ptr)) & ((uintptr_t)(n) - 1u)))
 //! Debug-only macro for ensuring properly aligned pointers are passed to routines which require specific alignment.
 #define SHZ_ASSERT_ALIGNED(ptr, n)  assert(SHZ_IS_ALIGNED((ptr), (n)))
+#ifdef __cplusplus
+template<typename T>
+constexpr unsigned shz_alignof_() noexcept {
+    if constexpr(std::is_void_v<T>)
+        return 1;
+    else
+        return alignof(T);
+}
+//! Returns the alignment of the type pointed to by \p ptr, treating `void` as 1.
+#   define SHZ_ALIGNOF_DEREF(ptr)   (shz_alignof_<std::remove_cv_t<std::remove_pointer_t<std::decay_t<decltype(ptr)>>>>())
+#elif defined(SHZ_GNUC)
+#   define SHZ_ALIGNOF_DEREF(ptr)   __alignof__(*(ptr))
+#else
+#   define SHZ_ALIGNOF_DEREF(ptr)   1
+#endif
 //! @}
 
 /*! \name TLS Utilities
