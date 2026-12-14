@@ -99,6 +99,223 @@ GBL_TEST_CASE(equalf_rel)
     );
 GBL_TEST_CASE_END
 
+GBL_TEST_CASE(isnanf)
+    auto no_fast_math = [&]() SHZ_NO_FAST_MATH SHZ_NO_INLINE {
+        GBL_CTX_BEGIN(pCtx);
+        GBL_TEST_VERIFY( shz::isnanf(volatile_cast(NAN)));
+        GBL_TEST_VERIFY( shz::isnanf(volatile_cast(-NAN)));
+        GBL_TEST_VERIFY(!shz::isnanf(volatile_cast(INFINITY)));
+        GBL_TEST_VERIFY(!shz::isnanf(volatile_cast(-INFINITY)));
+        GBL_TEST_VERIFY(!shz::isnanf(volatile_cast(FLT_MAX)));
+        GBL_TEST_VERIFY(!shz::isnanf(volatile_cast(1.0f)));
+        GBL_TEST_VERIFY(!shz::isnanf(volatile_cast(0.0f)));
+        GBL_CTX_END();
+    };
+
+    GBL_TEST_VERIFY(!shz::isnanf(volatile_cast(1.0f)));
+    GBL_TEST_VERIFY(!shz::isnanf(volatile_cast(-3.5f)));
+    GBL_TEST_VERIFY(!shz::isnanf(volatile_cast(0.0f)));
+    GBL_TEST_VERIFY(!shz::isnanf(volatile_cast(FLT_MAX)));
+    GBL_TEST_VERIFY(!shz::isnanf(volatile_cast(-FLT_MAX)));
+    GBL_TEST_VERIFY(!shz::isnanf(volatile_cast(FLT_MIN)));
+
+    GBL_TEST_CALL(no_fast_math());
+
+    GBL_TEST_VERIFY(
+        (benchmark_cmp<int>)("shz::isnanf", bench_fn(shz::isnanf),
+                             "isnan", [](float x) -> int { return std::isnan(x); },
+                             3.0f)
+    );
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(isinff)
+    auto no_fast_math = [&]() SHZ_NO_FAST_MATH SHZ_NO_INLINE {
+        GBL_CTX_BEGIN(pCtx);
+        GBL_TEST_VERIFY( shz::isinff(volatile_cast(INFINITY)));
+        GBL_TEST_VERIFY( shz::isinff(volatile_cast(-INFINITY)));
+        GBL_TEST_VERIFY(!shz::isinff(volatile_cast(NAN)));
+        GBL_TEST_VERIFY(!shz::isinff(volatile_cast(FLT_MAX)));
+        GBL_TEST_VERIFY(!shz::isinff(volatile_cast(-FLT_MAX)));
+        GBL_TEST_VERIFY(!shz::isinff(volatile_cast(1.0f)));
+        GBL_TEST_VERIFY(!shz::isinff(volatile_cast(0.0f)));
+        GBL_CTX_END();
+    };
+
+    GBL_TEST_VERIFY(!shz::isinff(volatile_cast(1.0f)));
+    GBL_TEST_VERIFY(!shz::isinff(volatile_cast(-3.5f)));
+    GBL_TEST_VERIFY(!shz::isinff(volatile_cast(0.0f)));
+    GBL_TEST_VERIFY(!shz::isinff(volatile_cast(FLT_MAX)));
+    GBL_TEST_VERIFY(!shz::isinff(volatile_cast(-FLT_MAX)));
+    GBL_TEST_VERIFY(!shz::isinff(volatile_cast(FLT_MIN)));
+
+    GBL_TEST_CALL(no_fast_math());
+
+    GBL_TEST_VERIFY(
+        (benchmark_cmp<int>)("shz::isinff", bench_fn(shz::isinff),
+                             "isinf", [](float x) -> int { return std::isinf(x); },
+                             3.0f)
+    );
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(isfinitef)
+    auto no_fast_math = [&]() SHZ_NO_FAST_MATH SHZ_NO_INLINE {
+        GBL_CTX_BEGIN(pCtx);
+        GBL_TEST_VERIFY(!shz::isfinitef(volatile_cast(NAN)));
+        GBL_TEST_VERIFY(!shz::isfinitef(volatile_cast(INFINITY)));
+        GBL_TEST_VERIFY(!shz::isfinitef(volatile_cast(-INFINITY)));
+        GBL_TEST_VERIFY( shz::isfinitef(volatile_cast(FLT_MAX)));
+        GBL_TEST_VERIFY( shz::isfinitef(volatile_cast(-FLT_MAX)));
+        GBL_TEST_VERIFY( shz::isfinitef(volatile_cast(1.0f)));
+        GBL_TEST_VERIFY( shz::isfinitef(volatile_cast(0.0f)));
+        GBL_CTX_END();
+    };
+
+    GBL_TEST_VERIFY(shz::isfinitef(volatile_cast(1.0f)));
+    GBL_TEST_VERIFY(shz::isfinitef(volatile_cast(-3.5f)));
+    GBL_TEST_VERIFY(shz::isfinitef(volatile_cast(0.0f)));
+    GBL_TEST_VERIFY(shz::isfinitef(volatile_cast(FLT_MAX)));
+    GBL_TEST_VERIFY(shz::isfinitef(volatile_cast(-FLT_MAX)));
+    GBL_TEST_VERIFY(shz::isfinitef(volatile_cast(FLT_MIN)));
+
+    GBL_TEST_CALL(no_fast_math());
+
+    GBL_TEST_VERIFY(
+        (benchmark_cmp<int>)("shz::isfinitef", bench_fn(shz::isfinitef),
+                             "isfinite", [](float x) -> int { return std::isfinite(x); },
+                             3.0f)
+    );
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(fpclassifyf)
+    auto no_fast_math = [&]() SHZ_NO_FAST_MATH SHZ_NO_INLINE {
+        GBL_CTX_BEGIN(pCtx);
+        const float subnormal = volatile_cast(FLT_MIN * 0.5f);
+
+        GBL_TEST_VERIFY(shz::fpclassifyf(volatile_cast(NAN))       == FP_NAN);
+        GBL_TEST_VERIFY(shz::fpclassifyf(volatile_cast(INFINITY))  == FP_INFINITE);
+        GBL_TEST_VERIFY(shz::fpclassifyf(volatile_cast(-INFINITY)) == FP_INFINITE);
+        GBL_TEST_VERIFY(shz::fpclassifyf(volatile_cast(FLT_MAX))   == FP_NORMAL);
+        GBL_TEST_VERIFY(shz::fpclassifyf(volatile_cast(1.0f))      == FP_NORMAL);
+        GBL_TEST_VERIFY(shz::fpclassifyf(volatile_cast(0.0f))      == FP_ZERO);
+        GBL_TEST_VERIFY(shz::fpclassifyf(subnormal) == ((subnormal == 0.0f)? FP_ZERO : FP_SUBNORMAL));
+        GBL_TEST_VERIFY(shz::fpclassifyf(-subnormal) == ((subnormal == 0.0f)? FP_ZERO : FP_SUBNORMAL));
+        std::println("\tFLT_MIN / 2: (x == 0.0f) = {}, shz::fpclassifyf() = {}, fpclassify() = {} [FP_ZERO = {}, FP_SUBNORMAL = {}]",
+                     subnormal == 0.0f, shz::fpclassifyf(subnormal), std::fpclassify(subnormal), FP_ZERO, FP_SUBNORMAL);
+        GBL_CTX_END();
+    };
+
+    GBL_TEST_VERIFY(shz::fpclassifyf(volatile_cast(1.0f))     == FP_NORMAL);
+    GBL_TEST_VERIFY(shz::fpclassifyf(volatile_cast(-3.5f))    == FP_NORMAL);
+    GBL_TEST_VERIFY(shz::fpclassifyf(volatile_cast(FLT_MAX))  == FP_NORMAL);
+    GBL_TEST_VERIFY(shz::fpclassifyf(volatile_cast(-FLT_MAX)) == FP_NORMAL);
+    GBL_TEST_VERIFY(shz::fpclassifyf(volatile_cast(FLT_MIN))  == FP_NORMAL);
+    GBL_TEST_VERIFY(shz::fpclassifyf(volatile_cast(-FLT_MIN)) == FP_NORMAL);
+    GBL_TEST_VERIFY(shz::fpclassifyf(volatile_cast(0.0f))     == FP_ZERO);
+
+    GBL_TEST_CALL(no_fast_math());
+
+    GBL_TEST_VERIFY(
+        (benchmark_cmp<int>)("shz::fpclassifyf", bench_fn(shz::fpclassifyf),
+                             "fpclassify", [](float x) -> int { return std::fpclassify(x); },
+                             3.0f)
+    );
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(isnormalf)
+    auto no_fast_math = [&]() SHZ_NO_FAST_MATH SHZ_NO_INLINE {
+        GBL_CTX_BEGIN(pCtx);
+        GBL_TEST_VERIFY(!shz::isnormalf(volatile_cast(NAN)));
+        GBL_TEST_VERIFY(!shz::isnormalf(volatile_cast(INFINITY)));
+        GBL_TEST_VERIFY(!shz::isnormalf(volatile_cast(-INFINITY)));
+        GBL_TEST_VERIFY(!shz::isnormalf(volatile_cast(FLT_MIN * 0.5f)));
+        GBL_CTX_END();
+    };
+
+    GBL_TEST_VERIFY( shz::isnormalf(volatile_cast(1.0f)));
+    GBL_TEST_VERIFY( shz::isnormalf(volatile_cast(-3.5f)));
+    GBL_TEST_VERIFY( shz::isnormalf(volatile_cast(FLT_MAX)));
+    GBL_TEST_VERIFY( shz::isnormalf(volatile_cast(-FLT_MAX)));
+    GBL_TEST_VERIFY( shz::isnormalf(volatile_cast(FLT_MIN)));
+    GBL_TEST_VERIFY( shz::isnormalf(volatile_cast(-FLT_MIN)));
+    GBL_TEST_VERIFY(!shz::isnormalf(volatile_cast(0.0f)));
+
+    GBL_TEST_CALL(no_fast_math());
+
+    GBL_TEST_VERIFY(
+        (benchmark_cmp<int>)("shz::isnormalf", bench_fn(shz::isnormalf),
+                             "isnormal", [](float x) -> int { return std::isnormal(x); },
+                             3.0f)
+    );
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(issubnormalf)
+    auto no_fast_math = [&]() SHZ_NO_FAST_MATH SHZ_NO_INLINE {
+        GBL_CTX_BEGIN(pCtx);
+        const float subnormal = volatile_cast(FLT_MIN * 0.5f);
+
+        GBL_TEST_VERIFY(!shz::issubnormalf(volatile_cast(NAN)));
+        GBL_TEST_VERIFY(!shz::issubnormalf(volatile_cast(INFINITY)));
+        GBL_TEST_VERIFY(!shz::issubnormalf(volatile_cast(-INFINITY)));
+        GBL_TEST_VERIFY(!!shz::issubnormalf(subnormal)  == (subnormal != 0.0f));
+        GBL_TEST_VERIFY(!!shz::issubnormalf(-subnormal) == (subnormal != 0.0f));
+        std::println("\tFLT_MIN / 2: (x == 0.0f) = {}, shz::issubnormalf() = {}, fpclassify() == FP_SUBNORMAL = {}",
+                     subnormal == 0.0f, shz::issubnormalf(subnormal), std::fpclassify(subnormal) == FP_SUBNORMAL);
+        GBL_CTX_END();
+    };
+
+    GBL_TEST_VERIFY(!shz::issubnormalf(volatile_cast(1.0f)));
+    GBL_TEST_VERIFY(!shz::issubnormalf(volatile_cast(-3.5f)));
+    GBL_TEST_VERIFY(!shz::issubnormalf(volatile_cast(FLT_MIN)));
+    GBL_TEST_VERIFY(!shz::issubnormalf(volatile_cast(-FLT_MAX)));
+    GBL_TEST_VERIFY(!shz::issubnormalf(volatile_cast(0.0f)));
+
+    GBL_TEST_CALL(no_fast_math());
+
+    GBL_TEST_VERIFY(
+        (benchmark_cmp<int>)("shz::issubnormalf", bench_fn(shz::issubnormalf),
+                             "fpclassify() == FP_SUBNORMAL",
+                             [](float x) -> int { return std::fpclassify(x) == FP_SUBNORMAL; },
+                             3.0f)
+    );
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(iszerof)
+    const float subnormal = volatile_cast(FLT_MIN * 0.5f);
+
+    GBL_TEST_VERIFY( shz::iszerof(volatile_cast(0.0f)));
+    GBL_TEST_VERIFY( shz::iszerof(volatile_cast(-0.0f)));
+    GBL_TEST_VERIFY(!shz::iszerof(volatile_cast(1.0f)));
+    GBL_TEST_VERIFY(!shz::iszerof(volatile_cast(-3.5f)));
+    GBL_TEST_VERIFY(!shz::iszerof(volatile_cast(FLT_MIN)));
+    GBL_TEST_VERIFY(!shz::iszerof(volatile_cast(-FLT_MAX)));
+    GBL_TEST_VERIFY(!!shz::iszerof(subnormal) == (subnormal == 0.0f));
+
+    GBL_TEST_VERIFY(
+        (benchmark_cmp<int>)("shz::iszerof", bench_fn(shz::iszerof),
+                             "x == 0.0f", [](float x) -> int { return x == 0.0f; },
+                             3.0f)
+    );
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(signbitf)
+    GBL_TEST_VERIFY(!shz::signbitf(volatile_cast(1.0f)));
+    GBL_TEST_VERIFY( shz::signbitf(volatile_cast(-3.5f)));
+    GBL_TEST_VERIFY(!shz::signbitf(volatile_cast(0.0f)));
+    GBL_TEST_VERIFY( shz::signbitf(volatile_cast(-0.0f)));
+    GBL_TEST_VERIFY(!shz::signbitf(volatile_cast(FLT_MAX)));
+    GBL_TEST_VERIFY( shz::signbitf(volatile_cast(-FLT_MIN)));
+    GBL_TEST_VERIFY(!shz::signbitf(volatile_cast(INFINITY)));
+    GBL_TEST_VERIFY( shz::signbitf(volatile_cast(-INFINITY)));
+    GBL_TEST_VERIFY(!shz::signbitf(volatile_cast(NAN)));
+    GBL_TEST_VERIFY( shz::signbitf(volatile_cast(-NAN)));
+
+    GBL_TEST_VERIFY(
+        (benchmark_cmp<int>)("shz::signbitf", bench_fn(shz::signbitf),
+                             "signbit", [](float x) -> int { return std::signbit(x); },
+                             -3.0f)
+    );
+GBL_TEST_CASE_END
+
 GBL_TEST_CASE(floorf)
     auto test = [&](float value_, float expected) {
         volatile float value = value_;
@@ -348,10 +565,68 @@ GBL_TEST_CASE(fmodf)
 GBL_TEST_CASE_END
 
 GBL_TEST_CASE(remquof)
+    auto test = [&](float num, float denom, float expected_rem, int expected_quot) {
+        int quot;
+        GBL_CTX_BEGIN(pCtx);
+        GBL_TEST_VERIFY(shz::remquof(volatile_cast(num), volatile_cast(denom), &quot) == expected_rem);
+        GBL_TEST_VERIFY(quot == expected_quot);
+        GBL_CTX_END();
+    };
+
+    auto matches_libc = [&](float num, float denom) {
+        int quot, ref_quot;
+        GBL_CTX_BEGIN(pCtx);
+        const float rem     = shz::remquof(volatile_cast(num), volatile_cast(denom), &quot);
+        const float ref_rem = ::remquof(volatile_cast(num), volatile_cast(denom), &ref_quot);
+        GBL_TEST_VERIFY(rem == ref_rem);
+        GBL_TEST_VERIFY((quot < 0) == (ref_quot < 0));
+        GBL_TEST_VERIFY(((quot ^ ref_quot) & 0x7) == 0);
+        GBL_CTX_END();
+    };
+
+    GBL_TEST_CALL(test( 7.0f,  3.0f,  1.0f,  2));
+    GBL_TEST_CALL(test( 8.0f,  3.0f, -1.0f,  3));
+    GBL_TEST_CALL(test(-7.0f,  3.0f, -1.0f, -2));
+    GBL_TEST_CALL(test( 7.0f, -3.0f,  1.0f, -2));
+    GBL_TEST_CALL(test(-8.0f, -3.0f,  1.0f,  3));
+    GBL_TEST_CALL(test( 6.0f,  3.0f,  0.0f,  2));
+    GBL_TEST_CALL(test( 2.5f,  1.0f,  0.5f,  2));
+    GBL_TEST_CALL(test( 3.5f,  1.0f, -0.5f,  4));
+
+    GBL_TEST_CALL(test( 12345678.0f, 7.0f, 2.0f,  1763668));
+    GBL_TEST_CALL(test(-9999999.0f,  3.0f, 0.0f, -3333333));
+    GBL_TEST_CALL(test( 16000000.0f, 3.0f, 1.0f,  5333333));
+    GBL_TEST_CALL(test( 16777215.0f, 1.5f, 0.0f,  11184810));
+
+    GBL_TEST_CALL(matches_libc( 7.0f,         3.0f));
+    GBL_TEST_CALL(matches_libc(-8.0f,         3.0f));
+    GBL_TEST_CALL(matches_libc( 12345678.0f,  7.0f));
+    GBL_TEST_CALL(matches_libc(-9999999.0f,   3.0f));
+    GBL_TEST_CALL(matches_libc( 16000000.0f, -3.0f));
+    GBL_TEST_CALL(matches_libc( 16777215.0f,  1.5f));
+
+    GBL_TEST_VERIFY(
+        (benchmark_cmp<float>)("shz::remquof",
+                               [](float num, float denom) {
+                                   int quot;
+                                   const float rem = shz::remquof(num, denom, &quot);
+                                   return rem + static_cast<float>(quot);
+                               },
+                               "remquof",
+                               [](float num, float denom) {
+                                   int quot;
+                                   const float rem = ::remquof(num, denom, &quot);
+                                   return rem + static_cast<float>(quot);
+                               },
+                               8.0f, 3.0f)
+    );
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(fremquof)
     auto test = [&](float num, float denom, float expected_rem, float expected_quot) {
         float quot;
         GBL_CTX_BEGIN(pCtx);
-        GBL_TEST_VERIFY(shz::remquof(volatile_cast(num), volatile_cast(denom), &quot) == expected_rem);
+        GBL_TEST_VERIFY(shz::fremquof(volatile_cast(num), volatile_cast(denom), &quot) == expected_rem);
         GBL_TEST_VERIFY(quot == expected_quot);
         GBL_CTX_END();
     };
@@ -365,17 +640,22 @@ GBL_TEST_CASE(remquof)
     GBL_TEST_CALL(test( 2.5f,  1.0f,  0.5f,  2.0f));
     GBL_TEST_CALL(test( 3.5f,  1.0f, -0.5f,  4.0f));
 
+    GBL_TEST_CALL(test( 12345678.0f, 7.0f, 2.0f,  1763668.0f));
+    GBL_TEST_CALL(test(-9999999.0f,  3.0f, 0.0f, -3333333.0f));
+    GBL_TEST_CALL(test( 16000000.0f, 3.0f, 1.0f,  5333333.0f));
+    GBL_TEST_CALL(test( 16777215.0f, 1.5f, 0.0f,  11184810.0f));
+
     {
         float quot;
-        GBL_TEST_VERIFY(shz::remquof(volatile_cast(1.0e10f), volatile_cast(3.0f), &quot) == 1.0f);
+        GBL_TEST_VERIFY(shz::fremquof(volatile_cast(1.0e10f), volatile_cast(3.0f), &quot) == 1.0f);
         GBL_TEST_VERIFY(shz::fabsf(quot - 3333333333.0f) <= 1.0e-5f * 3333333333.0f);
     }
 
     GBL_TEST_VERIFY(
-        (benchmark_cmp<float>)("shz::remquof",
+        (benchmark_cmp<float>)("shz::fremquof",
                                [](float num, float denom) {
                                    float quot;
-                                   const float rem = shz::remquof(num, denom, &quot);
+                                   const float rem = shz::fremquof(num, denom, &quot);
                                    return rem + quot;
                                },
                                "remquof",
@@ -1432,6 +1712,14 @@ GBL_TEST_REGISTER(fminf,
                   equalf,
                   equalf_abs,
                   equalf_rel,
+                  isnanf,
+                  isinff,
+                  isfinitef,
+                  fpclassifyf,
+                  isnormalf,
+                  issubnormalf,
+                  iszerof,
+                  signbitf,
                   floorf,
                   ceilf,
                   roundf,
@@ -1439,6 +1727,7 @@ GBL_TEST_REGISTER(fminf,
                   remainderf,
                   fmodf,
                   remquof,
+                  fremquof,
                   clampf,
                   normalizef,
                   normalizef_fsrra,

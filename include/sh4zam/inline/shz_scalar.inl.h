@@ -265,7 +265,7 @@ SHZ_FORCE_INLINE float shz_fmodf(float num, float denom) SHZ_NOEXCEPT {
     return (num < 0.0f)? -result : result;
 }
 
-SHZ_FORCE_INLINE float shz_remquof(float num, float denom, float* quot) SHZ_NOEXCEPT {
+SHZ_FORCE_INLINE float shz_fremquof(float num, float denom, float* quot) SHZ_NOEXCEPT {
 #ifdef SHZ_GNUC
     if(__builtin_constant_p(num) && __builtin_constant_p(denom)) {
         int int_quot;
@@ -278,9 +278,22 @@ SHZ_FORCE_INLINE float shz_remquof(float num, float denom, float* quot) SHZ_NOEX
 #endif
     const float remainder = shz_remainderf(num, denom);
 
-    *quot = shz_roundf(shz_divf(num - remainder, denom));
+    *quot = shz_roundf((num - remainder) / denom);
 
     return remainder;
+}
+
+SHZ_FORCE_INLINE float shz_remquof(float num, float denom, int* quot) SHZ_NOEXCEPT {
+#ifdef SHZ_GNUC
+    if(__builtin_constant_p(num) && __builtin_constant_p(denom))
+        return __builtin_remquof(num, denom, quot);
+#endif
+
+#if SHZ_BACKEND == SHZ_SH4
+    return shz_remquof_sh4(num, denom, quot);
+#else
+    return shz_remquof_sw(num, denom, quot);
+#endif
 }
 
 SHZ_FORCE_INLINE float shz_clampf(float value, float min, float max) SHZ_NOEXCEPT {
@@ -771,5 +784,54 @@ SHZ_FORCE_INLINE float shz_smoothstepf_safe(float x, float edge0, float edge1) S
 
     return t * t * shz_fmaf(t, -2.0f, 3.0f);
 }
+
+SHZ_NO_FAST_MATH SHZ_FORCE_INLINE int shz_isnanf(float x) SHZ_NOEXCEPT {
+    return x != x;
+}
+
+SHZ_NO_FAST_MATH SHZ_FORCE_INLINE int shz_isfinitef(float x) SHZ_NOEXCEPT {
+    return (x - x) == 0.0f;
+}
+
+SHZ_NO_FAST_MATH SHZ_FORCE_INLINE int shz_isinff(float x) SHZ_NOEXCEPT {
+    return (x == x) && ((x - x) != 0.0f);
+}
+
+SHZ_NO_FAST_MATH SHZ_FORCE_INLINE int shz_isnormalf(float x) SHZ_NOEXCEPT {
+    return shz_isfinitef(x) && shz_fabsf(x) >= FLT_MIN;
+}
+
+SHZ_NO_FAST_MATH SHZ_FORCE_INLINE int shz_issubnormalf(float x) SHZ_NOEXCEPT {
+    return x != 0.0f && shz_fabsf(x) < FLT_MIN;
+}
+
+SHZ_FORCE_INLINE int shz_iszerof(float x) SHZ_NOEXCEPT {
+    return x == 0.0f;
+}
+
+SHZ_FORCE_INLINE int shz_signbitf(float x) SHZ_NOEXCEPT {
+    uint32_t u;
+
+    memcpy(&u, &x, 4);
+
+    return u >> 31;
+}
+
+SHZ_NO_FAST_MATH SHZ_FORCE_INLINE int shz_fpclassifyf(float x) SHZ_NOEXCEPT {
+    if(SHZ_LIKELY(shz_isnormalf(x)))
+        return FP_NORMAL;
+
+    if(shz_iszerof(x))
+        return FP_ZERO;
+
+    if(shz_isnanf(x))
+        return FP_NAN;
+
+    if(!shz_isfinitef(x))
+        return FP_INFINITE;
+
+    return FP_SUBNORMAL;
+}
+
 
 //! \endcond

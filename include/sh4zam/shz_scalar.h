@@ -64,6 +64,102 @@ SHZ_INLINE bool shz_equalf_abs(float a, float b) SHZ_NOEXCEPT;
 //! Checks for equality based on the relative tolerance using SHZ_FLT_EPSILON.
 SHZ_INLINE bool shz_equalf_rel(float a, float b) SHZ_NOEXCEPT;
 
+/*! Replacement for the <math.h> macro, isnan().
+
+    Returns nonzero if \p x is NaN.
+
+    \note
+    With `-ffast-math` (`-ffinite-math-only`), the compiler assumes NaN never
+    occurs and may fold this to `0`, just as it does with isnan().
+
+    \sa shz_isinff(), shz_isfinitef(), shz_fpclassifyf()
+*/
+SHZ_INLINE int shz_isnanf(float x) SHZ_NOEXCEPT;
+
+/*! Replacement for the <math.h> macro, isinf().
+
+    Returns nonzero if \p x is positive or negative infinity.
+
+    \note
+    With `-ffast-math` (`-ffinite-math-only`), the compiler assumes INF never
+    occurs and may fold this to `0`, just as it does with isinf().
+
+    \sa shz_isnanf(), shz_isfinitef(), shz_fpclassifyf()
+*/
+SHZ_INLINE int shz_isinff(float x) SHZ_NOEXCEPT;
+
+/*! Replacement for the <math.h> macro, isfinite().
+
+    Returns nonzero if \p x is neither NaN nor infinity.
+
+    \note
+    With `-ffast-math` (`-ffinite-math-only`), the compiler assumes NaN and INF
+    never occur and may fold this to `1`, just as it does with isfinite().
+
+    \sa shz_isnanf(), shz_isinff(), shz_fpclassifyf()
+*/
+SHZ_INLINE int shz_isfinitef(float x) SHZ_NOEXCEPT;
+
+/*! Replacement for the <math.h> macro, fpclassify().
+
+    Returns `FP_NAN`, `FP_INFINITE`, `FP_ZERO`, `FP_SUBNORMAL` or `FP_NORMAL`
+    for \p x.
+
+    \note
+    On SH4, KallistiOS runs the FPU with denormals flushed to zero (FPSCR.DN = 1),
+    so a subnormal \p x compares equal to `0.0f` and is classified as `FP_ZERO`.
+
+    \note
+    With `-ffast-math` (`-ffinite-math-only`), the compiler assumes NaN and INF
+    never occur and may drop those classifications, just as it does with
+    fpclassify().
+
+    \sa shz_isnanf(), shz_isinff(), shz_isfinitef()
+*/
+SHZ_INLINE int shz_fpclassifyf(float x) SHZ_NOEXCEPT;
+
+/*! Replacement for the <math.h> macro, isnormal().
+
+    Returns nonzero if \p x is a normal number: finite, nonzero and not
+    subnormal.
+
+    \sa shz_issubnormalf(), shz_fpclassifyf()
+*/
+SHZ_INLINE int shz_isnormalf(float x) SHZ_NOEXCEPT;
+
+/*! Replacement for the C23 <math.h> macro, issubnormal().
+
+    Returns nonzero if \p x is subnormal.
+
+    \note
+    On SH4, KallistiOS runs the FPU with denormals flushed to zero (FPSCR.DN = 1),
+    so a subnormal \p x compares equal to `0.0f` and this returns `0`.
+
+    \sa shz_isnormalf(), shz_fpclassifyf()
+*/
+SHZ_INLINE int shz_issubnormalf(float x) SHZ_NOEXCEPT;
+
+/*! Replacement for the C23 <math.h> macro, iszero().
+
+    Returns nonzero if \p x is positive or negative zero.
+
+    \note
+    On SH4, KallistiOS runs the FPU with denormals flushed to zero (FPSCR.DN = 1),
+    so a subnormal \p x compares equal to `0.0f` and this returns nonzero.
+
+    \sa shz_issubnormalf(), shz_fpclassifyf()
+*/
+SHZ_INLINE int shz_iszerof(float x) SHZ_NOEXCEPT;
+
+/*! Replacement for the <math.h> macro, signbit().
+
+    Returns nonzero if the sign bit of \p x is set, including for `-0.0f`
+    and negative NaNs, by reading the bit itself rather than comparing.
+
+    \sa shz_signf()
+*/
+SHZ_INLINE int shz_signbitf(float x) SHZ_NOEXCEPT;
+
 //! @}
 
 /*! \name  Rounding
@@ -120,22 +216,38 @@ SHZ_INLINE float shz_remainderf(float num, float denom) SHZ_NOEXCEPT;
 */
 SHZ_INLINE float shz_fmodf(float num, float denom) SHZ_NOEXCEPT;
 
-/*! (Sorta) Replacement for the <math.h> routine, remquof().
+/*! Replacement for the <math.h> routine, remquof().
 
     Returns the floating-point remainder of \p num divided by \p denom,
-    rounded to the nearest integer (as a float). \p quot is set equal to
-    the quotient which is used as part of the calculation.
+    rounded to the nearest integer (as a float). \p quot is set to the
+    quotient, as an `int`.
 
     \note
-    \p quot is returning as a `float` rather than an `int` as with standard C.
-    Simply cast to an `int` manually afterwards if that is the desired behavior.
+    Standard C only guarantees the sign and the low 3 bits of \p quot. Here
+    the whole quotient is returned while its magnitude is below 2^24;
+    beyond that it is approximate. Quotients outside the range of an `int`
+    saturate on SH4 and are clamped to +/-2^30 on other back-ends.
 
     \warning
     This routine does not gracefully handle dividing by zero.
 
-    \sa shz_remainderf()
+    \sa shz_fremquof(), shz_remainderf()
 */
-SHZ_INLINE float shz_remquof(float num, float denom, float* quot) SHZ_NOEXCEPT;
+SHZ_INLINE float shz_remquof(float num, float denom, int* quot) SHZ_NOEXCEPT;
+
+/*! Variant of shz_remquof() which returns the quotient as a `float`.
+
+    Returns the floating-point remainder of \p num divided by \p denom,
+    rounded to the nearest integer (as a float). \p quot is set to the
+    quotient, as an integral `float`, which is not clamped to the range
+    of an `int`.
+
+    \warning
+    This routine does not gracefully handle dividing by zero.
+
+    \sa shz_remquof(), shz_remainderf()
+*/
+SHZ_INLINE float shz_fremquof(float num, float denom, float* quot) SHZ_NOEXCEPT;
 
 //! @}
 
@@ -168,7 +280,13 @@ SHZ_INLINE float shz_wrapf_fsrra(float value, float min, float max) SHZ_NOEXCEPT
 //! Returns the fractional part of \p x, equivalent to GLSL `fract()`.
 SHZ_INLINE float shz_fractf(float x) SHZ_NOEXCEPT;
 
-//! Returns -1.0f if \p x < 0, 0.0f if \p x == 0, or 1.0f if \p x > 0.
+/*! Returns -1.0f if \p x < 0, 0.0f if \p x == 0, or 1.0f if \p x > 0.
+
+    Uses fast floating-point comparisons, so `-0.0f` returns `0.0f`. Use
+    shz_signbitf() to test the sign bit itself.
+
+    \sa shz_signbitf()
+*/
 SHZ_INLINE float shz_signf(float x) SHZ_NOEXCEPT;
 
 //! Clamps \p x to the range [0.0f, 1.0f].
@@ -319,8 +437,11 @@ SHZ_INLINE float shz_invf_fsrra(float x) SHZ_NOEXCEPT;
 
 /*! Approximate division by a signed denominator.
 
-    This routine takes approximately the same number of cycles as a full float division
-    on the SH4; however, it can be paired with a real division to perform two in parallel.
+    With a positive \p denom, this routine takes approximately the same number of cycles
+    as a full float division on the SH4; with a negative \p denom, the sign fix-up makes it
+    slower, especially when uncached. It can be paired with a real division to perform two
+    in parallel. Prefer shz_divf_fsrra() when \p denom is known to be positive, which is
+    faster than a full float division.
 
     \note The vector forms of this routine automatically handle optimal parallelization
           of this operation across multiple lanes.
