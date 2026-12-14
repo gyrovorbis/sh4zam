@@ -192,7 +192,7 @@ SHZ_FORCE_INLINE float shz_fmodf_reduce_slow(float num, float denom) SHZ_NOEXCEP
     memcpy(&step_hi, &u, 4);
     step_lo = denom - step_hi;
 
-    while(step <= num * (1.0f / 16777216.0f)) {
+    while(step <= num * (1.0f / 16777216.0f) && chunks < 24) {
         step    *= 16777216.0f;
         step_hi *= 16777216.0f;
         step_lo *= 16777216.0f;

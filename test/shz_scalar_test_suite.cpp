@@ -290,6 +290,13 @@ GBL_TEST_CASE(fmodf)
         GBL_CTX_END();
     };
 
+    auto terminates = [&](float num_, float denom_) {
+        volatile float num = num_;
+        volatile float denom = denom_;
+        volatile float result = shz::fmodf(num, denom);
+        (void)result;
+    };
+
     GBL_TEST_CALL(test( 7.0f,  3.0f,  1.0f));
     GBL_TEST_CALL(test(-7.0f,  3.0f, -1.0f));
     GBL_TEST_CALL(test( 7.0f, -3.0f,  1.0f));
@@ -320,6 +327,13 @@ GBL_TEST_CASE(fmodf)
     GBL_TEST_CALL(test( 4095.5f,   1.0f,  0.5f));
     GBL_TEST_CALL(test( 4096.5f,   1.0f,  0.5f));
     GBL_TEST_CALL(test(-12289.25f, 3.0f, -1.25f));
+
+    terminates( 5.0f, 0.0f);
+    terminates(-5.0f, 0.0f);
+    terminates( 3.4e38f, 0.0f);
+    terminates( INFINITY, 3.0f);
+    terminates(-INFINITY, 3.0f);
+    terminates( INFINITY, 0.0f);
 
     GBL_TEST_VERIFY(
         (benchmark_cmp<float>)("shz::fmodf", bench_fn(shz::fmodf),
