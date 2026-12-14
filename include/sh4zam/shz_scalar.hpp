@@ -20,7 +20,29 @@
 #include "shz_scalar.h"
 
 namespace shz {
+    /*! \name  Constants
+        \brief Single-precision floating-point constants.
+        @{
+    */
+
     constexpr float fipr_max_error = 0.1f; // Not accurate yet. lol.
+
+    //! Floating-point constant approximation for Euler's number, e.
+    constexpr float e_f       = SHZ_F_E;
+    //! Floating-point constant approximation for ln(2).
+    constexpr float ln2_f     = SHZ_F_LN2;
+    //! Floating-point constant approximation for ln(10).
+    constexpr float ln10_f    = SHZ_F_LN10;
+    //! Floating-point constant approximation for log2(e).
+    constexpr float log2e_f   = SHZ_F_LOG2E;
+    //! Floating-point constant approximation for log10(e).
+    constexpr float log10e_f  = SHZ_F_LOG10E;
+    //! Floating-point constant approximation for log2(10).
+    constexpr float log2_10_f = SHZ_F_LOG2_10;
+    //! Floating-point constant approximation for log10(2).
+    constexpr float log10_2_f = SHZ_F_LOG10_2;
+
+    //! @}
 
     /*! \name  Comparisons
         \brief Routines for comparing and classifying floating-point values.

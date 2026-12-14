@@ -7,6 +7,7 @@
 #include <concepts>
 #include <print>
 #include <chrono>
+#include <algorithm>
 #include <array>
 #include <tuple>
 #include <functional>
@@ -95,6 +96,40 @@ template<typename T>
 SHZ_FORCE_INLINE T volatile_cast(T value) noexcept {
     volatile T volatile_ = value;
     return volatile_;
+}
+
+/* Evaluates fn() at 4097 points spanning [lo, hi], spaced linearly or
+   geometrically, and returns the largest error against the double-precision
+   reference ref(). Relative error falls back to absolute error wherever
+   ref() returns 0. */
+template<typename F, typename R>
+SHZ_NO_INLINE double max_error(F&& fn, R&& ref, float lo, float hi, bool relative, bool geometric) {
+    constexpr int steps = 4096;
+    double        worst = 0.0;
+
+    for(int i = 0; i <= steps; ++i) {
+        const double s = static_cast<double>(i) / steps;
+        const float  x = geometric? static_cast<float>(lo * std::pow(static_cast<double>(hi) / lo, s))
+                                  : static_cast<float>(lo + (hi - lo) * s);
+        const double r = ref(static_cast<double>(x));
+        const double e = std::fabs(static_cast<double>(fn(volatile_cast(x))) - r);
+
+        worst = std::max(worst, (relative && r != 0.0)? e / std::fabs(r) : e);
+    }
+
+    return worst;
+}
+
+//! Largest relative error of fn() against ref() over [lo, hi]; see max_error().
+template<typename F, typename R>
+double max_rel_error(F&& fn, R&& ref, float lo, float hi, bool geometric = false) {
+    return max_error(std::forward<F>(fn), std::forward<R>(ref), lo, hi, true, geometric);
+}
+
+//! Largest absolute error of fn() against ref() over [lo, hi]; see max_error().
+template<typename F, typename R>
+double max_abs_error(F&& fn, R&& ref, float lo, float hi, bool geometric = false) {
+    return max_error(std::forward<F>(fn), std::forward<R>(ref), lo, hi, false, geometric);
 }
 
 struct benchmark_stats {

@@ -10,12 +10,23 @@
 #include <cfloat>
 #include <cmath>
 #include <cstdlib>
+#include <numbers>
 
 #define GBL_SELF_TYPE shz_scalar_test_suite
 
 GBL_TEST_FIXTURE_NONE
 GBL_TEST_INIT_NONE
 GBL_TEST_FINAL_NONE
+
+GBL_TEST_CASE(constants)
+    GBL_TEST_VERIFY(shz::e_f       == std::numbers::e_v<float>);
+    GBL_TEST_VERIFY(shz::ln2_f     == std::numbers::ln2_v<float>);
+    GBL_TEST_VERIFY(shz::ln10_f    == std::numbers::ln10_v<float>);
+    GBL_TEST_VERIFY(shz::log2e_f   == std::numbers::log2e_v<float>);
+    GBL_TEST_VERIFY(shz::log10e_f  == std::numbers::log10e_v<float>);
+    GBL_TEST_VERIFY(shz::log2_10_f == static_cast<float>(std::numbers::ln10 / std::numbers::ln2));
+    GBL_TEST_VERIFY(shz::log10_2_f == static_cast<float>(std::numbers::ln2 / std::numbers::ln10));
+GBL_TEST_CASE_END
 
 GBL_TEST_CASE(fminf)
     GBL_TEST_VERIFY(shz::fminf(-3.0f, 12.0f) == -3.0f);
@@ -1510,8 +1521,15 @@ GBL_TEST_CASE(mag_sqr4f)
 GBL_TEST_CASE_END
 
 GBL_TEST_CASE(pow2f)
+    const double err = max_rel_error(bench_fn(shz::pow2f), [](double p) { return std::exp2(p); }, -125.0f, 127.0f);
+    std::println("\tshz::pow2f() max relative error: {:.3e}", err);
+    GBL_TEST_VERIFY(err < 3e-7);
+
     for(float p : { -20.0f, -10.0f, -2.5f, -1.0f, -0.5f, 0.0f, 0.5f, 1.0f, 2.5f, 10.0f, 20.0f })
-        GBL_TEST_ERRORF(shz::pow2f(volatile_cast(p)), exp2f(p), 0.05f, GBL_TEST_ERROR_RELATIVE);
+        GBL_TEST_ERRORF(shz::pow2f(volatile_cast(p)), exp2f(p), 3e-7f, GBL_TEST_ERROR_RELATIVE);
+
+    for(int n = -126; n <= 127; ++n)
+        GBL_TEST_VERIFY(shz::pow2f(volatile_cast(static_cast<float>(n))) == std::ldexp(1.0f, n));
 
     GBL_TEST_VERIFY(shz::pow2f(volatile_cast(1000.0f)) >  1.0e38f);
     GBL_TEST_VERIFY(shz::pow2f(volatile_cast(1000.0f)) <= FLT_MAX);
@@ -1526,7 +1544,15 @@ GBL_TEST_CASE_END
 GBL_TEST_CASE(powf)
     for(float x : { 0.001f, 0.5f, 1.5f, 2.0f, 3.0f, 10.0f, 27.0f, 100.0f })
         for(float p : { -2.0f, -0.5f, 0.25f, 1.0f / 3.0f, 0.5f, 1.0f, 1.5f, 2.5f, 3.0f })
-            GBL_TEST_ERRORF(shz::powf(volatile_cast(x), volatile_cast(p)), powf(x, p), 0.2f, GBL_TEST_ERROR_RELATIVE);
+            GBL_TEST_ERRORF(shz::powf(volatile_cast(x), volatile_cast(p)), powf(x, p), 3e-6f, GBL_TEST_ERROR_RELATIVE);
+
+    for(float p : { 0.5f, 2.2f, 8.0f, -2.2f }) {
+        const double err = max_rel_error([p](float x) { return shz::powf(x, volatile_cast(p)); },
+                                         [p](double x) { return std::pow(x, static_cast<double>(p)); },
+                                         0.001f, 1000.0f, true);
+        std::println("\tshz::powf(x, {}) max relative error: {:.3e}", p, err);
+        GBL_TEST_VERIFY(err < 6e-6);
+    }
 
     GBL_TEST_VERIFY(
         (benchmark_cmp<float>)("shz::powf", bench_fn(shz::powf),
@@ -1562,8 +1588,12 @@ GBL_TEST_CASE(powif)
 GBL_TEST_CASE_END
 
 GBL_TEST_CASE(pow10f)
+    const double err = max_rel_error(bench_fn(shz::pow10f), [](double p) { return std::pow(10.0, p); }, -37.0f, 38.0f);
+    std::println("\tshz::pow10f() max relative error: {:.3e}", err);
+    GBL_TEST_VERIFY(err < 4e-7);
+
     for(float p : { 27.0f, 1.0f, 27.45345f, 0.125f })
-        GBL_TEST_ERRORF(shz::pow10f(volatile_cast(p)), powf(10.0f, p), 0.2f, GBL_TEST_ERROR_RELATIVE);
+        GBL_TEST_ERRORF(shz::pow10f(volatile_cast(p)), powf(10.0f, p), 4e-7f, GBL_TEST_ERROR_RELATIVE);
 
     GBL_TEST_VERIFY(shz::pow10f(volatile_cast(39.0f)) >  1.0e38f);
     GBL_TEST_VERIFY(shz::pow10f(volatile_cast(39.0f)) <= FLT_MAX);
@@ -1576,8 +1606,15 @@ GBL_TEST_CASE(pow10f)
 GBL_TEST_CASE_END
 
 GBL_TEST_CASE(log2f)
+    const double err = max_rel_error(bench_fn(shz::log2f), [](double x) { return std::log2(x); }, 1.0e-37f, 1.0e38f, true);
+    std::println("\tshz::log2f() max relative error: {:.3e}", err);
+    GBL_TEST_VERIFY(err < 6e-7);
+
     for(float x : { 0.001f, 0.1f, 0.5f, 1.0f, 1.5f, 2.0f, 3.0f, 10.0f, 1000.0f, 1.0e6f, 1.0e30f })
-        GBL_TEST_ERRORF(shz::log2f(volatile_cast(x)), ::log2f(x), 0.1f, GBL_TEST_ERROR_ABSOLUTE);
+        GBL_TEST_ERRORF(shz::log2f(volatile_cast(x)), ::log2f(x), 1e-5f, GBL_TEST_ERROR_ABSOLUTE);
+
+    for(int n = -126; n <= 127; ++n)
+        GBL_TEST_VERIFY(shz::log2f(volatile_cast(std::ldexp(1.0f, n))) == static_cast<float>(n));
 
     GBL_TEST_VERIFY(
         (benchmark_cmp<float>)("shz::log2f", bench_fn(shz::log2f),
@@ -1587,8 +1624,12 @@ GBL_TEST_CASE(log2f)
 GBL_TEST_CASE_END
 
 GBL_TEST_CASE(logf)
+    const double err = max_rel_error(bench_fn(shz::logf), [](double x) { return std::log(x); }, 1.0e-37f, 1.0e38f, true);
+    std::println("\tshz::logf() max relative error: {:.3e}", err);
+    GBL_TEST_VERIFY(err < 6e-7);
+
     for(float x : { 27.0f, 1.1f, 7.324234f, 0.000125f })
-        GBL_TEST_ERRORF(shz::logf(volatile_cast(x)), ::logf(x), 0.2f, GBL_TEST_ERROR_RELATIVE);
+        GBL_TEST_ERRORF(shz::logf(volatile_cast(x)), ::logf(x), 6e-7f, GBL_TEST_ERROR_RELATIVE);
 
     GBL_TEST_VERIFY(
         (benchmark_cmp<float>)("shz::logf", bench_fn(shz::logf),
@@ -1598,8 +1639,12 @@ GBL_TEST_CASE(logf)
 GBL_TEST_CASE_END
 
 GBL_TEST_CASE(log10f)
+    const double err = max_rel_error(bench_fn(shz::log10f), [](double x) { return std::log10(x); }, 1.0e-37f, 1.0e38f, true);
+    std::println("\tshz::log10f() max relative error: {:.3e}", err);
+    GBL_TEST_VERIFY(err < 6e-7);
+
     for(float x : { 27.0f, 1.1f, 7.324234f, 0.000125f })
-        GBL_TEST_ERRORF(shz::log10f(volatile_cast(x)), ::log10f(x), 0.2f, GBL_TEST_ERROR_RELATIVE);
+        GBL_TEST_ERRORF(shz::log10f(volatile_cast(x)), ::log10f(x), 6e-7f, GBL_TEST_ERROR_RELATIVE);
 
     GBL_TEST_VERIFY(
         (benchmark_cmp<float>)("shz::log10f", bench_fn(shz::log10f),
@@ -1609,8 +1654,12 @@ GBL_TEST_CASE(log10f)
 GBL_TEST_CASE_END
 
 GBL_TEST_CASE(expf)
+    const double err = max_rel_error(bench_fn(shz::expf), [](double p) { return std::exp(p); }, -87.0f, 88.0f);
+    std::println("\tshz::expf() max relative error: {:.3e}", err);
+    GBL_TEST_VERIFY(err < 4e-7);
+
     for(float p : { -10.0f, -2.0f, -1.0f, -0.5f, 0.0f, 0.5f, 1.0f, 2.0f, 5.0f, 10.0f })
-        GBL_TEST_ERRORF(shz::expf(volatile_cast(p)), ::expf(p), 0.05f, GBL_TEST_ERROR_RELATIVE);
+        GBL_TEST_ERRORF(shz::expf(volatile_cast(p)), ::expf(p), 4e-7f, GBL_TEST_ERROR_RELATIVE);
 
     GBL_TEST_VERIFY(shz::expf(volatile_cast(100.0f)) >  1.0e38f);
     GBL_TEST_VERIFY(shz::expf(volatile_cast(100.0f)) <= FLT_MAX);
@@ -1670,8 +1719,7 @@ GBL_TEST_CASE_END
 
 GBL_TEST_CASE(ldexpf)
     for(int e : { 0, 1, 2, 10, -3, -20 })
-        GBL_TEST_ERRORF(shz::ldexpf(volatile_cast(1.75f), volatile_cast(static_cast<float>(e))), ldexpf(1.75f, e),
-                        0.05f, GBL_TEST_ERROR_FUZZY);
+        GBL_TEST_VERIFY(shz::ldexpf(volatile_cast(1.75f), volatile_cast(static_cast<float>(e))) == ldexpf(1.75f, e));
 
     GBL_TEST_VERIFY(
         (benchmark_cmp<float>)("shz::ldexpf", bench_fn(shz::ldexpf),
@@ -1682,8 +1730,7 @@ GBL_TEST_CASE_END
 
 GBL_TEST_CASE(scalbnf)
     for(int e : { 0, 1, 2, 10, -3, -20 })
-        GBL_TEST_ERRORF(shz::scalbnf(volatile_cast(1.75f), volatile_cast(static_cast<float>(e))), scalbnf(1.75f, e),
-                        0.05f, GBL_TEST_ERROR_FUZZY);
+        GBL_TEST_VERIFY(shz::scalbnf(volatile_cast(1.75f), volatile_cast(static_cast<float>(e))) == scalbnf(1.75f, e));
 
     GBL_TEST_VERIFY(
         (benchmark_cmp<float>)("shz::scalbnf", bench_fn(shz::scalbnf),
@@ -1697,8 +1744,12 @@ GBL_TEST_CASE(erff)
         return static_cast<float>(std::erf(static_cast<double>(x)));
     };
 
-    for(float x : { 0.0f, 0.01f, -0.01f, 0.25f, 0.5f, 1.0f, 2.0f, 3.0f, -0.5f, -1.0f, -3.0f })
-        GBL_TEST_ERRORF(shz::erff(volatile_cast(x)), ref_erff(x), 0.05f, GBL_TEST_ERROR_FUZZY);
+    const double err = max_abs_error(bench_fn(shz::erff), [](double x) { return std::erf(x); }, -6.0f, 6.0f);
+    std::println("\tshz::erff() max absolute error: {:.3e}", err);
+    GBL_TEST_VERIFY(err < 4e-6);
+
+    for(float x : { 0.0f, 0.01f, -0.01f, 0.25f, 0.5f, 1.0f, 2.0f, 3.0f, -0.5f, -1.0f, -3.0f, 10.0f, -10.0f })
+        GBL_TEST_ERRORF(shz::erff(volatile_cast(x)), ref_erff(x), 4e-6f, GBL_TEST_ERROR_ABSOLUTE);
 
     GBL_TEST_VERIFY(
         (benchmark_cmp<float>)("shz::erff", bench_fn(shz::erff),
@@ -1707,7 +1758,8 @@ GBL_TEST_CASE(erff)
     );
 GBL_TEST_CASE_END
 
-GBL_TEST_REGISTER(fminf,
+GBL_TEST_REGISTER(constants,
+                  fminf,
                   fmaxf,
                   equalf,
                   equalf_abs,

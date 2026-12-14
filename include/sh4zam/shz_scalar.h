@@ -39,8 +39,30 @@
     and domain errors back to the user.
 */
 
+/*! \name  Constants
+    \brief Single-precision floating-point constants.
+    @{
+*/
+
 //! Floating-point epsilon used with inexact FP-based comparisons.
 #define SHZ_FLT_EPSILON 0.01f
+
+//! Single-precision approximation of Euler's number, e.
+#define SHZ_F_E         2.71828175f
+//! Single-precision natural logarithm of 2.
+#define SHZ_F_LN2       0.693147182f
+//! Single-precision natural logarithm of 10.
+#define SHZ_F_LN10      2.30258512f
+//! Single-precision base-2 logarithm of e.
+#define SHZ_F_LOG2E     1.44269502f
+//! Single-precision base-10 logarithm of e.
+#define SHZ_F_LOG10E    0.434294492f
+//! Single-precision base-2 logarithm of 10.
+#define SHZ_F_LOG2_10   3.32192802f
+//! Single-precision base-10 logarithm of 2.
+#define SHZ_F_LOG10_2   0.30103001f
+
+//! @}
 
 SHZ_DECLS_BEGIN
 
@@ -522,8 +544,9 @@ SHZ_INLINE float shz_mag_sqr4f(float x, float y, float z, float w) SHZ_NOEXCEPT;
 
 /*! Fast approximation for raising 2 to a floating-point power.
 
-    \note Measured maximum relative error: 5.7% over the full domain.
-    \note \p p is clamped to [-126.0f, 128.0f] before evaluation.
+    \note Measured maximum relative error: 1.4e-7 (about 2.3 ulp) over the full domain.
+           Integral powers are exact.
+    \note \p p is clamped to [-126.0f, 127.999f] before evaluation.
 
     \sa shz_expf(), shz_powf()
 */
@@ -538,17 +561,18 @@ SHZ_INLINE float shz_pow2f(float p) SHZ_NOEXCEPT;
 
     | \|p\|  | Max relative error |
     |-------|--------------------|
-    | 0.25  | 3.9%               |
-    | 0.5   | 4.4%               |
-    | 1     | 5.7%               |
-    | 2     | 8.6%               |
-    | 3     | 11.5%              |
-    | 4     | 17.2%              |
-    | 8     | 40.1%              |
-    | 16    | 86.0%              |
+    | 0.25  | 2.3e-7             |
+    | 0.5   | 3.3e-7             |
+    | 1     | 4.7e-7             |
+    | 2     | 8.8e-7             |
+    | 3     | 1.9e-6             |
+    | 4     | 1.7e-6             |
+    | 8     | 3.2e-6             |
+    | 16    | 3.6e-6             |
 
-    \warning \p x must be positive. Results are not exact for exact inputs:
-              shz_powf(1.0f, \p p) is only `1.0f` when \p p is `1.0f`.
+    \note shz_powf(1.0f, \p p) is exactly `1.0f`, and integral powers of powers of two are exact.
+
+    \warning \p x must be positive.
 
     \sa shz_powif(), shz_pow2f(), shz_log2f()
 */
@@ -572,7 +596,8 @@ SHZ_INLINE float shz_powif(float x, int n) SHZ_NOEXCEPT;
 
 /*! Fast approximation of POSIX's pow10f().
 
-    \note Measured maximum relative error: 3.9% for \p x in [-37.0f, 38.0f].
+    \note Measured maximum relative error: 2.0e-7 (about 3.4 ulp) over the full domain.
+    \note \p x is clamped to [-37.92f, 38.53f] before evaluation.
 
     \sa shz_pow2f(), shz_expf()
 */
@@ -580,8 +605,8 @@ SHZ_INLINE float shz_pow10f(float x) SHZ_NOEXCEPT;
 
 /*! Fast approximation for C's log2f().
 
-    \note Measured maximum absolute error: 0.0573 over all positive normal floats.
-           Exact powers of two are not exact: shz_log2f(1.0f) returns ~0.0573f.
+    \note Measured maximum relative error: 2.3e-7 (about 3.3 ulp) over all positive normal floats.
+           Exact powers of two return exact integers.
 
     \warning \p x must be positive.
 
@@ -591,7 +616,7 @@ SHZ_INLINE float shz_log2f(float x) SHZ_NOEXCEPT;
 
 /*! Fast approximation for C's logf().
 
-    \note Measured maximum absolute error: 0.0397 over all positive normal floats.
+    \note Measured maximum relative error: 2.7e-7 (about 3.5 ulp) over all positive normal floats.
 
     \warning \p x must be positive.
 
@@ -601,7 +626,7 @@ SHZ_INLINE float shz_logf(float x) SHZ_NOEXCEPT;
 
 /*! Fast approximation for C's log10f().
 
-    \note Measured maximum absolute error: 0.0173 over all positive normal floats.
+    \note Measured maximum relative error: 2.9e-7 (about 4.4 ulp) over all positive normal floats.
 
     \warning \p x must be positive.
 
@@ -611,7 +636,8 @@ SHZ_INLINE float shz_log10f(float x) SHZ_NOEXCEPT;
 
 /*! Fast approximation for C's expf().
 
-    \note Measured maximum relative error: 3.9% for \p p in [-87.0f, 88.0f].
+    \note Measured maximum relative error: 1.8e-7 (about 2.9 ulp) over the full domain.
+    \note \p p is clamped to [-87.33f, 88.72f] before evaluation.
 
     \sa shz_pow2f(), shz_expm1f()
 */
@@ -626,13 +652,32 @@ SHZ_INLINE float shz_log1pf(float x) SHZ_NOEXCEPT;
 //! Fast approximation for C's logbf().
 SHZ_INLINE float shz_logbf(float x) SHZ_NOEXCEPT;
 
-//! Fast approximation for C's ldexpf(), taking a floating-point exponent.
+/*! Replacement for C's ldexpf(), taking a floating-point exponent.
+
+    Multiplies \p x by exactly 2^\p exp, so the result is exact unless it overflows or
+    underflows.
+
+    \note \p exp is truncated toward zero, then clamped to [-126, 127].
+
+    \sa shz_scalbnf(), shz_pow2f()
+*/
 SHZ_INLINE float shz_ldexpf(float x, float exp) SHZ_NOEXCEPT;
 
-//! Fast approximation for C's scalbnf(), taking a floating-point exponent.
+/*! Replacement for C's scalbnf(), taking a floating-point exponent.
+
+    \note Identical to shz_ldexpf() when `FLT_RADIX` is 2.
+
+    \sa shz_ldexpf()
+*/
 SHZ_INLINE float shz_scalbnf(float x, float exp) SHZ_NOEXCEPT;
 
-//! Fast approximation for C's erff().
+/*! Fast approximation for C's erff().
+
+    Uses Abramowitz and Stegun's formula 7.1.28, without evaluating an exponential.
+
+    \note Measured maximum absolute error: 1.2e-6. Relative error is larger close to 0,
+           where the result itself approaches 0.
+*/
 SHZ_INLINE float shz_erff(float x) SHZ_NOEXCEPT;
 
 //! @}
