@@ -6,10 +6,6 @@
  *  calculations using the SH4's "current" 4x4 matrix, which is held within
  *  a secondary back-bank of 16 single-precision floating-point registers.
  *
- *  \todo
- *      - shz_xmtrx_get_rotation_xyz/zyx/yxz/etc()
- *      - shz_xmtrx_init_rotation_quat() (within XMTRX)
- *
  *  \author 2025, 2026 Falco Girgis
  *  \author 2025 Twada
  *  \author 2026 TapamN
@@ -1219,8 +1215,15 @@ SHZ_INLINE void shz_xmtrx_negate(void) SHZ_NOEXCEPT;
 //! Takes the absolute value of each element held within XMTRX.
 SHZ_INLINE void shz_xmtrx_abs(void) SHZ_NOEXCEPT;
 
-//! Constructs a quaternion from the 3D rotation matrix within XMTRX.
-SHZ_INLINE shz_quat_t shz_xmtrx_to_quat(void) SHZ_NOEXCEPT;
+/*! Extracts the rotational component of XMTRX as a quaternion.
+
+    XMTRX is left unmodified.
+
+    \warning The upper 3x3 must be a pure rotation, without scaling, shearing, or reflection.
+
+    \sa shz_mat4x4_get_rotation_quat()
+*/
+SHZ_INLINE shz_quat_t shz_xmtrx_get_rotation_quat(void) SHZ_NOEXCEPT;
 
 /*! Extracts the angle-axis rotational component from XMTRX.
 
@@ -1230,6 +1233,91 @@ SHZ_INLINE shz_quat_t shz_xmtrx_to_quat(void) SHZ_NOEXCEPT;
     \sa shz_mat4x4_get_rotation()
 */
 SHZ_INLINE void shz_xmtrx_get_rotation(float* radians, shz_vec3_t* axis) SHZ_NOEXCEPT;
+
+/*! Extracts the Tait-Bryan X-Y-Z angles, in radians, from the rotation held within XMTRX.
+
+    This is the inverse of shz_xmtrx_init_rotation_xyz(): each component of the returned vector holds the angle about that axis,
+    so passing them back as `shz_xmtrx_init_rotation_xyz(angles.x, angles.y, angles.z)` reproduces the rotation.
+
+    The Y angle is returned within [-pi/2, pi/2], and the other two within [-pi, pi].
+    At gimbal lock, where the Y angle is +/-pi/2, the Z angle is returned as 0
+    and the full remaining rotation is assigned to the X axis.
+
+    XMTRX is left unmodified.
+
+    \warning The upper 3x3 must be a pure rotation, without scaling, shearing, or reflection.
+
+    \sa shz_mat4x4_get_rotation_xyz(), shz_xmtrx_init_rotation_xyz()
+*/
+SHZ_INLINE shz_vec3_t shz_xmtrx_get_rotation_xyz(void) SHZ_NOEXCEPT;
+
+/*! Extracts the Tait-Bryan Z-Y-X angles, in radians, from the rotation held within XMTRX.
+
+    This is the inverse of shz_xmtrx_init_rotation_zyx(): each component of the returned vector holds the angle about that axis,
+    so passing them back as `shz_xmtrx_init_rotation_zyx(angles.z, angles.y, angles.x)` reproduces the rotation.
+
+    The Y angle is returned within [-pi/2, pi/2], and the other two within [-pi, pi].
+    At gimbal lock, where the Y angle is +/-pi/2, the X angle is returned as 0
+    and the full remaining rotation is assigned to the Z axis.
+
+    XMTRX is left unmodified.
+
+    \warning The upper 3x3 must be a pure rotation, without scaling, shearing, or reflection.
+
+    \sa shz_mat4x4_get_rotation_zyx(), shz_xmtrx_init_rotation_zyx()
+*/
+SHZ_INLINE shz_vec3_t shz_xmtrx_get_rotation_zyx(void) SHZ_NOEXCEPT;
+
+/*! Extracts the Tait-Bryan Z-X-Y angles, in radians, from the rotation held within XMTRX.
+
+    This is the inverse of shz_xmtrx_init_rotation_zxy(): each component of the returned vector holds the angle about that axis,
+    so passing them back as `shz_xmtrx_init_rotation_zxy(angles.z, angles.x, angles.y)` reproduces the rotation.
+
+    The X angle is returned within [-pi/2, pi/2], and the other two within [-pi, pi].
+    At gimbal lock, where the X angle is +/-pi/2, the Y angle is returned as 0
+    and the full remaining rotation is assigned to the Z axis.
+
+    XMTRX is left unmodified.
+
+    \warning The upper 3x3 must be a pure rotation, without scaling, shearing, or reflection.
+
+    \sa shz_mat4x4_get_rotation_zxy(), shz_xmtrx_init_rotation_zxy()
+*/
+SHZ_INLINE shz_vec3_t shz_xmtrx_get_rotation_zxy(void) SHZ_NOEXCEPT;
+
+/*! Extracts the Tait-Bryan Y-X-Z angles, in radians, from the rotation held within XMTRX.
+
+    This is the inverse of shz_xmtrx_init_rotation_yxz(): each component of the returned vector holds the angle about that axis,
+    so passing them back as `shz_xmtrx_init_rotation_yxz(angles.y, angles.x, angles.z)` reproduces the rotation.
+
+    The X angle is returned within [-pi/2, pi/2], and the other two within [-pi, pi].
+    At gimbal lock, where the X angle is +/-pi/2, the Z angle is returned as 0
+    and the full remaining rotation is assigned to the Y axis.
+
+    XMTRX is left unmodified.
+
+    \warning The upper 3x3 must be a pure rotation, without scaling, shearing, or reflection.
+
+    \sa shz_mat4x4_get_rotation_yxz(), shz_xmtrx_init_rotation_yxz()
+*/
+SHZ_INLINE shz_vec3_t shz_xmtrx_get_rotation_yxz(void) SHZ_NOEXCEPT;
+
+/*! Extracts the Tait-Bryan Y-Z-X angles, in radians, from the rotation held within XMTRX.
+
+    This is the inverse of shz_xmtrx_init_rotation_yzx(): each component of the returned vector holds the angle about that axis,
+    so passing them back as `shz_xmtrx_init_rotation_yzx(angles.y, angles.z, angles.x)` reproduces the rotation.
+
+    The Z angle is returned within [-pi/2, pi/2], and the other two within [-pi, pi].
+    At gimbal lock, where the Z angle is +/-pi/2, the X angle is returned as 0
+    and the full remaining rotation is assigned to the Y axis.
+
+    XMTRX is left unmodified.
+
+    \warning The upper 3x3 must be a pure rotation, without scaling, shearing, or reflection.
+
+    \sa shz_mat4x4_get_rotation_yzx(), shz_xmtrx_init_rotation_yzx()
+*/
+SHZ_INLINE shz_vec3_t shz_xmtrx_get_rotation_yzx(void) SHZ_NOEXCEPT;
 
 //! Returns the determinant of XMTRX.
 SHZ_INLINE float shz_xmtrx_determinant(void) SHZ_NOEXCEPT;
@@ -1540,6 +1628,16 @@ SHZ_INLINE void shz_xmtrx_apply_permutation_wzyx(void) SHZ_NOEXCEPT;
 */
 SHZ_DEPRECATED("Renamed to shz_xmtrx_blend_4x4().")
 SHZ_INLINE void shz_xmtrx_blend(const shz_mat4x4_t* matrix, float weight) SHZ_NOEXCEPT;
+
+/*! Deprecated way to extract the rotation of XMTRX as a quaternion.
+
+    \deprecated
+    This routine has been renamed to shz_xmtrx_get_rotation_quat(), which it now forwards to.
+
+    \sa shz_xmtrx_get_rotation_quat()
+*/
+SHZ_DEPRECATED("Renamed to shz_xmtrx_get_rotation_quat().")
+SHZ_INLINE shz_quat_t shz_xmtrx_to_quat(void) SHZ_NOEXCEPT;
 
 //! @}
 

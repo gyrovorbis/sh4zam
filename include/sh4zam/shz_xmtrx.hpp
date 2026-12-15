@@ -1219,9 +1219,9 @@ struct xmtrx {
         shz_xmtrx_abs();
     }
 
-    //! C++ wrapper around shz_xmtrx_to_quat().
-    SHZ_FORCE_INLINE static quat to_quat() noexcept {
-        return shz_xmtrx_to_quat();
+    //! C++ wrapper around shz_xmtrx_get_rotation_quat().
+    SHZ_FORCE_INLINE static quat get_rotation_quat() noexcept {
+        return shz_xmtrx_get_rotation_quat();
     }
 
     //! Returns both the angle and axis of rotation through the pointer arguments.
@@ -1234,6 +1234,31 @@ struct xmtrx {
         std::pair<float, vec3> aa;
         shz_xmtrx_get_rotation(&std::get<0>(aa), &std::get<1>(aa));
         return aa;
+    }
+
+    //! C++ wrapper for shz_xmtrx_get_rotation_xyz().
+    SHZ_FORCE_INLINE static vec3 get_rotation_xyz() noexcept {
+        return shz_xmtrx_get_rotation_xyz();
+    }
+
+    //! C++ wrapper for shz_xmtrx_get_rotation_zyx().
+    SHZ_FORCE_INLINE static vec3 get_rotation_zyx() noexcept {
+        return shz_xmtrx_get_rotation_zyx();
+    }
+
+    //! C++ wrapper for shz_xmtrx_get_rotation_zxy().
+    SHZ_FORCE_INLINE static vec3 get_rotation_zxy() noexcept {
+        return shz_xmtrx_get_rotation_zxy();
+    }
+
+    //! C++ wrapper for shz_xmtrx_get_rotation_yxz().
+    SHZ_FORCE_INLINE static vec3 get_rotation_yxz() noexcept {
+        return shz_xmtrx_get_rotation_yxz();
+    }
+
+    //! C++ wrapper for shz_xmtrx_get_rotation_yzx().
+    SHZ_FORCE_INLINE static vec3 get_rotation_yzx() noexcept {
+        return shz_xmtrx_get_rotation_yzx();
     }
 
     //! C++ wrapper around shz_xmtrx_determinant().
@@ -1456,6 +1481,12 @@ struct xmtrx {
     SHZ_DEPRECATED("Renamed to shz::xmtrx::permute_wzyx().")
     SHZ_FORCE_INLINE static void apply_permutation_wzyx() noexcept {
         permute_wzyx();
+    }
+
+    //! Deprecated C++ wrapper around shz_xmtrx_to_quat(). Renamed to get_rotation_quat().
+    SHZ_DEPRECATED("Renamed to shz::xmtrx::get_rotation_quat().")
+    SHZ_FORCE_INLINE static quat to_quat() noexcept {
+        return get_rotation_quat();
     }
 
     //! @}

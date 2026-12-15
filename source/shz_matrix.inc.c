@@ -162,6 +162,6 @@ void SHZ_IMPL_FN(shz_mat4x4_decompose)(const shz_mat4x4_t* mat,
         norm.col[2] = shz_vec3_vec4(shz_vec3_scale(mat->forward.xyz, inv_sz), 0.0f);
         norm.col[3] = shz_vec4_init(0.0f, 0.0f, 0.0f, 0.0f);
 
-        *rotation = shz_mat4x4_to_quat(&norm);
+        *rotation = shz_mat4x4_get_rotation_quat(&norm);
     }
 }

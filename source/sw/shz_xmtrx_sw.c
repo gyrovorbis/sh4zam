@@ -22,9 +22,9 @@
 #include "sh4zam/shz_xmtrx.h"
 #include "sh4zam/shz_matrix.h"
 
-alignas(64) SHZ_TLS_DECL(shz_xmtrx__t, xmtrx_state_, { 0 })
+alignas(64) SHZ_TLS_DECL(shz_mat4x4_t, xmtrx_state_, { 0 })
 
-shz_xmtrx__t* shz_xmtrx_state_(void) {
+shz_mat4x4_t* shz_xmtrx_state_(void) {
     return SHZ_TLS_REF(xmtrx_state_);
 }
 
@@ -53,14 +53,14 @@ void shz_xmtrx_load_apply_store_3x3_sw(shz_mat3x3_t* out,
 }
 
 void shz_xmtrx_blend_4x4_sw(const shz_mat4x4_t* matrix, float weight) {
-    shz_xmtrx__t* xmtrx_state_ = shz_xmtrx_state_();
+    shz_mat4x4_t* xmtrx_state_ = shz_xmtrx_state_();
 
     for(int i = 0; i < 16; ++i)
         xmtrx_state_->elem[i] += matrix->elem[i] * weight;
 }
 
 void shz_xmtrx_blend_3x4_sw(const shz_mat3x4_t* matrix, float weight) {
-    shz_xmtrx__t* xmtrx_state_ = shz_xmtrx_state_();
+    shz_mat4x4_t* xmtrx_state_ = shz_xmtrx_state_();
 
     for(int c = 0; c < 4; ++c)
         for(int r = 0; r < 3; ++r)
@@ -68,7 +68,7 @@ void shz_xmtrx_blend_3x4_sw(const shz_mat3x4_t* matrix, float weight) {
 }
 
 void shz_xmtrx_blend_4x3_sw(const shz_mat4x3_t* matrix, float weight) {
-    shz_xmtrx__t* xmtrx_state_ = shz_xmtrx_state_();
+    shz_mat4x4_t* xmtrx_state_ = shz_xmtrx_state_();
 
     for(int i = 0; i < 12; ++i)
         xmtrx_state_->elem[i] += matrix->elem[i] * weight;

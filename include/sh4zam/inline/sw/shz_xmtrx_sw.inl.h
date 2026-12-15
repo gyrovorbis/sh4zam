@@ -11,12 +11,6 @@
     The SH4's XMTRX lives in 16 hardware FP back-bank registers.
     This SW backend simulates it with a file-scoped static matrix.
 
-    \note
-    Because shz_xmtrx.h is included before shz_matrix.h, the matrix
-    struct types (shz_mat4x4_t, etc.) are only forward-declared at
-    this point. All access to matrix pointer parameters must go
-    through casts to float, shz_vec4_t, shz_vec3_t, or shz_vec2_t pointers.
-
     \author 2026 Falco Girgis
 
     \copyright MIT License
@@ -32,27 +26,7 @@
 #include <assert.h>
 #include <stdalign.h>
 
-/* Internal state: 4 column vectors = 16 floats, matching shz_mat4x4_t layout */
-typedef SHZ_ALIGNAS(8) struct shz_xmtrx_ {
-    union {
-        float      elem[16];
-        shz_vec4_t col[4];
-    };
-} shz_xmtrx__t;
-
-shz_xmtrx__t* shz_xmtrx_state_(void);
-
-/* Cast helpers for opaque matrix pointer params */
-#define SHZ_XMTRX_COLS_(ptr)  ((const shz_vec4_t*)(ptr))
-#define SHZ_XMTRX_ELEMS_(ptr) ((const float*)(ptr))
-#define SHZ_XMTRX_V3S_(ptr)   ((const shz_vec3_t*)(ptr))
-#define SHZ_XMTRX_V2S_(ptr)   ((const shz_vec2_t*)(ptr))
-
-/* Mutable cast helpers for output params */
-#define SHZ_XMTRX_MCOLS_(ptr)  ((shz_vec4_t*)(ptr))
-#define SHZ_XMTRX_MELEMS_(ptr) ((float*)(ptr))
-#define SHZ_XMTRX_MV3S_(ptr)   ((shz_vec3_t*)(ptr))
-#define SHZ_XMTRX_MV2S_(ptr)   ((shz_vec2_t*)(ptr))
+shz_mat4x4_t* shz_xmtrx_state_(void);
 
 void shz_xmtrx_load_apply_store_4x4_sw(shz_mat4x4_t* out, const shz_mat4x4_t* mat1, const shz_mat4x4_t* mat2);
 void shz_xmtrx_load_apply_store_3x4_sw(shz_mat3x4_t* out, const shz_mat3x4_t* mat1, const shz_mat3x4_t* mat2);
@@ -73,7 +47,7 @@ static inline shz_vec4_t shz_xmtrx_ftrv_(shz_vec4_t v) {
 
 /* state = state * B (forward multiply: transform each column of B by state) */
 static inline void shz_xmtrx_mul4x4_cols_(const shz_vec4_t* b) {
-    shz_xmtrx__t* xmtrx_state_ = shz_xmtrx_state_();
+    shz_mat4x4_t* xmtrx_state_ = shz_xmtrx_state_();
     shz_vec4_t r0 = shz_xmtrx_ftrv_(b[0]);
     shz_vec4_t r1 = shz_xmtrx_ftrv_(b[1]);
     shz_vec4_t r2 = shz_xmtrx_ftrv_(b[2]);
@@ -85,7 +59,7 @@ static inline void shz_xmtrx_mul4x4_cols_(const shz_vec4_t* b) {
 }
 
 static inline void shz_xmtrx_mul4x4_colsf_(const float b[16]) {
-    shz_xmtrx__t* xmtrx_state_ = shz_xmtrx_state_();
+    shz_mat4x4_t* xmtrx_state_ = shz_xmtrx_state_();
     shz_vec4_t r0 = shz_xmtrx_ftrv_(shz_vec4_init(b[ 0], b[ 1], b[ 2], b[ 3]));
     shz_vec4_t r1 = shz_xmtrx_ftrv_(shz_vec4_init(b[ 4], b[ 5], b[ 6], b[ 7]));
     shz_vec4_t r2 = shz_xmtrx_ftrv_(shz_vec4_init(b[ 8], b[ 9], b[10], b[11]));
@@ -98,7 +72,7 @@ static inline void shz_xmtrx_mul4x4_colsf_(const float b[16]) {
 
 /* state = A * state (reverse multiply: load A, transform each column of old state) */
 static inline void shz_xmtrx_rmul4x4_cols_(const shz_vec4_t* a) {
-    shz_xmtrx__t* xmtrx_state_ = shz_xmtrx_state_();
+    shz_mat4x4_t* xmtrx_state_ = shz_xmtrx_state_();
     shz_vec4_t old[4];
     old[0] = xmtrx_state_->col[0];
     old[1] = xmtrx_state_->col[1];
@@ -123,7 +97,7 @@ static inline void shz_xmtrx_rmul4x4_cols_(const shz_vec4_t* a) {
 /* state = A * state (reverse multiply: load A from a raw float array, transform
    each column of old state). See shz_xmtrx_rmul4x4_cols_(). */
 static inline void shz_xmtrx_rmul4x4_colsf_(const float b[16]) {
-    shz_xmtrx__t* xmtrx_state_ = shz_xmtrx_state_();
+    shz_mat4x4_t* xmtrx_state_ = shz_xmtrx_state_();
     shz_vec4_t old[4];
     old[0] = xmtrx_state_->col[0];
     old[1] = xmtrx_state_->col[1];
@@ -156,54 +130,34 @@ SHZ_FORCE_INLINE void shz_xmtrx_write_sw(shz_xmtrx_reg_t xf, float value) SHZ_NO
 }
 
 SHZ_FORCE_INLINE shz_vec4_t shz_xmtrx_read_row_sw(unsigned int index) SHZ_NOEXCEPT {
-    shz_xmtrx__t* xmtrx_state_ = shz_xmtrx_state_();
-    assert(index < 4);
-    return shz_vec4_init(
-        xmtrx_state_->col[0].e[index],
-        xmtrx_state_->col[1].e[index],
-        xmtrx_state_->col[2].e[index],
-        xmtrx_state_->col[3].e[index]
-    );
+    return shz_mat4x4_row(shz_xmtrx_state_(), index);
 }
 
 SHZ_FORCE_INLINE shz_vec4_t shz_xmtrx_read_col_sw(unsigned int index) SHZ_NOEXCEPT {
-    assert(index < 4);
-    return shz_xmtrx_state_()->col[index];
+    return shz_mat4x4_col(shz_xmtrx_state_(), index);
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_write_row_sw(unsigned int index, shz_vec4_t value) SHZ_NOEXCEPT {
-    shz_xmtrx__t* xmtrx_state_ = shz_xmtrx_state_();
-    assert(index < 4);
-    xmtrx_state_->col[0].e[index] = value.x;
-    xmtrx_state_->col[1].e[index] = value.y;
-    xmtrx_state_->col[2].e[index] = value.z;
-    xmtrx_state_->col[3].e[index] = value.w;
+    shz_mat4x4_set_row(shz_xmtrx_state_(), index, value);
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_write_col_sw(unsigned int index, shz_vec4_t value) SHZ_NOEXCEPT {
-    assert(index < 4);
-    shz_xmtrx_state_()->col[index] = value;
+    shz_mat4x4_set_col(shz_xmtrx_state_(), index, value);
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_swap_rows_sw(unsigned int index1, unsigned int index2) SHZ_NOEXCEPT {
-    shz_vec4_t v1 = shz_xmtrx_read_row_sw(index1);
-    shz_vec4_t v2 = shz_xmtrx_read_row_sw(index2);
-    shz_xmtrx_write_row_sw(index1, v2);
-    shz_xmtrx_write_row_sw(index2, v1);
+    shz_mat4x4_swap_rows(shz_xmtrx_state_(), index1, index2);
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_swap_cols_sw(unsigned int index1, unsigned int index2) SHZ_NOEXCEPT {
-    shz_vec4_t v1 = shz_xmtrx_read_col_sw(index1);
-    shz_vec4_t v2 = shz_xmtrx_read_col_sw(index2);
-    shz_xmtrx_write_col_sw(index1, v2);
-    shz_xmtrx_write_col_sw(index2, v1);
+    shz_mat4x4_swap_cols(shz_xmtrx_state_(), index1, index2);
 }
 
 /* ========== Loading ========== */
 
 SHZ_FORCE_INLINE void shz_xmtrx_load_4x4_sw(const shz_mat4x4_t* matrix) SHZ_NOEXCEPT {
-    shz_xmtrx__t* xmtrx_state_ = shz_xmtrx_state_();
-    const shz_vec4_t* cols = SHZ_XMTRX_COLS_(matrix);
+    shz_mat4x4_t* xmtrx_state_ = shz_xmtrx_state_();
+    const shz_vec4_t* cols = matrix->col;
     xmtrx_state_->col[0] = cols[0];
     xmtrx_state_->col[1] = cols[1];
     xmtrx_state_->col[2] = cols[2];
@@ -211,8 +165,8 @@ SHZ_FORCE_INLINE void shz_xmtrx_load_4x4_sw(const shz_mat4x4_t* matrix) SHZ_NOEX
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_load_wxyz_4x4_sw(const shz_mat4x4_t* matrix) SHZ_NOEXCEPT {
-    shz_xmtrx__t* xmtrx_state_ = shz_xmtrx_state_();
-    const shz_vec4_t* cols = SHZ_XMTRX_COLS_(matrix);
+    shz_mat4x4_t* xmtrx_state_ = shz_xmtrx_state_();
+    const shz_vec4_t* cols = matrix->col;
     xmtrx_state_->col[0] = cols[3];
     xmtrx_state_->col[1] = cols[0];
     xmtrx_state_->col[2] = cols[1];
@@ -231,7 +185,7 @@ SHZ_FORCE_INLINE void shz_xmtrx_load_cols_4x4_sw(const shz_vec4_t* c1,
                                                  const shz_vec4_t* c2,
                                                  const shz_vec4_t* c3,
                                                  const shz_vec4_t* c4) SHZ_NOEXCEPT {
-    shz_xmtrx__t* xmtrx_state_ = shz_xmtrx_state_();
+    shz_mat4x4_t* xmtrx_state_ = shz_xmtrx_state_();
     xmtrx_state_->col[0] = *c1;
     xmtrx_state_->col[1] = *c2;
     xmtrx_state_->col[2] = *c3;
@@ -242,7 +196,7 @@ SHZ_FORCE_INLINE void shz_xmtrx_load_rows_4x4_sw(const shz_vec4_t* r1,
                                                  const shz_vec4_t* r2,
                                                  const shz_vec4_t* r3,
                                                  const shz_vec4_t* r4) SHZ_NOEXCEPT {
-    shz_xmtrx__t* xmtrx_state_ = shz_xmtrx_state_();
+    shz_mat4x4_t* xmtrx_state_ = shz_xmtrx_state_();
     xmtrx_state_->col[0] = shz_vec4_init(r1->x, r2->x, r3->x, r4->x);
     xmtrx_state_->col[1] = shz_vec4_init(r1->y, r2->y, r3->y, r4->y);
     xmtrx_state_->col[2] = shz_vec4_init(r1->z, r2->z, r3->z, r4->z);
@@ -250,8 +204,8 @@ SHZ_FORCE_INLINE void shz_xmtrx_load_rows_4x4_sw(const shz_vec4_t* r1,
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_load_transpose_4x4_sw(const shz_mat4x4_t* matrix) SHZ_NOEXCEPT {
-    shz_xmtrx__t* xmtrx_state_ = shz_xmtrx_state_();
-    const shz_vec4_t* c = SHZ_XMTRX_COLS_(matrix);
+    shz_mat4x4_t* xmtrx_state_ = shz_xmtrx_state_();
+    const shz_vec4_t* c = matrix->col;
     xmtrx_state_->col[0] = shz_vec4_init(c[0].x, c[1].x, c[2].x, c[3].x);
     xmtrx_state_->col[1] = shz_vec4_init(c[0].y, c[1].y, c[2].y, c[3].y);
     xmtrx_state_->col[2] = shz_vec4_init(c[0].z, c[1].z, c[2].z, c[3].z);
@@ -259,7 +213,7 @@ SHZ_FORCE_INLINE void shz_xmtrx_load_transpose_4x4_sw(const shz_mat4x4_t* matrix
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_load_transpose_unaligned_4x4_sw(const float matrix[16]) SHZ_NOEXCEPT {
-    shz_xmtrx__t* xmtrx_state_ = shz_xmtrx_state_();
+    shz_mat4x4_t* xmtrx_state_ = shz_xmtrx_state_();
     xmtrx_state_->col[0] = shz_vec4_init(matrix[0], matrix[4], matrix[ 8], matrix[12]);
     xmtrx_state_->col[1] = shz_vec4_init(matrix[1], matrix[5], matrix[ 9], matrix[13]);
     xmtrx_state_->col[2] = shz_vec4_init(matrix[2], matrix[6], matrix[10], matrix[14]);
@@ -267,8 +221,8 @@ SHZ_FORCE_INLINE void shz_xmtrx_load_transpose_unaligned_4x4_sw(const float matr
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_load_3x4_sw(const shz_mat3x4_t* mat) SHZ_NOEXCEPT {
-    shz_xmtrx__t* xmtrx_state_ = shz_xmtrx_state_();
-    const shz_vec3_t* c = SHZ_XMTRX_V3S_(mat);
+    shz_mat4x4_t* xmtrx_state_ = shz_xmtrx_state_();
+    const shz_vec3_t* c = mat->col;
     xmtrx_state_->col[0] = shz_vec4_init(c[0].x, c[0].y, c[0].z, 0.0f);
     xmtrx_state_->col[1] = shz_vec4_init(c[1].x, c[1].y, c[1].z, 0.0f);
     xmtrx_state_->col[2] = shz_vec4_init(c[2].x, c[2].y, c[2].z, 0.0f);
@@ -276,8 +230,8 @@ SHZ_FORCE_INLINE void shz_xmtrx_load_3x4_sw(const shz_mat3x4_t* mat) SHZ_NOEXCEP
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_load_transpose_3x4_sw(const shz_mat3x4_t* matrix) SHZ_NOEXCEPT {
-    shz_xmtrx__t* xmtrx_state_ = shz_xmtrx_state_();
-    const float* m = SHZ_XMTRX_ELEMS_(matrix);
+    shz_mat4x4_t* xmtrx_state_ = shz_xmtrx_state_();
+    const float* m = matrix->elem;
     xmtrx_state_->col[0] = shz_vec4_init(m[0], m[4], m[ 8], 0.0f);
     xmtrx_state_->col[1] = shz_vec4_init(m[1], m[5], m[ 9], 0.0f);
     xmtrx_state_->col[2] = shz_vec4_init(m[2], m[6], m[10], 0.0f);
@@ -287,7 +241,7 @@ SHZ_FORCE_INLINE void shz_xmtrx_load_transpose_3x4_sw(const shz_mat3x4_t* matrix
 SHZ_FORCE_INLINE void shz_xmtrx_load_cols_4x3_sw(const shz_vec4_t* c1,
                                                  const shz_vec4_t* c2,
                                                  const shz_vec4_t* c3) SHZ_NOEXCEPT {
-    shz_xmtrx__t* xmtrx_state_ = shz_xmtrx_state_();
+    shz_mat4x4_t* xmtrx_state_ = shz_xmtrx_state_();
     xmtrx_state_->col[0] = *c1;
     xmtrx_state_->col[1] = *c2;
     xmtrx_state_->col[2] = *c3;
@@ -297,7 +251,7 @@ SHZ_FORCE_INLINE void shz_xmtrx_load_cols_4x3_sw(const shz_vec4_t* c1,
 SHZ_FORCE_INLINE void shz_xmtrx_load_rows_3x4_sw(const shz_vec4_t* r1,
                                                  const shz_vec4_t* r2,
                                                  const shz_vec4_t* r3) SHZ_NOEXCEPT {
-    shz_xmtrx__t* xmtrx_state_ = shz_xmtrx_state_();
+    shz_mat4x4_t* xmtrx_state_ = shz_xmtrx_state_();
     xmtrx_state_->col[0] = shz_vec4_init(r1->x, r2->x, r3->x, 0.0f);
     xmtrx_state_->col[1] = shz_vec4_init(r1->y, r2->y, r3->y, 0.0f);
     xmtrx_state_->col[2] = shz_vec4_init(r1->z, r2->z, r3->z, 0.0f);
@@ -308,7 +262,7 @@ SHZ_FORCE_INLINE void shz_xmtrx_load_cols_3x4_sw(const shz_vec3_t* c1,
                                                  const shz_vec3_t* c2,
                                                  const shz_vec3_t* c3,
                                                  const shz_vec3_t* c4) SHZ_NOEXCEPT {
-    shz_xmtrx__t* xmtrx_state_ = shz_xmtrx_state_();
+    shz_mat4x4_t* xmtrx_state_ = shz_xmtrx_state_();
     xmtrx_state_->col[0] = shz_vec3_vec4(*c1, 0.0f);
     xmtrx_state_->col[1] = shz_vec3_vec4(*c2, 0.0f);
     xmtrx_state_->col[2] = shz_vec3_vec4(*c3, 0.0f);
@@ -316,8 +270,8 @@ SHZ_FORCE_INLINE void shz_xmtrx_load_cols_3x4_sw(const shz_vec3_t* c1,
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_load_3x3_sw(const shz_mat3x3_t* matrix) SHZ_NOEXCEPT {
-    shz_xmtrx__t* xmtrx_state_ = shz_xmtrx_state_();
-    const shz_vec3_t* c = SHZ_XMTRX_V3S_(matrix);
+    shz_mat4x4_t* xmtrx_state_ = shz_xmtrx_state_();
+    const shz_vec3_t* c = matrix->col;
     xmtrx_state_->col[0] = shz_vec4_init(c[0].x, c[0].y, c[0].z, 0.0f);
     xmtrx_state_->col[1] = shz_vec4_init(c[1].x, c[1].y, c[1].z, 0.0f);
     xmtrx_state_->col[2] = shz_vec4_init(c[2].x, c[2].y, c[2].z, 0.0f);
@@ -325,7 +279,7 @@ SHZ_FORCE_INLINE void shz_xmtrx_load_3x3_sw(const shz_mat3x3_t* matrix) SHZ_NOEX
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_load_transpose_3x3_sw(const shz_mat3x3_t* mat) SHZ_NOEXCEPT {
-    shz_xmtrx__t* xmtrx_state_ = shz_xmtrx_state_();
+    shz_mat4x4_t* xmtrx_state_ = shz_xmtrx_state_();
     shz_alias_float_t* matrix = (shz_alias_float_t*)mat;
     xmtrx_state_->col[0] = shz_vec4_init(matrix[0], matrix[3], matrix[6], 0.0f);
     xmtrx_state_->col[1] = shz_vec4_init(matrix[1], matrix[4], matrix[7], 0.0f);
@@ -334,8 +288,8 @@ SHZ_FORCE_INLINE void shz_xmtrx_load_transpose_3x3_sw(const shz_mat3x3_t* mat) S
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_load_2x2_sw(const shz_mat2x2_t* matrix) SHZ_NOEXCEPT {
-    shz_xmtrx__t* xmtrx_state_ = shz_xmtrx_state_();
-    const shz_vec2_t* c = SHZ_XMTRX_V2S_(matrix);
+    shz_mat4x4_t* xmtrx_state_ = shz_xmtrx_state_();
+    const shz_vec2_t* c = matrix->col;
     xmtrx_state_->col[0] = shz_vec4_init(c[0].x, c[0].y, 0.0f, 0.0f);
     xmtrx_state_->col[1] = shz_vec4_init(c[1].x, c[1].y, 0.0f, 0.0f);
     xmtrx_state_->col[2] = shz_vec4_init(0.0f, 0.0f, 1.0f, 0.0f);
@@ -345,8 +299,8 @@ SHZ_FORCE_INLINE void shz_xmtrx_load_2x2_sw(const shz_mat2x2_t* matrix) SHZ_NOEX
 /* ========== Storing ========== */
 
 SHZ_FORCE_INLINE void shz_xmtrx_store_4x4_sw(shz_mat4x4_t* matrix) SHZ_NOEXCEPT {
-    shz_xmtrx__t* xmtrx_state_ = shz_xmtrx_state_();
-    shz_vec4_t* cols = SHZ_XMTRX_MCOLS_(matrix);
+    shz_mat4x4_t* xmtrx_state_ = shz_xmtrx_state_();
+    shz_vec4_t* cols = matrix->col;
     cols[0] = xmtrx_state_->col[0];
     cols[1] = xmtrx_state_->col[1];
     cols[2] = xmtrx_state_->col[2];
@@ -362,7 +316,7 @@ SHZ_FORCE_INLINE void shz_xmtrx_store_unaligned_4x4_sw(float matrix[16]) SHZ_NOE
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_store_transpose_4x4_sw(shz_mat4x4_t* matrix) SHZ_NOEXCEPT {
-    shz_vec4_t* d = SHZ_XMTRX_MCOLS_(matrix);
+    shz_vec4_t* d = matrix->col;
     const shz_vec4_t* s = shz_xmtrx_state_()->col;
     d[0] = shz_vec4_init(s[0].x, s[1].x, s[2].x, s[3].x);
     d[1] = shz_vec4_init(s[0].y, s[1].y, s[2].y, s[3].y);
@@ -379,8 +333,8 @@ SHZ_FORCE_INLINE void shz_xmtrx_store_transpose_unaligned_4x4_sw(float matrix[16
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_store_3x4_sw(shz_mat3x4_t* mat) SHZ_NOEXCEPT {
-    shz_xmtrx__t* xmtrx_state_ = shz_xmtrx_state_();
-    shz_vec3_t* d = SHZ_XMTRX_MV3S_(mat);
+    shz_mat4x4_t* xmtrx_state_ = shz_xmtrx_state_();
+    shz_vec3_t* d = mat->col;
     d[0] = xmtrx_state_->col[0].xyz;
     d[1] = xmtrx_state_->col[1].xyz;
     d[2] = xmtrx_state_->col[2].xyz;
@@ -388,7 +342,7 @@ SHZ_FORCE_INLINE void shz_xmtrx_store_3x4_sw(shz_mat3x4_t* mat) SHZ_NOEXCEPT {
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_store_transpose_3x4_sw(shz_mat3x4_t* matrix) SHZ_NOEXCEPT {
-    float* d = SHZ_XMTRX_MELEMS_(matrix);
+    float* d = matrix->elem;
     const shz_vec4_t* s = shz_xmtrx_state_()->col;
     d[0] = s[0].x; d[1] = s[1].x; d[ 2] = s[2].x; d[ 3] = s[3].x;
     d[4] = s[0].y; d[5] = s[1].y; d[ 6] = s[2].y; d[ 7] = s[3].y;
@@ -396,15 +350,15 @@ SHZ_FORCE_INLINE void shz_xmtrx_store_transpose_3x4_sw(shz_mat3x4_t* matrix) SHZ
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_store_3x3_sw(shz_mat3x3_t* matrix) SHZ_NOEXCEPT {
-    shz_xmtrx__t* xmtrx_state_ = shz_xmtrx_state_();
-    shz_vec3_t* d = SHZ_XMTRX_MV3S_(matrix);
+    shz_mat4x4_t* xmtrx_state_ = shz_xmtrx_state_();
+    shz_vec3_t* d = matrix->col;
     d[0] = xmtrx_state_->col[0].xyz;
     d[1] = xmtrx_state_->col[1].xyz;
     d[2] = xmtrx_state_->col[2].xyz;
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_store_transpose_3x3_sw(shz_mat3x3_t* matrix) SHZ_NOEXCEPT {
-    shz_vec3_t* d = SHZ_XMTRX_MV3S_(matrix);
+    shz_vec3_t* d = matrix->col;
     const shz_vec4_t* s = shz_xmtrx_state_()->col;
     d[0] = shz_vec3_init(s[0].x, s[1].x, s[2].x);
     d[1] = shz_vec3_init(s[0].y, s[1].y, s[2].y);
@@ -412,8 +366,8 @@ SHZ_FORCE_INLINE void shz_xmtrx_store_transpose_3x3_sw(shz_mat3x3_t* matrix) SHZ
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_store_2x2_sw(shz_mat2x2_t* matrix) SHZ_NOEXCEPT {
-    shz_xmtrx__t* xmtrx_state_ = shz_xmtrx_state_();
-    shz_vec2_t* d = SHZ_XMTRX_MV2S_(matrix);
+    shz_mat4x4_t* xmtrx_state_ = shz_xmtrx_state_();
+    shz_vec2_t* d = matrix->col;
     d[0] = xmtrx_state_->col[0].xy;
     d[1] = xmtrx_state_->col[1].xy;
 }
@@ -421,11 +375,7 @@ SHZ_FORCE_INLINE void shz_xmtrx_store_2x2_sw(shz_mat2x2_t* matrix) SHZ_NOEXCEPT 
 /* ========== Initialization ========== */
 
 SHZ_FORCE_INLINE void shz_xmtrx_init_identity_sw(void) SHZ_NOEXCEPT {
-    shz_xmtrx__t* xmtrx_state_ = shz_xmtrx_state_();
-    xmtrx_state_->col[0] = shz_vec4_init(1.0f, 0.0f, 0.0f, 0.0f);
-    xmtrx_state_->col[1] = shz_vec4_init(0.0f, 1.0f, 0.0f, 0.0f);
-    xmtrx_state_->col[2] = shz_vec4_init(0.0f, 0.0f, 1.0f, 0.0f);
-    xmtrx_state_->col[3] = shz_vec4_init(0.0f, 0.0f, 0.0f, 1.0f);
+    shz_mat4x4_init_identity(shz_xmtrx_state_());
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_init_identity_safe_sw(void) SHZ_NOEXCEPT {
@@ -433,31 +383,23 @@ SHZ_FORCE_INLINE void shz_xmtrx_init_identity_safe_sw(void) SHZ_NOEXCEPT {
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_init_zero_sw(void) SHZ_NOEXCEPT {
-    memset(shz_xmtrx_state_(), 0, sizeof(shz_xmtrx__t));
+    shz_mat4x4_init_zero(shz_xmtrx_state_());
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_init_one_sw(void) SHZ_NOEXCEPT {
-    shz_xmtrx__t* xmtrx_state_ = shz_xmtrx_state_();
-    for(int i = 0; i < 16; ++i)
-        xmtrx_state_->elem[i] = 1.0f;
+    shz_mat4x4_init_one(shz_xmtrx_state_());
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_init_fill_sw(float value) SHZ_NOEXCEPT {
-    shz_xmtrx__t* xmtrx_state_ = shz_xmtrx_state_();
-    for(int i = 0; i < 16; ++i)
-        xmtrx_state_->elem[i] = value;
+    shz_mat4x4_init_fill(shz_xmtrx_state_(), value);
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_init_diagonal_sw(float x, float y, float z, float w) SHZ_NOEXCEPT {
-    shz_xmtrx__t* xmtrx_state_ = shz_xmtrx_state_();
-    xmtrx_state_->col[0] = shz_vec4_init(x,    0.0f, 0.0f, 0.0f);
-    xmtrx_state_->col[1] = shz_vec4_init(0.0f, y,    0.0f, 0.0f);
-    xmtrx_state_->col[2] = shz_vec4_init(0.0f, 0.0f, z,    0.0f);
-    xmtrx_state_->col[3] = shz_vec4_init(0.0f, 0.0f, 0.0f, w);
+    shz_mat4x4_init_diagonal(shz_xmtrx_state_(), x, y, z, w);
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_init_upper_triangular_sw(float col1, shz_vec2_t col2, shz_vec3_t col3, shz_vec4_t col4) SHZ_NOEXCEPT {
-    shz_xmtrx__t* xmtrx_state_ = shz_xmtrx_state_();
+    shz_mat4x4_t* xmtrx_state_ = shz_xmtrx_state_();
     xmtrx_state_->col[0] = shz_vec4_init(col1,  0.0f,  0.0f,  0.0f);
     xmtrx_state_->col[1] = shz_vec4_init(col2.x, col2.y, 0.0f, 0.0f);
     xmtrx_state_->col[2] = shz_vec4_init(col3.x, col3.y, col3.z, 0.0f);
@@ -465,7 +407,7 @@ SHZ_FORCE_INLINE void shz_xmtrx_init_upper_triangular_sw(float col1, shz_vec2_t 
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_init_lower_triangular_sw(shz_vec4_t col1, shz_vec3_t col2, shz_vec2_t col3, float col4) SHZ_NOEXCEPT {
-    shz_xmtrx__t* xmtrx_state_ = shz_xmtrx_state_();
+    shz_mat4x4_t* xmtrx_state_ = shz_xmtrx_state_();
     xmtrx_state_->col[0] = col1;
     xmtrx_state_->col[1] = shz_vec4_init(0.0f, col2.x, col2.y, col2.z);
     xmtrx_state_->col[2] = shz_vec4_init(0.0f, 0.0f, col3.x, col3.y);
@@ -477,7 +419,7 @@ SHZ_FORCE_INLINE void shz_xmtrx_init_scale_sw(float x, float y, float z) SHZ_NOE
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_init_translation_sw(float x, float y, float z) SHZ_NOEXCEPT {
-    shz_xmtrx__t* xmtrx_state_ = shz_xmtrx_state_();
+    shz_mat4x4_t* xmtrx_state_ = shz_xmtrx_state_();
     xmtrx_state_->col[0] = shz_vec4_init(1.0f, 0.0f, 0.0f, 0.0f);
     xmtrx_state_->col[1] = shz_vec4_init(0.0f, 1.0f, 0.0f, 0.0f);
     xmtrx_state_->col[2] = shz_vec4_init(0.0f, 0.0f, 1.0f, 0.0f);
@@ -485,7 +427,7 @@ SHZ_FORCE_INLINE void shz_xmtrx_init_translation_sw(float x, float y, float z) S
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_init_rotation_x_sw(float x) SHZ_NOEXCEPT {
-    shz_xmtrx__t* xmtrx_state_ = shz_xmtrx_state_();
+    shz_mat4x4_t* xmtrx_state_ = shz_xmtrx_state_();
     const float s = shz_sinf(x);
     const float c = shz_cosf(x);
     xmtrx_state_->col[0] = shz_vec4_init(1.0f, 0.0f, 0.0f, 0.0f);
@@ -495,7 +437,7 @@ SHZ_FORCE_INLINE void shz_xmtrx_init_rotation_x_sw(float x) SHZ_NOEXCEPT {
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_init_rotation_y_sw(float y) SHZ_NOEXCEPT {
-    shz_xmtrx__t* xmtrx_state_ = shz_xmtrx_state_();
+    shz_mat4x4_t* xmtrx_state_ = shz_xmtrx_state_();
     const float s = shz_sinf(y);
     const float c = shz_cosf(y);
     xmtrx_state_->col[0] = shz_vec4_init(c,    0.0f, -s,   0.0f);
@@ -505,7 +447,7 @@ SHZ_FORCE_INLINE void shz_xmtrx_init_rotation_y_sw(float y) SHZ_NOEXCEPT {
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_init_rotation_z_sw(float z) SHZ_NOEXCEPT {
-    shz_xmtrx__t* xmtrx_state_ = shz_xmtrx_state_();
+    shz_mat4x4_t* xmtrx_state_ = shz_xmtrx_state_();
     const float s = shz_sinf(z);
     const float c = shz_cosf(z);
     xmtrx_state_->col[0] = shz_vec4_init(c,    s,    0.0f, 0.0f);
@@ -515,7 +457,7 @@ SHZ_FORCE_INLINE void shz_xmtrx_init_rotation_z_sw(float z) SHZ_NOEXCEPT {
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_init_rotation_x_u16_sw(uint16_t x) SHZ_NOEXCEPT {
-    shz_xmtrx__t* xmtrx_state_ = shz_xmtrx_state_();
+    shz_mat4x4_t* xmtrx_state_ = shz_xmtrx_state_();
     const shz_sincos_t sc = shz_sincosu16(x);
     const float s = sc.sin;
     const float c = sc.cos;
@@ -526,17 +468,11 @@ SHZ_FORCE_INLINE void shz_xmtrx_init_rotation_x_u16_sw(uint16_t x) SHZ_NOEXCEPT 
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_init_rotation_x_yz_sw(float y, float z) SHZ_NOEXCEPT {
-    shz_xmtrx__t* xmtrx_state_ = shz_xmtrx_state_();
-    const float s = -y;
-    const float c = z;
-    xmtrx_state_->col[0] = shz_vec4_init(1.0f, 0.0f, 0.0f, 0.0f);
-    xmtrx_state_->col[1] = shz_vec4_init(0.0f, c,    s,    0.0f);
-    xmtrx_state_->col[2] = shz_vec4_init(0.0f, -s,   c,    0.0f);
-    xmtrx_state_->col[3] = shz_vec4_init(0.0f, 0.0f, 0.0f, 1.0f);
+    shz_mat4x4_init_rotation_x_yz(shz_xmtrx_state_(), y, z);
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_init_rotation_y_u16_sw(uint16_t y) SHZ_NOEXCEPT {
-    shz_xmtrx__t* xmtrx_state_ = shz_xmtrx_state_();
+    shz_mat4x4_t* xmtrx_state_ = shz_xmtrx_state_();
     const shz_sincos_t sc = shz_sincosu16(y);
     const float s = sc.sin;
     const float c = sc.cos;
@@ -547,17 +483,11 @@ SHZ_FORCE_INLINE void shz_xmtrx_init_rotation_y_u16_sw(uint16_t y) SHZ_NOEXCEPT 
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_init_rotation_y_xz_sw(float x, float z) SHZ_NOEXCEPT {
-    shz_xmtrx__t* xmtrx_state_ = shz_xmtrx_state_();
-    const float s = x;
-    const float c = z;
-    xmtrx_state_->col[0] = shz_vec4_init(c,    0.0f, -s,   0.0f);
-    xmtrx_state_->col[1] = shz_vec4_init(0.0f, 1.0f, 0.0f, 0.0f);
-    xmtrx_state_->col[2] = shz_vec4_init(s,    0.0f, c,    0.0f);
-    xmtrx_state_->col[3] = shz_vec4_init(0.0f, 0.0f, 0.0f, 1.0f);
+    shz_mat4x4_init_rotation_y_xz(shz_xmtrx_state_(), x, z);
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_init_rotation_z_u16_sw(uint16_t z) SHZ_NOEXCEPT {
-    shz_xmtrx__t* xmtrx_state_ = shz_xmtrx_state_();
+    shz_mat4x4_t* xmtrx_state_ = shz_xmtrx_state_();
     const shz_sincos_t sc = shz_sincosu16(z);
     const float s = sc.sin;
     const float c = sc.cos;
@@ -568,17 +498,11 @@ SHZ_FORCE_INLINE void shz_xmtrx_init_rotation_z_u16_sw(uint16_t z) SHZ_NOEXCEPT 
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_init_rotation_z_xy_sw(float x, float y) SHZ_NOEXCEPT {
-    shz_xmtrx__t* xmtrx_state_ = shz_xmtrx_state_();
-    const float s = y;
-    const float c = x;
-    xmtrx_state_->col[0] = shz_vec4_init(c,    s,    0.0f, 0.0f);
-    xmtrx_state_->col[1] = shz_vec4_init(-s,   c,    0.0f, 0.0f);
-    xmtrx_state_->col[2] = shz_vec4_init(0.0f, 0.0f, 1.0f, 0.0f);
-    xmtrx_state_->col[3] = shz_vec4_init(0.0f, 0.0f, 0.0f, 1.0f);
+    shz_mat4x4_init_rotation_z_xy(shz_xmtrx_state_(), x, y);
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_init_rotation_sw(float angle, float xAxis, float yAxis, float zAxis) SHZ_NOEXCEPT {
-    shz_xmtrx__t* xmtrx_state_ = shz_xmtrx_state_();
+    shz_mat4x4_t* xmtrx_state_ = shz_xmtrx_state_();
     float len2 = xAxis * xAxis + yAxis * yAxis + zAxis * zAxis;
     float inv_len = shz_inv_sqrtf(len2);
     xAxis *= inv_len;
@@ -605,7 +529,7 @@ SHZ_FORCE_INLINE void shz_xmtrx_init_rotation_dir_sw(float angle, float x, float
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_init_symmetric_skew_sw(float x, float y, float z) SHZ_NOEXCEPT {
-    shz_xmtrx__t* xmtrx_state_ = shz_xmtrx_state_();
+    shz_mat4x4_t* xmtrx_state_ = shz_xmtrx_state_();
     xmtrx_state_->col[0] = shz_vec4_init(0.0f, -z,    y,   0.0f);
     xmtrx_state_->col[1] = shz_vec4_init(z,    0.0f, -x,   0.0f);
     xmtrx_state_->col[2] = shz_vec4_init(-y,   x,    0.0f, 0.0f);
@@ -613,7 +537,7 @@ SHZ_FORCE_INLINE void shz_xmtrx_init_symmetric_skew_sw(float x, float y, float z
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_init_outer_product_sw(shz_vec4_t a, shz_vec4_t b) SHZ_NOEXCEPT {
-    shz_xmtrx__t* xmtrx_state_ = shz_xmtrx_state_();
+    shz_mat4x4_t* xmtrx_state_ = shz_xmtrx_state_();
     xmtrx_state_->col[0] = shz_vec4_init(a.x * b.x, a.y * b.x, a.z * b.x, a.w * b.x);
     xmtrx_state_->col[1] = shz_vec4_init(a.x * b.y, a.y * b.y, a.z * b.y, a.w * b.y);
     xmtrx_state_->col[2] = shz_vec4_init(a.x * b.z, a.y * b.z, a.z * b.z, a.w * b.z);
@@ -621,7 +545,7 @@ SHZ_FORCE_INLINE void shz_xmtrx_init_outer_product_sw(shz_vec4_t a, shz_vec4_t b
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_init_permutation_wxyz_sw(void) SHZ_NOEXCEPT {
-    shz_xmtrx__t* xmtrx_state_ = shz_xmtrx_state_();
+    shz_mat4x4_t* xmtrx_state_ = shz_xmtrx_state_();
     xmtrx_state_->col[0] = shz_vec4_init(0.0f, 1.0f, 0.0f, 0.0f);
     xmtrx_state_->col[1] = shz_vec4_init(0.0f, 0.0f, 1.0f, 0.0f);
     xmtrx_state_->col[2] = shz_vec4_init(0.0f, 0.0f, 0.0f, 1.0f);
@@ -629,7 +553,7 @@ SHZ_FORCE_INLINE void shz_xmtrx_init_permutation_wxyz_sw(void) SHZ_NOEXCEPT {
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_init_permutation_yzwx_sw(void) SHZ_NOEXCEPT {
-    shz_xmtrx__t* xmtrx_state_ = shz_xmtrx_state_();
+    shz_mat4x4_t* xmtrx_state_ = shz_xmtrx_state_();
     xmtrx_state_->col[0] = shz_vec4_init(0.0f, 0.0f, 0.0f, 1.0f);
     xmtrx_state_->col[1] = shz_vec4_init(1.0f, 0.0f, 0.0f, 0.0f);
     xmtrx_state_->col[2] = shz_vec4_init(0.0f, 1.0f, 0.0f, 0.0f);
@@ -637,7 +561,7 @@ SHZ_FORCE_INLINE void shz_xmtrx_init_permutation_yzwx_sw(void) SHZ_NOEXCEPT {
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_init_permutation_wzyx_sw(void) SHZ_NOEXCEPT {
-    shz_xmtrx__t* xmtrx_state_ = shz_xmtrx_state_();
+    shz_mat4x4_t* xmtrx_state_ = shz_xmtrx_state_();
     xmtrx_state_->col[0] = shz_vec4_init(0.0f, 0.0f, 0.0f, 1.0f);
     xmtrx_state_->col[1] = shz_vec4_init(0.0f, 0.0f, 1.0f, 0.0f);
     xmtrx_state_->col[2] = shz_vec4_init(0.0f, 1.0f, 0.0f, 0.0f);
@@ -645,7 +569,7 @@ SHZ_FORCE_INLINE void shz_xmtrx_init_permutation_wzyx_sw(void) SHZ_NOEXCEPT {
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_init_screen_sw(float width, float height) SHZ_NOEXCEPT {
-    shz_xmtrx__t* xmtrx_state_ = shz_xmtrx_state_();
+    shz_mat4x4_t* xmtrx_state_ = shz_xmtrx_state_();
     const float hw = width * 0.5f;
     const float hh = height * 0.5f;
     xmtrx_state_->col[0] = shz_vec4_init(hw,   0.0f, 0.0f, 0.0f);
@@ -657,7 +581,7 @@ SHZ_FORCE_INLINE void shz_xmtrx_init_screen_sw(float width, float height) SHZ_NO
 /* ========== Apply Operations ========== */
 
 SHZ_FORCE_INLINE void shz_xmtrx_apply_4x4_sw(const shz_mat4x4_t* matrix) SHZ_NOEXCEPT {
-    shz_xmtrx_mul4x4_cols_(SHZ_XMTRX_COLS_(matrix));
+    shz_xmtrx_mul4x4_cols_(matrix->col);
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_apply_aligned4_4x4_sw(const float matrix[16]) SHZ_NOEXCEPT {
@@ -665,7 +589,7 @@ SHZ_FORCE_INLINE void shz_xmtrx_apply_aligned4_4x4_sw(const float matrix[16]) SH
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_apply_transpose_4x4_sw(const shz_mat4x4_t* matrix) SHZ_NOEXCEPT {
-    const shz_vec4_t* c = SHZ_XMTRX_COLS_(matrix);
+    const shz_vec4_t* c = matrix->col;
     shz_vec4_t transposed[4];
     transposed[0] = shz_vec4_init(c[0].x, c[1].x, c[2].x, c[3].x);
     transposed[1] = shz_vec4_init(c[0].y, c[1].y, c[2].y, c[3].y);
@@ -684,7 +608,7 @@ SHZ_FORCE_INLINE void shz_xmtrx_apply_transpose_unaligned_4x4_sw(const float mat
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_apply_reverse_4x4_sw(const shz_mat4x4_t* matrix) SHZ_NOEXCEPT {
-    shz_xmtrx_rmul4x4_cols_(SHZ_XMTRX_COLS_(matrix));
+    shz_xmtrx_rmul4x4_cols_(matrix->col);
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_apply_reverse_aligned4_4x4_sw(const float matrix[16]) SHZ_NOEXCEPT {
@@ -692,7 +616,7 @@ SHZ_FORCE_INLINE void shz_xmtrx_apply_reverse_aligned4_4x4_sw(const float matrix
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_apply_reverse_transpose_4x4_sw(const shz_mat4x4_t* matrix) SHZ_NOEXCEPT {
-    const shz_vec4_t* c = SHZ_XMTRX_COLS_(matrix);
+    const shz_vec4_t* c = matrix->col;
     shz_vec4_t transposed[4];
     transposed[0] = shz_vec4_init(c[0].x, c[1].x, c[2].x, c[3].x);
     transposed[1] = shz_vec4_init(c[0].y, c[1].y, c[2].y, c[3].y);
@@ -711,7 +635,7 @@ SHZ_FORCE_INLINE void shz_xmtrx_apply_reverse_transpose_aligned4_4x4_sw(const fl
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_apply_3x4_sw(const shz_mat3x4_t* mat) SHZ_NOEXCEPT {
-    const shz_vec3_t* c = SHZ_XMTRX_V3S_(mat);
+    const shz_vec3_t* c = mat->col;
     shz_vec4_t m[4];
     m[0] = shz_vec4_init(c[0].x, c[0].y, c[0].z, 0.0f);
     m[1] = shz_vec4_init(c[1].x, c[1].y, c[1].z, 0.0f);
@@ -721,7 +645,7 @@ SHZ_FORCE_INLINE void shz_xmtrx_apply_3x4_sw(const shz_mat3x4_t* mat) SHZ_NOEXCE
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_apply_transpose_3x4_sw(const shz_mat3x4_t* mat) SHZ_NOEXCEPT {
-    const float* m = SHZ_XMTRX_ELEMS_(mat);
+    const float* m = mat->elem;
     shz_vec4_t t[4];
     t[0] = shz_vec4_init(m[0], m[4], m[ 8], 0.0f);
     t[1] = shz_vec4_init(m[1], m[5], m[ 9], 0.0f);
@@ -731,7 +655,7 @@ SHZ_FORCE_INLINE void shz_xmtrx_apply_transpose_3x4_sw(const shz_mat3x4_t* mat) 
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_apply_reverse_3x4_sw(const shz_mat3x4_t* mat) SHZ_NOEXCEPT {
-    const shz_vec3_t* c = SHZ_XMTRX_V3S_(mat);
+    const shz_vec3_t* c = mat->col;
     shz_vec4_t m[4];
     m[0] = shz_vec4_init(c[0].x, c[0].y, c[0].z, 0.0f);
     m[1] = shz_vec4_init(c[1].x, c[1].y, c[1].z, 0.0f);
@@ -741,7 +665,7 @@ SHZ_FORCE_INLINE void shz_xmtrx_apply_reverse_3x4_sw(const shz_mat3x4_t* mat) SH
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_apply_reverse_transpose_3x4_sw(const shz_mat3x4_t* mat) SHZ_NOEXCEPT {
-    const float* m = SHZ_XMTRX_ELEMS_(mat);
+    const float* m = mat->elem;
     shz_vec4_t t[4];
     t[0] = shz_vec4_init(m[0], m[4], m[ 8], 0.0f);
     t[1] = shz_vec4_init(m[1], m[5], m[ 9], 0.0f);
@@ -751,7 +675,7 @@ SHZ_FORCE_INLINE void shz_xmtrx_apply_reverse_transpose_3x4_sw(const shz_mat3x4_
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_apply_3x3_sw(const shz_mat3x3_t* matrix) SHZ_NOEXCEPT {
-    const shz_vec3_t* c = SHZ_XMTRX_V3S_(matrix);
+    const shz_vec3_t* c = matrix->col;
     shz_vec4_t m[4];
     m[0] = shz_vec4_init(c[0].x, c[0].y, c[0].z, 0.0f);
     m[1] = shz_vec4_init(c[1].x, c[1].y, c[1].z, 0.0f);
@@ -761,7 +685,7 @@ SHZ_FORCE_INLINE void shz_xmtrx_apply_3x3_sw(const shz_mat3x3_t* matrix) SHZ_NOE
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_apply_transpose_3x3_sw(const shz_mat3x3_t* matrix) SHZ_NOEXCEPT {
-    const shz_vec3_t* c = SHZ_XMTRX_V3S_(matrix);
+    const shz_vec3_t* c = matrix->col;
     shz_vec4_t m[4];
     m[0] = shz_vec4_init(c[0].x, c[1].x, c[2].x, 0.0f);
     m[1] = shz_vec4_init(c[0].y, c[1].y, c[2].y, 0.0f);
@@ -771,8 +695,8 @@ SHZ_FORCE_INLINE void shz_xmtrx_apply_transpose_3x3_sw(const shz_mat3x3_t* matri
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_apply_2x2_sw(const shz_mat2x2_t* matrix) SHZ_NOEXCEPT {
-    shz_xmtrx__t* xmtrx_state_ = shz_xmtrx_state_();
-    const shz_vec2_t* c = SHZ_XMTRX_V2S_(matrix);
+    shz_mat4x4_t* xmtrx_state_ = shz_xmtrx_state_();
+    const shz_vec2_t* c = matrix->col;
     shz_vec4_t m[4];
     m[0] = shz_vec4_init(c[0].x, c[0].y, 0.0f, 0.0f);
     m[1] = shz_vec4_init(c[1].x, c[1].y, 0.0f, 0.0f);
@@ -786,54 +710,27 @@ SHZ_FORCE_INLINE void shz_xmtrx_apply_2x2_sw(const shz_mat2x2_t* matrix) SHZ_NOE
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_set_translation_sw(float x, float y, float z) SHZ_NOEXCEPT {
-    shz_xmtrx__t* xmtrx_state_ = shz_xmtrx_state_();
-    xmtrx_state_->col[3].x = x;
-    xmtrx_state_->col[3].y = y;
-    xmtrx_state_->col[3].z = z;
+    shz_mat4x4_set_translation(shz_xmtrx_state_(), x, y, z);
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_set_scale_sw(float x, float y, float z) SHZ_NOEXCEPT {
-    shz_xmtrx__t* xmtrx_state_ = shz_xmtrx_state_();
-    xmtrx_state_->col[0].xyz = shz_vec3_init(x,    0.0f, 0.0f);
-    xmtrx_state_->col[1].xyz = shz_vec3_init(0.0f, y,    0.0f);
-    xmtrx_state_->col[2].xyz = shz_vec3_init(0.0f, 0.0f, z   );
+    shz_mat4x4_set_scale(shz_xmtrx_state_(), x, y, z);
 }
 
 SHZ_FORCE_INLINE shz_vec3_t shz_xmtrx_get_translation_sw(void) SHZ_NOEXCEPT {
-    shz_xmtrx__t* xmtrx_state_ = shz_xmtrx_state_();
-    return shz_vec3_init(xmtrx_state_->col[3].x,
-                         xmtrx_state_->col[3].y,
-                         xmtrx_state_->col[3].z);
+    return shz_mat4x4_get_translation(shz_xmtrx_state_());
 }
 
 SHZ_FORCE_INLINE shz_vec3_t shz_xmtrx_get_scale_sw(void) SHZ_NOEXCEPT {
-    shz_xmtrx__t* xmtrx_state_ = shz_xmtrx_state_();
-
-    return shz_vec3_init(shz_sqrtf(shz_vec3_magnitude_sqr(xmtrx_state_->col[0].xyz)),
-                         shz_sqrtf(shz_vec3_magnitude_sqr(xmtrx_state_->col[1].xyz)),
-                         shz_sqrtf(shz_vec3_magnitude_sqr(xmtrx_state_->col[2].xyz)));
+    return shz_mat4x4_get_scale(shz_xmtrx_state_());
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_add_translation_sw(float x, float y, float z) SHZ_NOEXCEPT {
-    shz_xmtrx__t* xmtrx_state_ = shz_xmtrx_state_();
-    xmtrx_state_->col[3].x += x;
-    xmtrx_state_->col[3].y += y;
-    xmtrx_state_->col[3].z += z;
+    shz_mat4x4_add_translation(shz_xmtrx_state_(), x, y, z);
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_scale_3x3_sw(float x, float y, float z) SHZ_NOEXCEPT {
-    shz_xmtrx__t* xmtrx_state_ = shz_xmtrx_state_();
-    xmtrx_state_->col[0].x *= x;
-    xmtrx_state_->col[0].y *= x;
-    xmtrx_state_->col[0].z *= x;
-
-    xmtrx_state_->col[1].x *= y;
-    xmtrx_state_->col[1].y *= y;
-    xmtrx_state_->col[1].z *= y;
-
-    xmtrx_state_->col[2].x *= z;
-    xmtrx_state_->col[2].y *= z;
-    xmtrx_state_->col[2].z *= z;
+    shz_mat4x4_scale_3x3(shz_xmtrx_state_(), x, y, z);
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_rotate_quat_sw(shz_quat_t q) SHZ_NOEXCEPT {
@@ -980,7 +877,7 @@ SHZ_FORCE_INLINE void shz_xmtrx_permute_wzyx_sw(void) SHZ_NOEXCEPT {
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_apply_self_sw(void) SHZ_NOEXCEPT {
-    shz_xmtrx__t* xmtrx_state_ = shz_xmtrx_state_();
+    shz_mat4x4_t* xmtrx_state_ = shz_xmtrx_state_();
     shz_vec4_t copy[4];
     copy[0] = xmtrx_state_->col[0];
     copy[1] = xmtrx_state_->col[1];
@@ -992,21 +889,11 @@ SHZ_FORCE_INLINE void shz_xmtrx_apply_self_sw(void) SHZ_NOEXCEPT {
 /* ========== GL-style API ========== */
 
 SHZ_FORCE_INLINE void shz_xmtrx_translate_sw(float x, float y, float z) SHZ_NOEXCEPT {
-    shz_vec4_t t[4];
-    t[0] = shz_vec4_init(1.0f, 0.0f, 0.0f, 0.0f);
-    t[1] = shz_vec4_init(0.0f, 1.0f, 0.0f, 0.0f);
-    t[2] = shz_vec4_init(0.0f, 0.0f, 1.0f, 0.0f);
-    t[3] = shz_vec4_init(x,    y,    z,    1.0f);
-    shz_xmtrx_mul4x4_cols_(t);
+    shz_mat4x4_translate(shz_xmtrx_state_(), x, y, z);
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_scale_sw(float x, float y, float z) SHZ_NOEXCEPT {
-    shz_vec4_t s[4];
-    s[0] = shz_vec4_init(x,    0.0f, 0.0f, 0.0f);
-    s[1] = shz_vec4_init(0.0f, y,    0.0f, 0.0f);
-    s[2] = shz_vec4_init(0.0f, 0.0f, z,    0.0f);
-    s[3] = shz_vec4_init(0.0f, 0.0f, 0.0f, 1.0f);
-    shz_xmtrx_mul4x4_cols_(s);
+    shz_mat4x4_scale(shz_xmtrx_state_(), x, y, z);
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_rotate_x_sw(float radians) SHZ_NOEXCEPT {
@@ -1193,13 +1080,10 @@ SHZ_FORCE_INLINE void shz_xmtrx_load_apply_3x4_sw(const shz_mat3x4_t* matrix1,
 
 SHZ_INLINE void shz_xmtrx_apply_store_4x4_sw(shz_mat4x4_t* out,
                                              const shz_mat4x4_t* in) SHZ_NOEXCEPT {
-          struct shz_xmtrx_* o = (      struct shz_xmtrx_*)out;
-    const struct shz_xmtrx_* i = (const struct shz_xmtrx_*)in;
-
-    o->col[0] = shz_xmtrx_ftrv_(i->col[0]);
-    o->col[1] = shz_xmtrx_ftrv_(i->col[1]);
-    o->col[2] = shz_xmtrx_ftrv_(i->col[2]);
-    o->col[3] = shz_xmtrx_ftrv_(i->col[3]);
+    out->col[0] = shz_xmtrx_ftrv_(in->col[0]);
+    out->col[1] = shz_xmtrx_ftrv_(in->col[1]);
+    out->col[2] = shz_xmtrx_ftrv_(in->col[2]);
+    out->col[3] = shz_xmtrx_ftrv_(in->col[3]);
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_apply_store_aligned4_4x4_sw(float out[16], const float in[16]) SHZ_NOEXCEPT {
@@ -1224,21 +1108,21 @@ SHZ_FORCE_INLINE void shz_xmtrx_load_apply_store_unaligned_4x4_sw(float out[16],
 /* ========== Miscellaneous ========== */
 
 SHZ_FORCE_INLINE void shz_xmtrx_add_4x4_sw(const shz_mat4x4_t* mat) SHZ_NOEXCEPT {
-    shz_xmtrx__t* xmtrx_state_ = shz_xmtrx_state_();
-    const float* e = SHZ_XMTRX_ELEMS_(mat);
+    shz_mat4x4_t* xmtrx_state_ = shz_xmtrx_state_();
+    const float* e = mat->elem;
     for(int i = 0; i < 16; ++i)
         xmtrx_state_->elem[i] += e[i];
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_sub_4x4_sw(const shz_mat4x4_t* mat) SHZ_NOEXCEPT {
-    shz_xmtrx__t* xmtrx_state_ = shz_xmtrx_state_();
-    const float* e = SHZ_XMTRX_ELEMS_(mat);
+    shz_mat4x4_t* xmtrx_state_ = shz_xmtrx_state_();
+    const float* e = mat->elem;
     for(int i = 0; i < 16; ++i)
         xmtrx_state_->elem[i] -= e[i];
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_add_symmetric_skew_sw(float x, float y, float z) SHZ_NOEXCEPT {
-    shz_xmtrx__t* xmtrx_state_ = shz_xmtrx_state_();
+    shz_mat4x4_t* xmtrx_state_ = shz_xmtrx_state_();
     xmtrx_state_->col[0].y += z;
     xmtrx_state_->col[0].z -= y;
     xmtrx_state_->col[1].x -= z;
@@ -1248,7 +1132,7 @@ SHZ_FORCE_INLINE void shz_xmtrx_add_symmetric_skew_sw(float x, float y, float z)
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_add_diagonal_sw(float x, float y, float z, float w) SHZ_NOEXCEPT {
-    shz_xmtrx__t* xmtrx_state_ = shz_xmtrx_state_();
+    shz_mat4x4_t* xmtrx_state_ = shz_xmtrx_state_();
     xmtrx_state_->col[0].x += x;
     xmtrx_state_->col[1].y += y;
     xmtrx_state_->col[2].z += z;
@@ -1256,7 +1140,7 @@ SHZ_FORCE_INLINE void shz_xmtrx_add_diagonal_sw(float x, float y, float z, float
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_transpose_sw(void) SHZ_NOEXCEPT {
-    shz_xmtrx__t* xmtrx_state_ = shz_xmtrx_state_();
+    shz_mat4x4_t* xmtrx_state_ = shz_xmtrx_state_();
     float tmp;
     tmp = xmtrx_state_->col[0].y; xmtrx_state_->col[0].y = xmtrx_state_->col[1].x; xmtrx_state_->col[1].x = tmp;
     tmp = xmtrx_state_->col[0].z; xmtrx_state_->col[0].z = xmtrx_state_->col[2].x; xmtrx_state_->col[2].x = tmp;
@@ -1267,13 +1151,13 @@ SHZ_FORCE_INLINE void shz_xmtrx_transpose_sw(void) SHZ_NOEXCEPT {
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_negate_sw(void) SHZ_NOEXCEPT {
-    shz_xmtrx__t* xmtrx_state_ = shz_xmtrx_state_();
+    shz_mat4x4_t* xmtrx_state_ = shz_xmtrx_state_();
     for(int i = 0; i < 16; ++i)
         xmtrx_state_->elem[i] = -xmtrx_state_->elem[i];
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_abs_sw(void) SHZ_NOEXCEPT {
-    shz_xmtrx__t* xmtrx_state_ = shz_xmtrx_state_();
+    shz_mat4x4_t* xmtrx_state_ = shz_xmtrx_state_();
     for(int i = 0; i < 16; ++i)
         xmtrx_state_->elem[i] = shz_fabsf(xmtrx_state_->elem[i]);
 }
@@ -1289,12 +1173,11 @@ SHZ_FORCE_INLINE float shz_xmtrx_trace_3x3_sw(void) SHZ_NOEXCEPT {
 }
 
 SHZ_FORCE_INLINE float shz_xmtrx_trace_4x4_sw(void) SHZ_NOEXCEPT {
-    const float* e = shz_xmtrx_state_()->elem;
-    return e[0] + e[5] + e[10] + e[15];
+    return shz_mat4x4_trace(shz_xmtrx_state_());
 }
 
 SHZ_FORCE_INLINE void shz_xmtrx_invert_rigid_sw(void) SHZ_NOEXCEPT {
-    shz_xmtrx__t* xmtrx_state_ = shz_xmtrx_state_();
+    shz_mat4x4_t* xmtrx_state_ = shz_xmtrx_state_();
     float*        e = xmtrx_state_->elem;
     const float   tx = e[12], ty = e[13], tz = e[14];
     float         tmp;
@@ -1318,39 +1201,58 @@ void shz_xmtrx_blend_4x3_sw(const shz_mat4x3_t* matrix, float weight) SHZ_NOEXCE
 /* ========== Transformations ========== */
 
 SHZ_FORCE_INLINE shz_vec4_t shz_xmtrx_transform_vec4_sw(shz_vec4_t vec) SHZ_NOEXCEPT {
-    return shz_xmtrx_ftrv_(vec);
+    return shz_mat4x4_transform_vec4(shz_xmtrx_state_(), vec);
 }
 
 /* Each result component is the dot product of vec with a column of XMTRX. */
 SHZ_FORCE_INLINE shz_vec4_t shz_xmtrx_transform_vec4_transpose_sw(shz_vec4_t vec) SHZ_NOEXCEPT {
-    const shz_vec4_t* SHZ_RESTRICT c = shz_xmtrx_state_()->col;
-    return shz_vec4_init(
-        c[0].x * vec.x + c[0].y * vec.y + c[0].z * vec.z + c[0].w * vec.w,
-        c[1].x * vec.x + c[1].y * vec.y + c[1].z * vec.z + c[1].w * vec.w,
-        c[2].x * vec.x + c[2].y * vec.y + c[2].z * vec.z + c[2].w * vec.w,
-        c[3].x * vec.x + c[3].y * vec.y + c[3].z * vec.z + c[3].w * vec.w
-    );
+    return shz_mat4x4_transform_vec4_transpose(shz_xmtrx_state_(), vec);
 }
 
 /* Multiply by the transpose of the upper-left 3x3 block. */
 SHZ_FORCE_INLINE shz_vec3_t shz_xmtrx_transform_vec3_transpose_sw(shz_vec3_t vec) SHZ_NOEXCEPT {
-    const shz_vec4_t* SHZ_RESTRICT c = shz_xmtrx_state_()->col;
-    return shz_vec3_init(
-        c[0].x * vec.x + c[0].y * vec.y + c[0].z * vec.z,
-        c[1].x * vec.x + c[1].y * vec.y + c[1].z * vec.z,
-        c[2].x * vec.x + c[2].y * vec.y + c[2].z * vec.z
-    );
+    return shz_mat4x4_transform_vec3_transpose(shz_xmtrx_state_(), vec);
 }
 
-/* Clean up cast helper macros */
-#undef SHZ_XMTRX_COLS_
-#undef SHZ_XMTRX_ELEMS_
-#undef SHZ_XMTRX_V3S_
-#undef SHZ_XMTRX_V2S_
-#undef SHZ_XMTRX_MCOLS_
-#undef SHZ_XMTRX_MELEMS_
-#undef SHZ_XMTRX_MV3S_
-#undef SHZ_XMTRX_MV2S_
+SHZ_FORCE_INLINE shz_vec3_t shz_xmtrx_get_rotation_xyz_sw(void) SHZ_NOEXCEPT {
+    return shz_mat4x4_get_rotation_xyz(shz_xmtrx_state_());
+}
+
+SHZ_FORCE_INLINE shz_vec3_t shz_xmtrx_get_rotation_zyx_sw(void) SHZ_NOEXCEPT {
+    return shz_mat4x4_get_rotation_zyx(shz_xmtrx_state_());
+}
+
+SHZ_FORCE_INLINE shz_vec3_t shz_xmtrx_get_rotation_zxy_sw(void) SHZ_NOEXCEPT {
+    return shz_mat4x4_get_rotation_zxy(shz_xmtrx_state_());
+}
+
+SHZ_FORCE_INLINE shz_vec3_t shz_xmtrx_get_rotation_yxz_sw(void) SHZ_NOEXCEPT {
+    return shz_mat4x4_get_rotation_yxz(shz_xmtrx_state_());
+}
+
+SHZ_FORCE_INLINE shz_vec3_t shz_xmtrx_get_rotation_yzx_sw(void) SHZ_NOEXCEPT {
+    return shz_mat4x4_get_rotation_yzx(shz_xmtrx_state_());
+}
+
+SHZ_FORCE_INLINE shz_quat_t shz_xmtrx_get_rotation_quat_sw(void) SHZ_NOEXCEPT {
+    return shz_mat4x4_get_rotation_quat(shz_xmtrx_state_());
+}
+
+SHZ_FORCE_INLINE void shz_xmtrx_get_rotation_sw(float* angle, shz_vec3_t* axis) SHZ_NOEXCEPT {
+    shz_mat4x4_get_rotation(shz_xmtrx_state_(), angle, axis);
+}
+
+SHZ_FORCE_INLINE float shz_xmtrx_determinant_sw(void) SHZ_NOEXCEPT {
+    return shz_mat4x4_determinant(shz_xmtrx_state_());
+}
+
+SHZ_INLINE void shz_xmtrx_invert_sw(void) SHZ_NOEXCEPT {
+    shz_mat4x4_t* xmtrx = shz_xmtrx_state_();
+    shz_mat4x4_t  inv;
+
+    shz_mat4x4_inverse(xmtrx, &inv);
+    *xmtrx = inv;
+}
 
 //! \endcond
 

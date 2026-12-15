@@ -1008,6 +1008,139 @@ GBL_TEST_CASE(get_rotation)
     );
 GBL_TEST_CASE_END
 
+using mat4x4_get_rotation_fn  = shz::vec3 (shz::mat4x4::*)() const noexcept;
+using mat4x4_init_rotation_fn = void (shz::mat4x4::*)(const shz::vec3&) noexcept;
+
+template<mat4x4_get_rotation_fn Get, mat4x4_init_rotation_fn Init, size_t Pitch, typename R>
+static bool check_mat4x4_get_rotation_(R&& reference) noexcept {
+    alignas(32) static shz_glm_mat4 mat, rebuilt;
+
+    auto angles_of = [](float a, float pitch, float c) {
+        shz::vec3 angles;
+        float     rest[2] = { a, c };
+        for(size_t i = 0, r = 0; i < 3; ++i)
+            angles[i] = (i == Pitch)? pitch : rest[r++];
+        return angles;
+    };
+
+    auto angle_error = [](const shz::vec3& a, const shz::vec3& b) {
+        return shz_fmaxf(shz_fabsf(a.x - b.x), shz_fmaxf(shz_fabsf(a.y - b.y), shz_fabsf(a.z - b.z)));
+    };
+
+    auto matrix_error = [](const shz::mat4x4& a, const shz::mat4x4& b) {
+        float err = 0.0f;
+        for(unsigned c = 0; c < 3; ++c)
+            for(unsigned r = 0; r < 3; ++r)
+                err = shz_fmaxf(err, shz_fabsf(a.elem2D[c][r] - b.elem2D[c][r]));
+        return err;
+    };
+
+    float maxAngleErr = 0.0f, maxRefErr = 0.0f, maxGimbalErr = 0.0f;
+
+    for(float a : { -3.0f, -2.1f, -0.9f, -0.2f, 0.0f, 0.35f, 1.4f, 2.6f, 3.0f })
+        for(float b : { -1.4f, -0.8f, -0.1f, 0.0f, 0.5f, 1.1f, 1.4f })
+            for(float c : { -2.9f, -1.7f, -0.6f, 0.0f, 0.25f, 1.3f, 2.2f, 2.9f }) {
+                const shz::vec3 angles = angles_of(a, b, c);
+                (mat.shz.*Init)(angles);
+                mat.shz.set_translation(4.0f, -5.0f, 6.0f);
+                const shz::vec3 res = (mat.shz.*Get)();
+                maxAngleErr = shz_fmaxf(maxAngleErr, angle_error(res, angles));
+                maxRefErr   = shz_fmaxf(maxRefErr,   angle_error(res, reference(mat)));
+            }
+
+    for(float pole : { -shz::pi_f_2, shz::pi_f_2 })
+        for(float a : { -2.7f, -0.4f, 0.0f, 0.9f, 2.3f })
+            for(float c : { -1.9f, 0.0f, 0.6f, 3.0f }) {
+                (mat.shz.*Init)(angles_of(a, pole, c));
+                const shz::vec3 res = (mat.shz.*Get)();
+                (rebuilt.shz.*Init)(res);
+                maxGimbalErr = shz_fmaxf(maxGimbalErr, matrix_error(mat.shz, rebuilt.shz));
+                maxGimbalErr = shz_fmaxf(maxGimbalErr, shz_fabsf(res[Pitch] - pole));
+            }
+
+    mat.shz.init_identity();
+
+    return maxAngleErr  < 2e-4f &&
+           maxRefErr    < 2e-4f &&
+           maxGimbalErr < 1e-3f &&
+           (mat.shz.*Get)() == shz::vec3(0.0f, 0.0f, 0.0f);
+}
+
+template<mat4x4_get_rotation_fn Get, mat4x4_init_rotation_fn Init, typename R>
+static bool bench_mat4x4_get_rotation_(const char* name, const char* refName, R&& reference) noexcept {
+    alignas(32) static shz_glm_mat4 mat;
+
+    (mat.shz.*Init)(shz::vec3(0.7f, -1.1f, 2.3f));
+
+    return (benchmark_cmp<shz::vec3>)(name,
+                                      [](const shz_glm_mat4& m) { return (m.shz.*Get)(); },
+                                      refName, reference, mat);
+}
+
+GBL_TEST_CASE(get_rotation_xyz)
+    auto reference = [](const shz_glm_mat4& m) {
+        shz_glm_vec3 r;
+        glm_euler_angles(const_cast<mat4&>(m.glm), r.glm);
+        return r.shz;
+    };
+
+    GBL_TEST_VERIFY((check_mat4x4_get_rotation_<&shz::mat4x4::get_rotation_xyz, &shz::mat4x4::init_rotation_xyz, 1>(reference)));
+    GBL_TEST_VERIFY((bench_mat4x4_get_rotation_<&shz::mat4x4::get_rotation_xyz, &shz::mat4x4::init_rotation_xyz>(
+        "shz::mat4x4::get_rotation_xyz", "glm_euler_angles", reference)));
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(get_rotation_zyx)
+    auto reference = [](const shz_glm_mat4& m) {
+        const float s = -m.glm[0][2];
+        if(s < 1.0f && s > -1.0f)
+            return shz::vec3(atan2f(m.glm[1][2], m.glm[2][2]), asinf(s), atan2f(m.glm[0][1], m.glm[0][0]));
+        return shz::vec3(0.0f, s > 0.0f ? shz::pi_f_2 : -shz::pi_f_2, atan2f(-m.glm[1][0], m.glm[1][1]));
+    };
+
+    GBL_TEST_VERIFY((check_mat4x4_get_rotation_<&shz::mat4x4::get_rotation_zyx, &shz::mat4x4::init_rotation_zyx, 1>(reference)));
+    GBL_TEST_VERIFY((bench_mat4x4_get_rotation_<&shz::mat4x4::get_rotation_zyx, &shz::mat4x4::init_rotation_zyx>(
+        "shz::mat4x4::get_rotation_zyx", "asinf + atan2f [zyx]", reference)));
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(get_rotation_zxy)
+    auto reference = [](const shz_glm_mat4& m) {
+        const float s = m.glm[1][2];
+        if(s < 1.0f && s > -1.0f)
+            return shz::vec3(asinf(s), atan2f(-m.glm[0][2], m.glm[2][2]), atan2f(-m.glm[1][0], m.glm[1][1]));
+        return shz::vec3(s > 0.0f ? shz::pi_f_2 : -shz::pi_f_2, 0.0f, atan2f(m.glm[0][1], m.glm[0][0]));
+    };
+
+    GBL_TEST_VERIFY((check_mat4x4_get_rotation_<&shz::mat4x4::get_rotation_zxy, &shz::mat4x4::init_rotation_zxy, 0>(reference)));
+    GBL_TEST_VERIFY((bench_mat4x4_get_rotation_<&shz::mat4x4::get_rotation_zxy, &shz::mat4x4::init_rotation_zxy>(
+        "shz::mat4x4::get_rotation_zxy", "asinf + atan2f [zxy]", reference)));
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(get_rotation_yxz)
+    auto reference = [](const shz_glm_mat4& m) {
+        const float s = -m.glm[2][1];
+        if(s < 1.0f && s > -1.0f)
+            return shz::vec3(asinf(s), atan2f(m.glm[2][0], m.glm[2][2]), atan2f(m.glm[0][1], m.glm[1][1]));
+        return shz::vec3(s > 0.0f ? shz::pi_f_2 : -shz::pi_f_2, atan2f(-m.glm[0][2], m.glm[0][0]), 0.0f);
+    };
+
+    GBL_TEST_VERIFY((check_mat4x4_get_rotation_<&shz::mat4x4::get_rotation_yxz, &shz::mat4x4::init_rotation_yxz, 0>(reference)));
+    GBL_TEST_VERIFY((bench_mat4x4_get_rotation_<&shz::mat4x4::get_rotation_yxz, &shz::mat4x4::init_rotation_yxz>(
+        "shz::mat4x4::get_rotation_yxz", "asinf + atan2f [yxz]", reference)));
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(get_rotation_yzx)
+    auto reference = [](const shz_glm_mat4& m) {
+        const float s = m.glm[0][1];
+        if(s < 1.0f && s > -1.0f)
+            return shz::vec3(atan2f(-m.glm[2][1], m.glm[1][1]), atan2f(-m.glm[0][2], m.glm[0][0]), asinf(s));
+        return shz::vec3(0.0f, atan2f(m.glm[2][0], m.glm[2][2]), s > 0.0f ? shz::pi_f_2 : -shz::pi_f_2);
+    };
+
+    GBL_TEST_VERIFY((check_mat4x4_get_rotation_<&shz::mat4x4::get_rotation_yzx, &shz::mat4x4::init_rotation_yzx, 2>(reference)));
+    GBL_TEST_VERIFY((bench_mat4x4_get_rotation_<&shz::mat4x4::get_rotation_yzx, &shz::mat4x4::init_rotation_yzx>(
+        "shz::mat4x4::get_rotation_yzx", "asinf + atan2f [yzx]", reference)));
+GBL_TEST_CASE_END
+
 GBL_TEST_CASE(init_rotation_dir)
     alignas(32) shz_glm_mat4 mat;
 
@@ -1130,9 +1263,9 @@ GBL_TEST_CASE(blend)
     }
 GBL_TEST_CASE_END
 
-GBL_TEST_CASE(to_quat)
+GBL_TEST_CASE(get_rotation_quat)
     auto test = [](shz_glm_mat4& mat) {
-        shz::quat shzQuat = mat.shz.to_quat();
+        shz::quat shzQuat = mat.shz.get_rotation_quat();
         versor    glmQuat;
 
         glm_mat4_quat(mat.glm, glmQuat);
@@ -1155,8 +1288,8 @@ GBL_TEST_CASE(to_quat)
 
     GBL_TEST_VERIFY(
         (benchmark_cmp<shz::quat>)(
-            "shz::mat4x4::to_quat", [](const shz_glm_mat4* const volatile* pp) {
-               return (*pp)->shz.to_quat();
+            "shz::mat4x4::get_rotation_quat", [](const shz_glm_mat4* const volatile* pp) {
+               return (*pp)->shz.get_rotation_quat();
             },
             "glm_mat4_quat", [](const shz_glm_mat4* const volatile* pp) {
                 versor glmQuat;
@@ -2214,6 +2347,11 @@ GBL_TEST_REGISTER(init_identity,
                   set_scale,
                   get_scale,
                   get_rotation,
+                  get_rotation_xyz,
+                  get_rotation_zyx,
+                  get_rotation_zxy,
+                  get_rotation_yxz,
+                  get_rotation_yzx,
                   init_rotation_dir,
                   rotate,
                   rotate_dir,
@@ -2256,4 +2394,4 @@ GBL_TEST_REGISTER(init_identity,
                   init_rotation_vec3,
                   permute_wzyx,
                   blend,
-                  to_quat)
+                  get_rotation_quat)

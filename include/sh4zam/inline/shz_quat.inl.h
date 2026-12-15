@@ -127,7 +127,7 @@ SHZ_INLINE shz_quat_t shz_quat_from_look_axis(shz_vec3_t forward, shz_vec3_t up)
     mat.left    = shz_vec3_vec4(shz_vec3_normalize(shz_vec3_cross(up, mat.forward.xyz)), 0.0f);
     mat.up      = shz_vec3_vec4(shz_vec3_normalize(shz_vec3_cross(mat.forward.xyz, mat.left.xyz)), 0.0f);
 
-    return shz_mat4x4_to_quat(&mat);
+    return shz_mat4x4_get_rotation_quat(&mat);
 }
 
 SHZ_INLINE float shz_quat_angle(shz_quat_t q) SHZ_NOEXCEPT {

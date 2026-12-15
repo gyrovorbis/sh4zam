@@ -5431,6 +5431,277 @@ SHZ_INLINE void shz_xmtrx_blend_4x3_sh4(const shz_mat4x3_t* matrix, float weight
 }
 
 
+SHZ_INLINE shz_quat_t shz_xmtrx_get_rotation_quat_sh4(void) SHZ_NOEXCEPT {
+    SHZ_ALIGNAS(32) shz_mat4x4_t xmtrx;
+
+    shz_xmtrx_store_4x4(&xmtrx);
+    return shz_mat4x4_get_rotation_quat(&xmtrx);
+}
+
+SHZ_INLINE void shz_xmtrx_get_rotation_sh4(float* angle, shz_vec3_t* axis) SHZ_NOEXCEPT {
+    SHZ_ALIGNAS(32) shz_mat4x4_t mat;
+
+    shz_xmtrx_store_4x4(&mat);
+    shz_mat4x4_get_rotation(&mat, angle, axis);
+}
+
+SHZ_INLINE float shz_xmtrx_determinant_sh4(void) SHZ_NOEXCEPT {
+    SHZ_ALIGNAS(32) shz_mat4x4_t xmtrx;
+
+    shz_xmtrx_store_4x4(&xmtrx);
+    return shz_mat4x4_determinant(&xmtrx);
+}
+
+SHZ_INLINE void shz_xmtrx_invert_sh4(void) SHZ_NOEXCEPT {
+    SHZ_ALIGNAS(32) shz_mat4x4_t mat, inv;
+
+    shz_xmtrx_store_4x4(&mat);
+    shz_mat4x4_inverse(&mat, &inv);
+    shz_xmtrx_load_4x4(&inv);
+}
+
+SHZ_INLINE shz_vec3_t shz_xmtrx_get_rotation_xyz_sh4(void) SHZ_NOEXCEPT {
+    shz_vec3_t angles;
+
+    float sin_y = shz_clampf(shz_xmtrx_read(SHZ_XMTRX_XF8), -1.0f, 1.0f);
+    angles.y    = shz_asinf(sin_y);
+
+    {
+        register float  fr8 asm("fr8");
+        register float  fr9 asm("fr9");
+        register float fr10 asm("fr10");
+        register float fr11 asm("fr11");
+
+        if(SHZ_LIKELY(shz_fabsf(sin_y) < 1.0f)) {
+            register float  fr6 asm("fr6");
+            register float  fr7 asm("fr7");
+
+            asm volatile(R"(
+                fschg
+                fmov    xd8, dr8
+                fmov    xd10, dr6
+                frchg
+                fmov    dr4, xd10
+                fschg
+                flds    fr0, fpul
+                frchg
+                fsts    fpul, fr11
+            )"
+            : "=f" (fr6), "=f" (fr7), "=f" (fr8), "=f" (fr9), "=f" (fr10), "=f" (fr11)
+            :
+            : "fpul");
+
+            angles.x = shz_atan2f(-fr9, fr6);
+            angles.z = shz_atan2f(-fr10, fr11);
+        } else {
+            asm volatile(R"(
+                fschg
+                fmov    xd4, dr8
+                fmov    xd6, dr10
+                fschg
+            )"
+            : "=f" (fr8), "=f" (fr9), "=f" (fr10), "=f" (fr11));
+
+            angles.z = 0.0f;
+            angles.x = shz_atan2f(fr10, fr9);
+        }
+    }
+
+    return angles;
+}
+
+SHZ_INLINE shz_vec3_t shz_xmtrx_get_rotation_zyx_sh4(void) SHZ_NOEXCEPT {
+    shz_vec3_t angles;
+
+    float sin_y = shz_clampf(-shz_xmtrx_read(SHZ_XMTRX_XF2), -1.0f, 1.0f);
+    angles.y    = shz_asinf(sin_y);
+
+    {
+        register float fr8 asm("fr8");
+        register float fr9 asm("fr9");
+
+        if(SHZ_LIKELY(shz_fabsf(sin_y) < 1.0f)) {
+            register float fr10 asm("fr10");
+            register float fr11 asm("fr11");
+
+            asm volatile(R"(
+                fschg
+                fmov    xd0, dr8
+                frchg
+                fmov    dr10, xd10
+                fschg
+                flds    fr6, fpul
+                frchg
+                fsts    fpul, fr11
+            )"
+            : "=f" (fr8), "=f" (fr9), "=f" (fr10), "=f" (fr11)
+            :
+            : "fpul");
+
+            angles.x = shz_atan2f(fr11, fr10);
+            angles.z = shz_atan2f(fr9, fr8);
+        } else {
+            asm volatile(R"(
+                fschg
+                fmov    xd4, dr8
+                fschg
+            )"
+            : "=f" (fr8), "=f" (fr9));
+
+            angles.x = 0.0f;
+            angles.z = shz_atan2f(-fr8, fr9);
+        }
+    }
+
+    return angles;
+}
+
+SHZ_INLINE shz_vec3_t shz_xmtrx_get_rotation_zxy_sh4(void) SHZ_NOEXCEPT {
+    shz_vec3_t angles;
+
+    float sin_x = shz_clampf(shz_xmtrx_read(SHZ_XMTRX_XF6), -1.0f, 1.0f);
+    angles.x    = shz_asinf(sin_x);
+
+    {
+        register float fr8 asm("fr8");
+        register float fr9 asm("fr9");
+
+        if(SHZ_LIKELY(shz_fabsf(sin_x) < 1.0f)) {
+            register float fr10 asm("fr10");
+            register float fr11 asm("fr11");
+
+            asm volatile(R"(
+                fschg
+                fmov    xd4, dr8
+                frchg
+                fmov    dr2, xd10
+                fschg
+                flds    fr10, fpul
+                frchg
+                fsts    fpul, fr11
+            )"
+            : "=f" (fr8), "=f" (fr9), "=f" (fr10), "=f" (fr11)
+            :
+            : "fpul");
+
+            angles.y = shz_atan2f(-fr10, fr11);
+            angles.z = shz_atan2f(-fr8, fr9);
+        } else {
+            asm volatile(R"(
+                fschg
+                fmov    xd0, dr8
+                fschg
+            )"
+            : "=f" (fr8), "=f" (fr9));
+
+            angles.y = 0.0f;
+            angles.z = shz_atan2f(fr9, fr8);
+        }
+    }
+
+    return angles;
+}
+
+SHZ_INLINE shz_vec3_t shz_xmtrx_get_rotation_yxz_sh4(void) SHZ_NOEXCEPT {
+    shz_vec3_t angles;
+
+    float sin_x = shz_clampf(-shz_xmtrx_read(SHZ_XMTRX_XF9), -1.0f, 1.0f);
+    angles.x    = shz_asinf(sin_x);
+
+    {
+        register float  fr8 asm("fr8");
+        register float  fr9 asm("fr9");
+        register float fr10 asm("fr10");
+        register float fr11 asm("fr11");
+
+        if(SHZ_LIKELY(shz_fabsf(sin_x) < 1.0f)) {
+            register float fr6 asm("fr6");
+            register float fr7 asm("fr7");
+
+            asm volatile(R"(
+                fschg
+                fmov    xd8, dr8
+                frchg
+                fmov    dr10, xd10
+                fmov    dr4, xd6
+                fschg
+                flds    fr1, fpul
+                frchg
+                fsts    fpul, fr11
+            )"
+            : "=f" (fr6), "=f" (fr7), "=f" (fr8), "=f" (fr9), "=f" (fr10), "=f" (fr11)
+            :
+            : "fpul");
+
+            angles.y = shz_atan2f(fr8, fr10);
+            angles.z = shz_atan2f(fr11, fr7);
+        } else {
+            asm volatile(R"(
+                fschg
+                fmov    xd0, dr8
+                fmov    xd2, dr10
+                fschg
+            )"
+            : "=f" (fr8), "=f" (fr9), "=f" (fr10), "=f" (fr11));
+
+            angles.z = 0.0f;
+            angles.y = shz_atan2f(-fr10, fr8);
+        }
+    }
+
+    return angles;
+}
+
+SHZ_INLINE shz_vec3_t shz_xmtrx_get_rotation_yzx_sh4(void) SHZ_NOEXCEPT {
+    shz_vec3_t angles;
+
+    float sin_z = shz_clampf(shz_xmtrx_read(SHZ_XMTRX_XF1), -1.0f, 1.0f);
+    angles.z    = shz_asinf(sin_z);
+
+    {
+        register float  fr8 asm("fr8");
+        register float  fr9 asm("fr9");
+        register float fr10 asm("fr10");
+        register float fr11 asm("fr11");
+
+        if(SHZ_LIKELY(shz_fabsf(sin_z) < 1.0f)) {
+            register float fr6 asm("fr6");
+            register float fr7 asm("fr7");
+
+            asm volatile(R"(
+                fschg
+                fmov    xd8, dr8
+                frchg
+                fmov    dr4, xd10
+                fmov    dr0, xd6
+                fschg
+                flds    fr2, fpul
+                frchg
+                fsts    fpul, fr10
+            )"
+            : "=f" (fr6), "=f" (fr7), "=f" (fr8), "=f" (fr9), "=f" (fr10), "=f" (fr11)
+            :
+            : "fpul");
+
+            angles.x = shz_atan2f(-fr9, fr11);
+            angles.y = shz_atan2f(-fr10, fr6);
+        } else {
+            asm volatile(R"(
+                fschg
+                fmov    xd8, dr8
+                fmov    xd10, dr10
+                fschg
+            )"
+            : "=f" (fr8), "=f" (fr9), "=f" (fr10), "=f" (fr11));
+
+            angles.x = 0.0f;
+            angles.y = shz_atan2f(fr8, fr10);
+        }
+    }
+
+    return angles;
+}
+
 SHZ_FORCE_INLINE shz_vec4_t shz_xmtrx_transform_vec4_sh4(shz_vec4_t vec) SHZ_NOEXCEPT {
     register float rx asm("fr8")  = vec.x;
     register float ry asm("fr9")  = vec.y;

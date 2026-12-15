@@ -1462,6 +1462,10 @@ SHZ_FORCE_INLINE float shz_xmtrx_trace_4x4(void) SHZ_NOEXCEPT {
 #endif
 }
 
+SHZ_FORCE_INLINE shz_quat_t shz_xmtrx_to_quat(void) SHZ_NOEXCEPT {
+    return shz_xmtrx_get_rotation_quat();
+}
+
 SHZ_FORCE_INLINE void shz_xmtrx_blend(const shz_mat4x4_t* matrix, float weight) SHZ_NOEXCEPT {
     shz_xmtrx_blend_4x4(matrix, weight);
 }
@@ -1490,33 +1494,76 @@ SHZ_FORCE_INLINE void shz_xmtrx_blend_4x3(const shz_mat4x3_t* matrix, float weig
 #endif
 }
 
-SHZ_INLINE shz_quat_t shz_xmtrx_to_quat(void) SHZ_NOEXCEPT {
-    SHZ_ALIGNAS(32) shz_mat4x4_t xmtrx;
-
-    shz_xmtrx_store_4x4(&xmtrx);
-    return shz_mat4x4_to_quat(&xmtrx);
+SHZ_FORCE_INLINE shz_quat_t shz_xmtrx_get_rotation_quat(void) SHZ_NOEXCEPT {
+#if SHZ_BACKEND == SHZ_SH4
+    return shz_xmtrx_get_rotation_quat_sh4();
+#else
+    return shz_xmtrx_get_rotation_quat_sw();
+#endif
 }
 
-SHZ_INLINE void shz_xmtrx_get_rotation(float* angle, shz_vec3_t* axis) SHZ_NOEXCEPT {
-    SHZ_ALIGNAS(32) shz_mat4x4_t mat;
-
-    shz_xmtrx_store_4x4(&mat);
-    shz_mat4x4_get_rotation(&mat, angle, axis);
+SHZ_FORCE_INLINE void shz_xmtrx_get_rotation(float* angle, shz_vec3_t* axis) SHZ_NOEXCEPT {
+#if SHZ_BACKEND == SHZ_SH4
+    shz_xmtrx_get_rotation_sh4(angle, axis);
+#else
+    shz_xmtrx_get_rotation_sw(angle, axis);
+#endif
 }
 
-SHZ_INLINE float shz_xmtrx_determinant(void) SHZ_NOEXCEPT {
-    SHZ_ALIGNAS(32) shz_mat4x4_t xmtrx;
-
-    shz_xmtrx_store_4x4(&xmtrx);
-    return shz_mat4x4_determinant(&xmtrx);
+SHZ_FORCE_INLINE shz_vec3_t shz_xmtrx_get_rotation_xyz(void) SHZ_NOEXCEPT {
+#if SHZ_BACKEND == SHZ_SH4
+    return shz_xmtrx_get_rotation_xyz_sh4();
+#else
+    return shz_xmtrx_get_rotation_xyz_sw();
+#endif
 }
 
-SHZ_INLINE void shz_xmtrx_invert(void) SHZ_NOEXCEPT {
-    SHZ_ALIGNAS(32) shz_mat4x4_t mat, inv;
+SHZ_FORCE_INLINE shz_vec3_t shz_xmtrx_get_rotation_zyx(void) SHZ_NOEXCEPT {
+#if SHZ_BACKEND == SHZ_SH4
+    return shz_xmtrx_get_rotation_zyx_sh4();
+#else
+    return shz_xmtrx_get_rotation_zyx_sw();
+#endif
+}
 
-    shz_xmtrx_store_4x4(&mat);
-    shz_mat4x4_inverse(&mat, &inv);
-    shz_xmtrx_load_4x4(&inv);
+SHZ_FORCE_INLINE shz_vec3_t shz_xmtrx_get_rotation_zxy(void) SHZ_NOEXCEPT {
+#if SHZ_BACKEND == SHZ_SH4
+    return shz_xmtrx_get_rotation_zxy_sh4();
+#else
+    return shz_xmtrx_get_rotation_zxy_sw();
+#endif
+}
+
+SHZ_FORCE_INLINE shz_vec3_t shz_xmtrx_get_rotation_yxz(void) SHZ_NOEXCEPT {
+#if SHZ_BACKEND == SHZ_SH4
+    return shz_xmtrx_get_rotation_yxz_sh4();
+#else
+    return shz_xmtrx_get_rotation_yxz_sw();
+#endif
+}
+
+SHZ_FORCE_INLINE shz_vec3_t shz_xmtrx_get_rotation_yzx(void) SHZ_NOEXCEPT {
+#if SHZ_BACKEND == SHZ_SH4
+    return shz_xmtrx_get_rotation_yzx_sh4();
+#else
+    return shz_xmtrx_get_rotation_yzx_sw();
+#endif
+}
+
+SHZ_FORCE_INLINE float shz_xmtrx_determinant(void) SHZ_NOEXCEPT {
+#if SHZ_BACKEND == SHZ_SH4
+    return shz_xmtrx_determinant_sh4();
+#else
+    return shz_xmtrx_determinant_sw();
+#endif
+}
+
+SHZ_FORCE_INLINE void shz_xmtrx_invert(void) SHZ_NOEXCEPT {
+#if SHZ_BACKEND == SHZ_SH4
+    shz_xmtrx_invert_sh4();
+#else
+    shz_xmtrx_invert_sw();
+#endif
 }
 
 /* ========== Transformations ========== */
