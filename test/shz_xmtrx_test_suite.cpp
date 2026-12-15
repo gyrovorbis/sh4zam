@@ -590,7 +590,7 @@ static constexpr float rotation_start_[16] = { 2.0f,  0.5f, -1.0f, 0.0f,
 static bool rotation_matches_glm_(const shz::mat4x4& res, const mat4 ref) {
     for(int c = 0; c < 4; ++c)
         for(int r = 0; r < 4; ++r)
-            if(shz::fabsf(res.elem2D[c][r] - ref[c][r]) > 1e-3f * shz::fmaxf(1.0f, shz::fabsf(ref[c][r])))
+            if(!(shz::fabsf(res.elem2D[c][r] - ref[c][r]) <= 1e-3f * shz::fmaxf(1.0f, shz::fabsf(ref[c][r]))))
                 return false;
     return true;
 }
@@ -5458,6 +5458,151 @@ GBL_TEST_CASE(rotate_yzx_u16)
     }
 GBL_TEST_CASE_END
 
+template<typename Angle, typename Trs>
+static bool check_xmtrx_trs_(const char* order, Trs trs) {
+    // A projected parent exercises all four components of the translation column.
+    shz_glm_mat4 affine, projection;
+    memcpy(affine.glm, rotation_start_, sizeof(rotation_start_));
+    glm_frustum_rh_no(-1.0f, 1.0f, -1.0f, 1.0f, 1.0f, 9.0f, projection.glm);
+
+    struct Transform {
+        const shz::mat4x4& parent;
+        shz::vec3 pos;
+        shz::vec3 scale;
+    };
+    const Transform transforms[] = {
+        { affine.shz,     { 0.0f,  0.0f,  0.0f }, { 1.0f,  1.0f,  1.0f } },
+        { affine.shz,     { 2.0f, -3.0f,  4.0f }, { 1.5f, -0.5f, 2.25f } },
+        { projection.shz, {-3.5f, 4.25f, -7.0f }, { 0.0f,  2.0f, -1.0f } }
+    };
+
+    for(const auto& [parent, pos, scale] : transforms) {
+        vec3 translation = { pos.x, pos.y, pos.z };
+        vec3 scaling = { scale.x, scale.y, scale.z };
+
+        for(const auto& a : rotation_angles_) {
+            shz_glm_mat4 ref;
+            ref.shz = parent;
+            glm_translate(ref.glm, translation);
+            glm_rotate_ordered_(ref.glm, order, a[0], a[1], a[2]);
+            glm_scale(ref.glm, scaling);
+
+            auto check = [&](auto... angles) {
+                shz::mat4x4 res;
+                shz::xmtrx::load(parent);
+                trs(pos, angles..., scale);
+                shz::xmtrx::store(&res);
+                return rotation_matches_glm_(res, ref.glm);
+            };
+
+            if constexpr(std::is_same_v<Angle, uint16_t>) {
+                if(!check(fsca_angle_(a[0]), fsca_angle_(a[1]), fsca_angle_(a[2])))
+                    return false;
+            } else {
+                // Vector components are always XYZ, even when scalar arguments are reordered.
+                shz::vec3 angles;
+                for(unsigned i = 0; i < 3; ++i)
+                    angles.e[order[i] - 'x'] = a[i];
+                if(!check(a[0], a[1], a[2]) || !check(angles) || !check(static_cast<double>(a[0]), a[1], a[2]))
+                    return false;
+            }
+        }
+    }
+    return true;
+}
+
+template<typename Angle, typename Trs, typename Rotate>
+static bool bench_xmtrx_trs_(const char* name, const char* baseline, Trs trs, Rotate rotate) {
+    auto angle = [](float radians) -> Angle {
+        if constexpr(std::is_same_v<Angle, uint16_t>)
+            return fsca_angle_(radians);
+        else
+            return radians;
+    };
+
+    // Time only the transforms. Keep scales near one as the harness accumulates calls in XMTRX.
+    shz::xmtrx::load(rotation_start_);
+    return (benchmark_cmp<void>)(
+        name, trs,
+        baseline, [rotate](const shz::vec3& pos, Angle a, Angle b, Angle c, const shz::vec3& scale) {
+            shz::xmtrx::translate(pos.x, pos.y, pos.z);
+            rotate(a, b, c);
+            shz::xmtrx::scale(scale.x, scale.y, scale.z);
+        },
+        shz::vec3(2.0f, -3.0f, 4.0f), angle(0.3f), angle(-1.2f), angle(2.5f),
+        shz::vec3(1.01f, 0.99f, 1.0f));
+}
+
+GBL_TEST_CASE(trs_xyz)
+    const auto trs = [](const auto&... args) { shz::xmtrx::trs_xyz(args...); };
+    GBL_TEST_VERIFY(check_xmtrx_trs_<float>("xyz", trs));
+    GBL_TEST_VERIFY(bench_xmtrx_trs_<float>("shz::xmtrx::trs_xyz(float)", "translate + rotate_xyz + scale", trs,
+                                          [](float a, float b, float c) { shz::xmtrx::rotate_xyz(a, b, c); }));
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(trs_zyx)
+    const auto trs = [](const auto&... args) { shz::xmtrx::trs_zyx(args...); };
+    GBL_TEST_VERIFY(check_xmtrx_trs_<float>("zyx", trs));
+    GBL_TEST_VERIFY(bench_xmtrx_trs_<float>("shz::xmtrx::trs_zyx(float)", "translate + rotate_zyx + scale", trs,
+                                          [](float a, float b, float c) { shz::xmtrx::rotate_zyx(a, b, c); }));
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(trs_zxy)
+    const auto trs = [](const auto&... args) { shz::xmtrx::trs_zxy(args...); };
+    GBL_TEST_VERIFY(check_xmtrx_trs_<float>("zxy", trs));
+    GBL_TEST_VERIFY(bench_xmtrx_trs_<float>("shz::xmtrx::trs_zxy(float)", "translate + rotate_zxy + scale", trs,
+                                          [](float a, float b, float c) { shz::xmtrx::rotate_zxy(a, b, c); }));
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(trs_yxz)
+    const auto trs = [](const auto&... args) { shz::xmtrx::trs_yxz(args...); };
+    GBL_TEST_VERIFY(check_xmtrx_trs_<float>("yxz", trs));
+    GBL_TEST_VERIFY(bench_xmtrx_trs_<float>("shz::xmtrx::trs_yxz(float)", "translate + rotate_yxz + scale", trs,
+                                          [](float a, float b, float c) { shz::xmtrx::rotate_yxz(a, b, c); }));
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(trs_yzx)
+    const auto trs = [](const auto&... args) { shz::xmtrx::trs_yzx(args...); };
+    GBL_TEST_VERIFY(check_xmtrx_trs_<float>("yzx", trs));
+    GBL_TEST_VERIFY(bench_xmtrx_trs_<float>("shz::xmtrx::trs_yzx(float)", "translate + rotate_yzx + scale", trs,
+                                          [](float a, float b, float c) { shz::xmtrx::rotate_yzx(a, b, c); }));
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(trs_xyz_u16)
+    const auto trs = [](const auto&... args) { shz::xmtrx::trs_xyz(args...); };
+    GBL_TEST_VERIFY(check_xmtrx_trs_<uint16_t>("xyz", trs));
+    GBL_TEST_VERIFY(bench_xmtrx_trs_<uint16_t>("shz::xmtrx::trs_xyz(uint16_t)", "translate + rotate_xyz + scale", trs,
+                                             [](uint16_t a, uint16_t b, uint16_t c) { shz::xmtrx::rotate_xyz(a, b, c); }));
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(trs_zyx_u16)
+    const auto trs = [](const auto&... args) { shz::xmtrx::trs_zyx(args...); };
+    GBL_TEST_VERIFY(check_xmtrx_trs_<uint16_t>("zyx", trs));
+    GBL_TEST_VERIFY(bench_xmtrx_trs_<uint16_t>("shz::xmtrx::trs_zyx(uint16_t)", "translate + rotate_zyx + scale", trs,
+                                             [](uint16_t a, uint16_t b, uint16_t c) { shz::xmtrx::rotate_zyx(a, b, c); }));
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(trs_zxy_u16)
+    const auto trs = [](const auto&... args) { shz::xmtrx::trs_zxy(args...); };
+    GBL_TEST_VERIFY(check_xmtrx_trs_<uint16_t>("zxy", trs));
+    GBL_TEST_VERIFY(bench_xmtrx_trs_<uint16_t>("shz::xmtrx::trs_zxy(uint16_t)", "translate + rotate_zxy + scale", trs,
+                                             [](uint16_t a, uint16_t b, uint16_t c) { shz::xmtrx::rotate_zxy(a, b, c); }));
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(trs_yxz_u16)
+    const auto trs = [](const auto&... args) { shz::xmtrx::trs_yxz(args...); };
+    GBL_TEST_VERIFY(check_xmtrx_trs_<uint16_t>("yxz", trs));
+    GBL_TEST_VERIFY(bench_xmtrx_trs_<uint16_t>("shz::xmtrx::trs_yxz(uint16_t)", "translate + rotate_yxz + scale", trs,
+                                             [](uint16_t a, uint16_t b, uint16_t c) { shz::xmtrx::rotate_yxz(a, b, c); }));
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(trs_yzx_u16)
+    const auto trs = [](const auto&... args) { shz::xmtrx::trs_yzx(args...); };
+    GBL_TEST_VERIFY(check_xmtrx_trs_<uint16_t>("yzx", trs));
+    GBL_TEST_VERIFY(bench_xmtrx_trs_<uint16_t>("shz::xmtrx::trs_yzx(uint16_t)", "translate + rotate_yzx + scale", trs,
+                                             [](uint16_t a, uint16_t b, uint16_t c) { shz::xmtrx::rotate_yzx(a, b, c); }));
+GBL_TEST_CASE_END
+
 GBL_TEST_REGISTER(read_write_registers,
                   read_write_rows,
                   read_write_cols,
@@ -5576,6 +5721,16 @@ GBL_TEST_REGISTER(read_write_registers,
                   rotate_zxy_u16,
                   rotate_yxz_u16,
                   rotate_yzx_u16,
+                  trs_xyz,
+                  trs_zyx,
+                  trs_zxy,
+                  trs_yxz,
+                  trs_yzx,
+                  trs_xyz_u16,
+                  trs_zyx_u16,
+                  trs_zxy_u16,
+                  trs_yxz_u16,
+                  trs_yzx_u16,
                   ortho,
                   frustum,
                   perspective,

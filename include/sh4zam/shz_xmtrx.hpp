@@ -931,6 +931,111 @@ struct xmtrx {
         shz_xmtrx_rotate_yzx_u16(y, z, x);
     }
 
+    //! C++ wrapper around shz_xmtrx_trs_xyz().
+    SHZ_FORCE_INLINE static void trs_xyz(const shz_vec3_t& pos, float x, float y, float z, const shz_vec3_t& scale) noexcept {
+        shz_xmtrx_trs_xyz(&pos, x, y, z, &scale);
+    }
+
+    //! C++ wrapper around shz_xmtrx_trs_zyx().
+    SHZ_FORCE_INLINE static void trs_zyx(const shz_vec3_t& pos, float z, float y, float x, const shz_vec3_t& scale) noexcept {
+        shz_xmtrx_trs_zyx(&pos, z, y, x, &scale);
+    }
+
+    //! C++ wrapper around shz_xmtrx_trs_zxy().
+    SHZ_FORCE_INLINE static void trs_zxy(const shz_vec3_t& pos, float z, float x, float y, const shz_vec3_t& scale) noexcept {
+        shz_xmtrx_trs_zxy(&pos, z, x, y, &scale);
+    }
+
+    //! C++ wrapper around shz_xmtrx_trs_yxz().
+    SHZ_FORCE_INLINE static void trs_yxz(const shz_vec3_t& pos, float y, float x, float z, const shz_vec3_t& scale) noexcept {
+        shz_xmtrx_trs_yxz(&pos, y, x, z, &scale);
+    }
+
+    //! C++ wrapper around shz_xmtrx_trs_yzx().
+    SHZ_FORCE_INLINE static void trs_yzx(const shz_vec3_t& pos, float y, float z, float x, const shz_vec3_t& scale) noexcept {
+        shz_xmtrx_trs_yzx(&pos, y, z, x, &scale);
+    }
+
+    //! C++ wrapper around shz_xmtrx_trs_xyz(), taking the X, Y and Z angles in radians as a vector.
+    SHZ_FORCE_INLINE static void trs_xyz(const shz_vec3_t& pos, const vec3& angles, const shz_vec3_t& scale) noexcept {
+        shz_xmtrx_trs_xyz(&pos, angles.x, angles.y, angles.z, &scale);
+    }
+
+    //! C++ wrapper around shz_xmtrx_trs_zyx(), taking the X, Y and Z angles in radians as a vector.
+    SHZ_FORCE_INLINE static void trs_zyx(const shz_vec3_t& pos, const vec3& angles, const shz_vec3_t& scale) noexcept {
+        shz_xmtrx_trs_zyx(&pos, angles.z, angles.y, angles.x, &scale);
+    }
+
+    //! C++ wrapper around shz_xmtrx_trs_zxy(), taking the X, Y and Z angles in radians as a vector.
+    SHZ_FORCE_INLINE static void trs_zxy(const shz_vec3_t& pos, const vec3& angles, const shz_vec3_t& scale) noexcept {
+        shz_xmtrx_trs_zxy(&pos, angles.z, angles.x, angles.y, &scale);
+    }
+
+    //! C++ wrapper around shz_xmtrx_trs_yxz(), taking the X, Y and Z angles in radians as a vector.
+    SHZ_FORCE_INLINE static void trs_yxz(const shz_vec3_t& pos, const vec3& angles, const shz_vec3_t& scale) noexcept {
+        shz_xmtrx_trs_yxz(&pos, angles.y, angles.x, angles.z, &scale);
+    }
+
+    //! C++ wrapper around shz_xmtrx_trs_yzx(), taking the X, Y and Z angles in radians as a vector.
+    SHZ_FORCE_INLINE static void trs_yzx(const shz_vec3_t& pos, const vec3& angles, const shz_vec3_t& scale) noexcept {
+        shz_xmtrx_trs_yzx(&pos, angles.y, angles.z, angles.x, &scale);
+    }
+
+    //! C++ wrapper around shz_xmtrx_trs_xyz().
+    template<typename X, typename Y, typename Z, typename = std::enable_if_t<is_radians_v<X, Y, Z>>>
+    SHZ_FORCE_INLINE static void trs_xyz(const shz_vec3_t& pos, X x, Y y, Z z, const shz_vec3_t& scale) noexcept {
+        shz_xmtrx_trs_xyz(&pos, static_cast<float>(x), static_cast<float>(y), static_cast<float>(z), &scale);
+    }
+
+    //! C++ wrapper around shz_xmtrx_trs_zyx().
+    template<typename Z, typename Y, typename X, typename = std::enable_if_t<is_radians_v<Z, Y, X>>>
+    SHZ_FORCE_INLINE static void trs_zyx(const shz_vec3_t& pos, Z z, Y y, X x, const shz_vec3_t& scale) noexcept {
+        shz_xmtrx_trs_zyx(&pos, static_cast<float>(z), static_cast<float>(y), static_cast<float>(x), &scale);
+    }
+
+    //! C++ wrapper around shz_xmtrx_trs_zxy().
+    template<typename Z, typename X, typename Y, typename = std::enable_if_t<is_radians_v<Z, X, Y>>>
+    SHZ_FORCE_INLINE static void trs_zxy(const shz_vec3_t& pos, Z z, X x, Y y, const shz_vec3_t& scale) noexcept {
+        shz_xmtrx_trs_zxy(&pos, static_cast<float>(z), static_cast<float>(x), static_cast<float>(y), &scale);
+    }
+
+    //! C++ wrapper around shz_xmtrx_trs_yxz().
+    template<typename Y, typename X, typename Z, typename = std::enable_if_t<is_radians_v<Y, X, Z>>>
+    SHZ_FORCE_INLINE static void trs_yxz(const shz_vec3_t& pos, Y y, X x, Z z, const shz_vec3_t& scale) noexcept {
+        shz_xmtrx_trs_yxz(&pos, static_cast<float>(y), static_cast<float>(x), static_cast<float>(z), &scale);
+    }
+
+    //! C++ wrapper around shz_xmtrx_trs_yzx().
+    template<typename Y, typename Z, typename X, typename = std::enable_if_t<is_radians_v<Y, Z, X>>>
+    SHZ_FORCE_INLINE static void trs_yzx(const shz_vec3_t& pos, Y y, Z z, X x, const shz_vec3_t& scale) noexcept {
+        shz_xmtrx_trs_yzx(&pos, static_cast<float>(y), static_cast<float>(z), static_cast<float>(x), &scale);
+    }
+
+    //! C++ wrapper around shz_xmtrx_trs_xyz_u16().
+    SHZ_FORCE_INLINE static void trs_xyz(const shz_vec3_t& pos, uint16_t x, uint16_t y, uint16_t z, const shz_vec3_t& scale) noexcept {
+        shz_xmtrx_trs_xyz_u16(&pos, x, y, z, &scale);
+    }
+
+    //! C++ wrapper around shz_xmtrx_trs_zyx_u16().
+    SHZ_FORCE_INLINE static void trs_zyx(const shz_vec3_t& pos, uint16_t z, uint16_t y, uint16_t x, const shz_vec3_t& scale) noexcept {
+        shz_xmtrx_trs_zyx_u16(&pos, z, y, x, &scale);
+    }
+
+    //! C++ wrapper around shz_xmtrx_trs_zxy_u16().
+    SHZ_FORCE_INLINE static void trs_zxy(const shz_vec3_t& pos, uint16_t z, uint16_t x, uint16_t y, const shz_vec3_t& scale) noexcept {
+        shz_xmtrx_trs_zxy_u16(&pos, z, x, y, &scale);
+    }
+
+    //! C++ wrapper around shz_xmtrx_trs_yxz_u16().
+    SHZ_FORCE_INLINE static void trs_yxz(const shz_vec3_t& pos, uint16_t y, uint16_t x, uint16_t z, const shz_vec3_t& scale) noexcept {
+        shz_xmtrx_trs_yxz_u16(&pos, y, x, z, &scale);
+    }
+
+    //! C++ wrapper around shz_xmtrx_trs_yzx_u16().
+    SHZ_FORCE_INLINE static void trs_yzx(const shz_vec3_t& pos, uint16_t y, uint16_t z, uint16_t x, const shz_vec3_t& scale) noexcept {
+        shz_xmtrx_trs_yzx_u16(&pos, y, z, x, &scale);
+    }
+
     //! C++ wrapper around shz_xmtrx_rotate().
     SHZ_FORCE_INLINE static void rotate(float radians, float x, float y, float z) noexcept {
         shz_xmtrx_rotate(radians, x, y, z);

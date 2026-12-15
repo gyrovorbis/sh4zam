@@ -2909,6 +2909,514 @@ SHZ_INLINE void shz_xmtrx_rotate_yzx_u16_sh4(uint16_t yAngle, uint16_t zAngle, u
       "fpul");
 }
 
+/* TRS builds the scaled rotation in FV0/FV4/FV8 and (pos, 1) in FV12.
+   Both angle formats enter each shared sequence with sine/cosine pairs
+   for X and Y in DR10 and DR12, and the Z angle in FPUL. */
+#define SHZ_TRS_XYZ_ R"(
+        fsca    fpul, dr14
+        fmov    fr12, fr0
+        fmul    fr10, fr0
+        fmov    fr11, fr1
+        fmul    fr14, fr1
+        fmov    fr11, fr5
+        fmul    fr15, fr5
+        fldi0   fr7
+        fmac    fr0, fr15, fr1
+        fneg    fr0
+        fmov    fr10, fr6
+        fmac    fr0, fr14, fr5
+        fmov    fr12, fr0
+        fmul    fr11, fr0
+        fmov    fr10, fr2
+        fmul    fr15, fr6
+        fmov    fr13, fr4
+        fmul    fr14, fr2
+        fmov    fr12, fr8
+        fmac    fr0, fr14, fr6
+        fneg    fr0
+        fmov    fr10, fr9
+        fmac    fr0, fr15, fr2
+        fmov.s  @%[s]+, fr12
+        fmov    fr13, fr0
+        fmul    fr14, fr4
+        fmov    fr11, fr10
+        fmul    fr13, fr9
+        fmov.s  @%[s]+, fr14
+        fmul    fr15, fr0
+        fneg    fr4
+        fmul    fr13, fr10
+        fmov.s  @%[s], fr15
+        fneg    fr9
+        fmul    fr12, fr1
+        fldi0   fr3
+        fmul    fr12, fr2
+        fldi0   fr11
+        fmul    fr12, fr0
+        fmul    fr14, fr5
+        fmov.s  @%[p]+, fr12
+        fmul    fr14, fr6
+        fmov.s  @%[p]+, fr13
+        fmul    fr14, fr4
+        fmul    fr15, fr8
+        fmov.s  @%[p], fr14
+        fmul    fr15, fr9
+        fmul    fr15, fr10
+        ftrv    xmtrx, fv0
+        fldi1   fr15
+        ftrv    xmtrx, fv4
+        ftrv    xmtrx, fv8
+        ftrv    xmtrx, fv12
+        frchg
+    )"
+
+SHZ_INLINE void shz_xmtrx_trs_xyz_sh4(const shz_vec3_t* pos, float xAngle, float yAngle, float zAngle, const shz_vec3_t* scale) SHZ_NOEXCEPT {
+    SHZ_ASSERT_FPSCR_SZ_(0);
+    register float x asm("fr5") = xAngle * SHZ_FSCA_RAD_FACTOR;
+    register float y asm("fr4") = yAngle * SHZ_FSCA_RAD_FACTOR;
+    register float z asm("fr7") = zAngle * SHZ_FSCA_RAD_FACTOR;
+    const float* p = pos->e;
+    const float* s = scale->e;
+
+    asm volatile(R"(
+        ftrc    fr5, fpul
+        fsca    fpul, dr10
+        ftrc    fr4, fpul
+        fsca    fpul, dr12
+        ftrc    fr7, fpul
+    )" SHZ_TRS_XYZ_
+    : "+f" (x), "+f" (y), "+f" (z), [p] "+&r" (p), [s] "+&r" (s)
+    : "m" (*pos), "m" (*scale)
+    : "fr0", "fr1", "fr2", "fr3", "fr6", "fr8", "fr9",
+      "fr10", "fr11", "fr12", "fr13", "fr14", "fr15",
+      "fpul");
+}
+
+SHZ_INLINE void shz_xmtrx_trs_xyz_u16_sh4(const shz_vec3_t* pos, uint16_t xAngle, uint16_t yAngle, uint16_t zAngle, const shz_vec3_t* scale) SHZ_NOEXCEPT {
+    SHZ_ASSERT_FPSCR_SZ_(0);
+    const float* p = pos->e;
+    const float* s = scale->e;
+
+    asm volatile(R"(
+        lds     %[x], fpul
+        fsca    fpul, dr10
+        lds     %[y], fpul
+        fsca    fpul, dr12
+        lds     %[z], fpul
+    )" SHZ_TRS_XYZ_
+    : [p] "+&r" (p), [s] "+&r" (s)
+    : [x] "r" (xAngle), [y] "r" (yAngle), [z] "r" (zAngle),
+      "m" (*pos), "m" (*scale)
+    : "fr0", "fr1", "fr2", "fr3", "fr4", "fr5", "fr6", "fr7",
+      "fr8", "fr9", "fr10", "fr11", "fr12", "fr13", "fr14", "fr15",
+      "fpul");
+}
+
+#undef SHZ_TRS_XYZ_
+
+#define SHZ_TRS_ZYX_ R"(
+        fmov.s  @%[s]+, fr14
+        fsca    fpul, dr2
+        fmov.s  @%[s]+, fr15
+        fmov    fr12, fr0
+        fmul    fr10, fr0
+        fmov    fr2, fr4
+        fmul    fr11, fr4
+        fmov    fr3, fr5
+        fmul    fr11, fr5
+        fmov    fr2, fr8
+        fmul    fr10, fr8
+        fmov    fr3, fr9
+        fmul    fr10, fr9
+        fmov.s  @%[s], fr7
+        fmac    fr0, fr2, fr5
+        fneg    fr4
+        fmac    fr0, fr3, fr4
+        fmov    fr12, fr0
+        fmul    fr11, fr0
+        fmov    fr13, fr6
+        fmul    fr10, fr6
+        fmov    fr13, fr10
+        fmul    fr11, fr10
+        fneg    fr9
+        fmac    fr0, fr3, fr8
+        fmov    fr2, fr1
+        fmac    fr0, fr2, fr9
+        fmov    fr3, fr0
+        fmul    fr14, fr13
+        fmov    fr12, fr2
+        fmul    fr15, fr4
+        fmov.s  @%[p]+, fr12
+        fmul    fr15, fr5
+        fneg    fr2
+        fmul    fr15, fr6
+        fldi1   fr15
+        fmul    fr14, fr2
+        fldi0   fr3
+        fmul    fr7, fr8
+        fldi0   fr11
+        fmul    fr7, fr9
+        fmul    fr7, fr10
+        fmul    fr13, fr0
+        fldi0   fr7
+        fmul    fr13, fr1
+        ftrv    xmtrx, fv4
+        fmov.s  @%[p]+, fr13
+        ftrv    xmtrx, fv8
+        fmov.s  @%[p], fr14
+        ftrv    xmtrx, fv0
+        ftrv    xmtrx, fv12
+        frchg
+    )"
+
+SHZ_INLINE void shz_xmtrx_trs_zyx_sh4(const shz_vec3_t* pos, float zAngle, float yAngle, float xAngle, const shz_vec3_t* scale) SHZ_NOEXCEPT {
+    SHZ_ASSERT_FPSCR_SZ_(0);
+    register float x asm("fr5") = xAngle * SHZ_FSCA_RAD_FACTOR;
+    register float y asm("fr4") = yAngle * SHZ_FSCA_RAD_FACTOR;
+    register float z asm("fr7") = zAngle * SHZ_FSCA_RAD_FACTOR;
+    const float* p = pos->e;
+    const float* s = scale->e;
+
+    asm volatile(R"(
+        ftrc    fr5, fpul
+        fsca    fpul, dr10
+        ftrc    fr4, fpul
+        fsca    fpul, dr12
+        ftrc    fr7, fpul
+    )" SHZ_TRS_ZYX_
+    : "+f" (x), "+f" (y), "+f" (z), [p] "+&r" (p), [s] "+&r" (s)
+    : "m" (*pos), "m" (*scale)
+    : "fr0", "fr1", "fr2", "fr3", "fr6", "fr8", "fr9",
+      "fr10", "fr11", "fr12", "fr13", "fr14", "fr15",
+      "fpul");
+}
+
+SHZ_INLINE void shz_xmtrx_trs_zyx_u16_sh4(const shz_vec3_t* pos, uint16_t zAngle, uint16_t yAngle, uint16_t xAngle, const shz_vec3_t* scale) SHZ_NOEXCEPT {
+    SHZ_ASSERT_FPSCR_SZ_(0);
+    const float* p = pos->e;
+    const float* s = scale->e;
+
+    asm volatile(R"(
+        lds     %[x], fpul
+        fsca    fpul, dr10
+        lds     %[y], fpul
+        fsca    fpul, dr12
+        lds     %[z], fpul
+    )" SHZ_TRS_ZYX_
+    : [p] "+&r" (p), [s] "+&r" (s)
+    : [x] "r" (xAngle), [y] "r" (yAngle), [z] "r" (zAngle),
+      "m" (*pos), "m" (*scale)
+    : "fr0", "fr1", "fr2", "fr3", "fr4", "fr5", "fr6", "fr7",
+      "fr8", "fr9", "fr10", "fr11", "fr12", "fr13", "fr14", "fr15",
+      "fpul");
+}
+
+#undef SHZ_TRS_ZYX_
+
+#define SHZ_TRS_ZXY_ R"(
+        fsca    fpul, dr14
+        fmov    fr14, fr0
+        fmul    fr10, fr0
+        fmov    fr15, fr8
+        fmul    fr12, fr8
+        fmov    fr15, fr3
+        fmul    fr13, fr3
+        fldi0   fr7
+        fmac    fr0, fr13, fr8
+        fneg    fr0
+        fmov    fr14, fr1
+        fmac    fr0, fr12, fr3
+        fmov    fr15, fr0
+        fmul    fr10, fr0
+        fmov    fr14, fr9
+        fmul    fr13, fr1
+        fmov    fr11, fr2
+        fmul    fr12, fr9
+        fmov    fr11, fr4
+        fmac    fr0, fr12, fr1
+        fneg    fr0
+        fmov    fr11, fr5
+        fmac    fr0, fr13, fr9
+        fmov    fr10, fr6
+        fmul    fr12, fr2
+        fmov    fr11, fr10
+        fmul    fr14, fr4
+        fmov.s  @%[s]+, fr12
+        fmov    fr3, fr0
+        fmul    fr15, fr5
+        fmov.s  @%[s]+, fr14
+        fneg    fr2
+        fmul    fr13, fr10
+        fmov.s  @%[s], fr15
+        fneg    fr4
+        fmul    fr12, fr0
+        fldi0   fr3
+        fmul    fr12, fr1
+        fldi0   fr11
+        fmul    fr12, fr2
+        fmul    fr14, fr6
+        fmov.s  @%[p]+, fr12
+        fmul    fr14, fr5
+        fmov.s  @%[p]+, fr13
+        fmul    fr14, fr4
+        fmul    fr15, fr8
+        fmov.s  @%[p], fr14
+        fmul    fr15, fr9
+        fmul    fr15, fr10
+        ftrv    xmtrx, fv0
+        fldi1   fr15
+        ftrv    xmtrx, fv4
+        ftrv    xmtrx, fv8
+        ftrv    xmtrx, fv12
+        frchg
+    )"
+
+SHZ_INLINE void shz_xmtrx_trs_zxy_sh4(const shz_vec3_t* pos, float zAngle, float xAngle, float yAngle, const shz_vec3_t* scale) SHZ_NOEXCEPT {
+    SHZ_ASSERT_FPSCR_SZ_(0);
+    register float x asm("fr5") = xAngle * SHZ_FSCA_RAD_FACTOR;
+    register float y asm("fr4") = yAngle * SHZ_FSCA_RAD_FACTOR;
+    register float z asm("fr7") = zAngle * SHZ_FSCA_RAD_FACTOR;
+    const float* p = pos->e;
+    const float* s = scale->e;
+
+    asm volatile(R"(
+        ftrc    fr5, fpul
+        fsca    fpul, dr10
+        ftrc    fr4, fpul
+        fsca    fpul, dr12
+        ftrc    fr7, fpul
+    )" SHZ_TRS_ZXY_
+    : "+f" (x), "+f" (y), "+f" (z), [p] "+&r" (p), [s] "+&r" (s)
+    : "m" (*pos), "m" (*scale)
+    : "fr0", "fr1", "fr2", "fr3", "fr6", "fr8", "fr9",
+      "fr10", "fr11", "fr12", "fr13", "fr14", "fr15",
+      "fpul");
+}
+
+SHZ_INLINE void shz_xmtrx_trs_zxy_u16_sh4(const shz_vec3_t* pos, uint16_t zAngle, uint16_t xAngle, uint16_t yAngle, const shz_vec3_t* scale) SHZ_NOEXCEPT {
+    SHZ_ASSERT_FPSCR_SZ_(0);
+    const float* p = pos->e;
+    const float* s = scale->e;
+
+    asm volatile(R"(
+        lds     %[x], fpul
+        fsca    fpul, dr10
+        lds     %[y], fpul
+        fsca    fpul, dr12
+        lds     %[z], fpul
+    )" SHZ_TRS_ZXY_
+    : [p] "+&r" (p), [s] "+&r" (s)
+    : [x] "r" (xAngle), [y] "r" (yAngle), [z] "r" (zAngle),
+      "m" (*pos), "m" (*scale)
+    : "fr0", "fr1", "fr2", "fr3", "fr4", "fr5", "fr6", "fr7",
+      "fr8", "fr9", "fr10", "fr11", "fr12", "fr13", "fr14", "fr15",
+      "fpul");
+}
+
+#undef SHZ_TRS_ZXY_
+
+#define SHZ_TRS_YXZ_ R"(
+        fsca    fpul, dr14
+        fmov    fr12, fr0
+        fmul    fr10, fr0
+        fmov    fr13, fr3
+        fmul    fr15, fr3
+        fmov    fr13, fr4
+        fmul    fr14, fr4
+        fldi0   fr7
+        fmac    fr0, fr14, fr3
+        fneg    fr4
+        fmov    fr12, fr2
+        fmac    fr0, fr15, fr4
+        fmov    fr13, fr0
+        fmul    fr10, fr0
+        fmov    fr12, fr6
+        fmul    fr15, fr2
+        fmov    fr11, fr1
+        fmul    fr14, fr6
+        fneg    fr2
+        fmac    fr0, fr15, fr6
+        fmov    fr11, fr5
+        fmac    fr0, fr14, fr2
+        fmov    fr11, fr8
+        fmul    fr14, fr1
+        fmov    fr10, fr9
+        fmul    fr15, fr5
+        fmov.s  @%[s]+, fr14
+        fmov    fr11, fr10
+        fmul    fr12, fr8
+        fmov.s  @%[s]+, fr15
+        fneg    fr9
+        fmul    fr13, fr10
+        fmov.s  @%[s], fr12
+        fmov    fr3, fr0
+        fmul    fr14, fr0
+        fldi0   fr3
+        fmul    fr14, fr2
+        fldi0   fr11
+        fmul    fr14, fr1
+        fmul    fr12, fr9
+        fmul    fr12, fr8
+        fmul    fr12, fr10
+        fmul    fr15, fr4
+        fmov.s  @%[p]+, fr12
+        fmul    fr15, fr6
+        fmov.s  @%[p]+, fr13
+        fmul    fr15, fr5
+        fmov.s  @%[p], fr14
+        ftrv    xmtrx, fv0
+        fldi1   fr15
+        ftrv    xmtrx, fv8
+        ftrv    xmtrx, fv4
+        ftrv    xmtrx, fv12
+        frchg
+    )"
+
+SHZ_INLINE void shz_xmtrx_trs_yxz_sh4(const shz_vec3_t* pos, float yAngle, float xAngle, float zAngle, const shz_vec3_t* scale) SHZ_NOEXCEPT {
+    SHZ_ASSERT_FPSCR_SZ_(0);
+    register float x asm("fr5") = xAngle * SHZ_FSCA_RAD_FACTOR;
+    register float y asm("fr4") = yAngle * SHZ_FSCA_RAD_FACTOR;
+    register float z asm("fr7") = zAngle * SHZ_FSCA_RAD_FACTOR;
+    const float* p = pos->e;
+    const float* s = scale->e;
+
+    asm volatile(R"(
+        ftrc    fr5, fpul
+        fsca    fpul, dr10
+        ftrc    fr4, fpul
+        fsca    fpul, dr12
+        ftrc    fr7, fpul
+    )" SHZ_TRS_YXZ_
+    : "+f" (x), "+f" (y), "+f" (z), [p] "+&r" (p), [s] "+&r" (s)
+    : "m" (*pos), "m" (*scale)
+    : "fr0", "fr1", "fr2", "fr3", "fr6", "fr8", "fr9",
+      "fr10", "fr11", "fr12", "fr13", "fr14", "fr15",
+      "fpul");
+}
+
+SHZ_INLINE void shz_xmtrx_trs_yxz_u16_sh4(const shz_vec3_t* pos, uint16_t yAngle, uint16_t xAngle, uint16_t zAngle, const shz_vec3_t* scale) SHZ_NOEXCEPT {
+    SHZ_ASSERT_FPSCR_SZ_(0);
+    const float* p = pos->e;
+    const float* s = scale->e;
+
+    asm volatile(R"(
+        lds     %[x], fpul
+        fsca    fpul, dr10
+        lds     %[y], fpul
+        fsca    fpul, dr12
+        lds     %[z], fpul
+    )" SHZ_TRS_YXZ_
+    : [p] "+&r" (p), [s] "+&r" (s)
+    : [x] "r" (xAngle), [y] "r" (yAngle), [z] "r" (zAngle),
+      "m" (*pos), "m" (*scale)
+    : "fr0", "fr1", "fr2", "fr3", "fr4", "fr5", "fr6", "fr7",
+      "fr8", "fr9", "fr10", "fr11", "fr12", "fr13", "fr14", "fr15",
+      "fpul");
+}
+
+#undef SHZ_TRS_YXZ_
+
+#define SHZ_TRS_YZX_ R"(
+        fsca    fpul, dr14
+        fmov    fr14, fr0
+        fmul    fr11, fr0
+        fmov    fr13, fr6
+        fmul    fr10, fr6
+        fmov    fr10, fr4
+        fmul    fr12, fr4
+        fldi0   fr7
+        fmac    fr0, fr12, fr6
+        fneg    fr0
+        fmov    fr12, fr8
+        fmac    fr0, fr13, fr4
+        fmov    fr14, fr0
+        fmul    fr10, fr0
+        fmov    fr15, fr9
+        fmul    fr11, fr8
+        fmov    fr13, fr3
+        fmul    fr10, fr9
+        fmov    fr15, fr5
+        fmac    fr0, fr13, fr8
+        fneg    fr0
+        fmov    fr13, fr10
+        fmul    fr11, fr5
+        fmov    fr14, fr1
+        fmul    fr11, fr10
+        fmov    fr12, fr2
+        fmul    fr15, fr3
+        fneg    fr9
+        fmac    fr0, fr12, fr10
+        fmul    fr15, fr2
+        fmov    fr3, fr0
+        fneg    fr2
+        fmov.s  @%[s]+, fr12
+        fldi0   fr3
+        fmov.s  @%[s]+, fr13
+        fldi0   fr11
+        fmov.s  @%[s], fr14
+        fmul    fr12, fr0
+        fmul    fr12, fr1
+        fmul    fr12, fr2
+        fmov.s  @%[p]+, fr12
+        fmul    fr13, fr4
+        fmul    fr13, fr5
+        fmul    fr13, fr6
+        fmov.s  @%[p]+, fr13
+        fmul    fr14, fr8
+        fmul    fr14, fr9
+        fmul    fr14, fr10
+        fmov.s  @%[p], fr14
+        ftrv    xmtrx, fv0
+        fldi1   fr15
+        ftrv    xmtrx, fv4
+        ftrv    xmtrx, fv8
+        ftrv    xmtrx, fv12
+        frchg
+    )"
+
+SHZ_INLINE void shz_xmtrx_trs_yzx_sh4(const shz_vec3_t* pos, float yAngle, float zAngle, float xAngle, const shz_vec3_t* scale) SHZ_NOEXCEPT {
+    SHZ_ASSERT_FPSCR_SZ_(0);
+    register float x asm("fr5") = xAngle * SHZ_FSCA_RAD_FACTOR;
+    register float y asm("fr4") = yAngle * SHZ_FSCA_RAD_FACTOR;
+    register float z asm("fr7") = zAngle * SHZ_FSCA_RAD_FACTOR;
+    const float* p = pos->e;
+    const float* s = scale->e;
+
+    asm volatile(R"(
+        ftrc    fr5, fpul
+        fsca    fpul, dr10
+        ftrc    fr4, fpul
+        fsca    fpul, dr12
+        ftrc    fr7, fpul
+    )" SHZ_TRS_YZX_
+    : "+f" (x), "+f" (y), "+f" (z), [p] "+&r" (p), [s] "+&r" (s)
+    : "m" (*pos), "m" (*scale)
+    : "fr0", "fr1", "fr2", "fr3", "fr6", "fr8", "fr9",
+      "fr10", "fr11", "fr12", "fr13", "fr14", "fr15",
+      "fpul");
+}
+
+SHZ_INLINE void shz_xmtrx_trs_yzx_u16_sh4(const shz_vec3_t* pos, uint16_t yAngle, uint16_t zAngle, uint16_t xAngle, const shz_vec3_t* scale) SHZ_NOEXCEPT {
+    SHZ_ASSERT_FPSCR_SZ_(0);
+    const float* p = pos->e;
+    const float* s = scale->e;
+
+    asm volatile(R"(
+        lds     %[x], fpul
+        fsca    fpul, dr10
+        lds     %[y], fpul
+        fsca    fpul, dr12
+        lds     %[z], fpul
+    )" SHZ_TRS_YZX_
+    : [p] "+&r" (p), [s] "+&r" (s)
+    : [x] "r" (xAngle), [y] "r" (yAngle), [z] "r" (zAngle),
+      "m" (*pos), "m" (*scale)
+    : "fr0", "fr1", "fr2", "fr3", "fr4", "fr5", "fr6", "fr7",
+      "fr8", "fr9", "fr10", "fr11", "fr12", "fr13", "fr14", "fr15",
+      "fpul");
+}
+
+#undef SHZ_TRS_YZX_
+
 /* Rodrigues' Rotation Formula
 
     s = sin(angle), c = cos(angle), t = 1 - c

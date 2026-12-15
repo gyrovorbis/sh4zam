@@ -896,6 +896,16 @@ SHZ_FORCE_INLINE void shz_xmtrx_scale_sw(float x, float y, float z) SHZ_NOEXCEPT
     shz_mat4x4_scale(shz_xmtrx_state_(), x, y, z);
 }
 
+// XMTRX holds the local rotation. Complete T * R * S before applying the
+// parent so a projected translation gets its full homogeneous coordinate.
+SHZ_FORCE_INLINE void shz_xmtrx_apply_trs_sw_(const shz_mat4x4_t* parent,
+                                              const shz_vec3_t* pos,
+                                              const shz_vec3_t* scale) SHZ_NOEXCEPT {
+    shz_xmtrx_set_translation_sw(pos->x, pos->y, pos->z);
+    shz_xmtrx_scale_sw(scale->x, scale->y, scale->z);
+    shz_xmtrx_apply_reverse_4x4_sw(parent);
+}
+
 SHZ_FORCE_INLINE void shz_xmtrx_rotate_x_sw(float radians) SHZ_NOEXCEPT {
     const float s = shz_sinf(radians);
     const float c = shz_cosf(radians);
