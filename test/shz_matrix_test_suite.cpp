@@ -359,6 +359,35 @@ GBL_TEST_CASE(inverse_rigid)
     );
 GBL_TEST_CASE_END
 
+GBL_TEST_CASE(mult)
+    alignas(32) shz_glm_mat4 lhs, rhs, product, expected;
+    const shz_glm_mat4 xmtrx_before = dense_matrix();
+    shz::mat4x4 xmtrx_after;
+
+    lhs.shz.init_translation(1.0f, 2.0f, 3.0f);
+    rhs.shz.init_scale(2.0f, 3.0f, 4.0f);
+    glm_mat4_mul(lhs.glm, rhs.glm, expected.glm);
+
+    shz::xmtrx::load(xmtrx_before.shz);
+    shz::mat4x4::mult(&product.shz, lhs.shz, rhs.shz);
+    shz::xmtrx::store(&xmtrx_after);
+
+    GBL_TEST_VERIFY(product.shz == expected.shz);
+    GBL_TEST_VERIFY(xmtrx_before.shz == xmtrx_after);
+
+    GBL_TEST_VERIFY(
+        (benchmark_cmp<void>)("shz::mat4x4::mult",
+                              [](const shz_glm_mat4& a, const shz_glm_mat4& b, shz_glm_mat4* dst) {
+                                  shz::mat4x4::mult(&dst->shz, a.shz, b.shz);
+                              },
+                              "glm_mat4_mul",
+                              [](shz_glm_mat4& a, shz_glm_mat4& b, shz_glm_mat4* dst) {
+                                  glm_mat4_mul(a.glm, b.glm, dst->glm);
+                              },
+                              lhs, rhs, &product)
+    );
+GBL_TEST_CASE_END
+
 GBL_TEST_CASE(transform_vec3)
     alignas(32) std::array<uint8_t, sizeof(shz_glm_mat4)> buffer;
     auto& mat = *reinterpret_cast<shz_glm_mat4*>(buffer.data());
@@ -2335,6 +2364,7 @@ GBL_TEST_REGISTER(init_identity,
                   determinant,
                   inverse,
                   inverse_rigid,
+                  mult,
                   transform_vec3,
                   transform_vec4,
                   transform_vec3_transpose,

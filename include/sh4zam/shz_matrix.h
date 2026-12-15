@@ -984,9 +984,9 @@ SHZ_INLINE void shz_mat4x4_scale_reverse(shz_mat4x4_t* mat, float x, float y, fl
     @{
 */
 
-/*! Multiplies two 4x4 matrices together, storing the result into a third.
+/*! Multiplies \p lhs by \p rhs, storing the result in \p mat and preserving XMTRX.
 
-    \warning This routine clobbers XMTRX.
+    \sa shz_xmtrx_load_apply_store_4x4()
 */
 SHZ_INLINE void shz_mat4x4_mult(shz_mat4x4_t* mat, const shz_mat4x4_t* lhs, const shz_mat4x4_t* rhs) SHZ_NOEXCEPT;
 
