@@ -677,7 +677,11 @@ SHZ_INLINE void shz_mat4x4_rotate_dir_u16(shz_mat4x4_t* mat, uint16_t radians16,
 }
 
 SHZ_INLINE void shz_mat4x4_mult(shz_mat4x4_t* mat, const shz_mat4x4_t* lhs, const shz_mat4x4_t* rhs) SHZ_NOEXCEPT {
+    SHZ_ALIGNAS(32) shz_mat4x4_t xmtrx;
+
+    shz_xmtrx_store_aligned32_4x4(&xmtrx);
     shz_xmtrx_load_apply_store_4x4(mat, lhs, rhs);
+    shz_xmtrx_load_4x4(&xmtrx);
 }
 
 SHZ_INLINE void shz_mat4x4_mult_unaligned(shz_mat4x4_t* mat, const shz_mat4x4_t* lhs, const float rhs[16]) SHZ_NOEXCEPT {
