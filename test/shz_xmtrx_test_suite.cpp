@@ -587,10 +587,10 @@ static constexpr float rotation_start_[16] = { 2.0f,  0.5f, -1.0f, 0.0f,
                                               -1.5f,  1.0f,  1.25f, 0.0f,
                                                7.0f,  8.0f,  9.0f,  1.0f };
 
-static bool rotation_matches_glm_(const shz::mat4x4& res, const mat4 ref) {
+static bool rotation_matches_glm_(const shz::mat4x4& res, const mat4 ref, float tolerance = 1e-3f) {
     for(int c = 0; c < 4; ++c)
         for(int r = 0; r < 4; ++r)
-            if(!(shz::fabsf(res.elem2D[c][r] - ref[c][r]) <= 1e-3f * shz::fmaxf(1.0f, shz::fabsf(ref[c][r]))))
+            if(!(shz::fabsf(res.elem2D[c][r] - ref[c][r]) <= tolerance * shz::fmaxf(1.0f, shz::fabsf(ref[c][r]))))
                 return false;
     return true;
 }
@@ -5458,6 +5458,39 @@ GBL_TEST_CASE(rotate_yzx_u16)
     }
 GBL_TEST_CASE_END
 
+// One tick either side of zero is smaller than the usual rotation tolerance.
+template<typename Trs>
+static bool check_xmtrx_trs_u16_ticks_(const char* order, Trs trs) {
+    const shz::vec3 pos(0.0f, 0.0f, 0.0f);
+    const shz::vec3 scale(1.0f, 1.0f, 1.0f);
+    const uint16_t ticks[] = { 0x0001, 0xffff };
+
+    for(uint16_t tick : ticks) {
+        const auto sc = shz::sincosu16(tick);
+        for(unsigned i = 0; i < 3; ++i) {
+            uint16_t angles[3] = {};
+            angles[i] = tick;
+
+            // Rotate only the two axes perpendicular to this argument's axis.
+            const unsigned axis = order[i] - 'x';
+            const unsigned j = (axis + 1) % 3;
+            const unsigned k = (axis + 2) % 3;
+            mat4 ref = GLM_MAT4_IDENTITY_INIT;
+            ref[j][j] = ref[k][k] = sc.cos;
+            ref[j][k] = sc.sin;
+            ref[k][j] = -sc.sin;
+
+            shz::mat4x4 res;
+            shz::xmtrx::init_identity();
+            trs(pos, angles[0], angles[1], angles[2], scale);
+            shz::xmtrx::store(&res);
+            if(!rotation_matches_glm_(res, ref, 1e-6f))
+                return false;
+        }
+    }
+    return true;
+}
+
 template<typename Angle, typename Trs>
 static bool check_xmtrx_trs_(const char* order, Trs trs) {
     // A projected parent exercises all four components of the translation column.
@@ -5473,7 +5506,8 @@ static bool check_xmtrx_trs_(const char* order, Trs trs) {
     const Transform transforms[] = {
         { affine.shz,     { 0.0f,  0.0f,  0.0f }, { 1.0f,  1.0f,  1.0f } },
         { affine.shz,     { 2.0f, -3.0f,  4.0f }, { 1.5f, -0.5f, 2.25f } },
-        { projection.shz, {-3.5f, 4.25f, -7.0f }, { 0.0f,  2.0f, -1.0f } }
+        { projection.shz, {-3.5f, 4.25f, -7.0f }, { 0.0f,  2.0f, -1.0f } },
+        { projection.shz, {-3.5f, 4.25f, -7.0f }, { 1.0f,  2.0f, -1.0f } }
     };
 
     for(const auto& [parent, pos, scale] : transforms) {
@@ -5508,6 +5542,8 @@ static bool check_xmtrx_trs_(const char* order, Trs trs) {
             }
         }
     }
+    if constexpr(std::is_same_v<Angle, uint16_t>)
+        return check_xmtrx_trs_u16_ticks_(order, trs);
     return true;
 }
 
