@@ -572,9 +572,7 @@ SHZ_FORCE_INLINE void shz_xmtrx_init_rotation_xyz(float xAngle, float yAngle, fl
 #if SHZ_BACKEND == SHZ_SH4
     shz_xmtrx_init_rotation_xyz_sh4(xAngle, yAngle, zAngle);
 #else
-    shz_xmtrx_init_rotation_x(xAngle);
-    shz_xmtrx_rotate_y(yAngle);
-    shz_xmtrx_rotate_z(zAngle);
+    shz_xmtrx_init_rotation_xyz_sw(xAngle, yAngle, zAngle);
 #endif
 }
 
@@ -583,9 +581,7 @@ SHZ_FORCE_INLINE void shz_xmtrx_init_rotation_zyx(float zAngle, float yAngle, fl
 #if SHZ_BACKEND == SHZ_SH4
     shz_xmtrx_init_rotation_zyx_sh4(zAngle, yAngle, xAngle);
 #else
-    shz_xmtrx_init_rotation_z(zAngle);
-    shz_xmtrx_rotate_y(yAngle);
-    shz_xmtrx_rotate_x(xAngle);
+    shz_xmtrx_init_rotation_zyx_sw(zAngle, yAngle, xAngle);
 #endif
 }
 
@@ -593,9 +589,7 @@ SHZ_FORCE_INLINE void shz_xmtrx_init_rotation_zxy(float zAngle, float xAngle, fl
 #if SHZ_BACKEND == SHZ_SH4
     shz_xmtrx_init_rotation_zxy_sh4(zAngle, xAngle, yAngle);
 #else
-    shz_xmtrx_init_rotation_z(zAngle);
-    shz_xmtrx_rotate_x(xAngle);
-    shz_xmtrx_rotate_y(yAngle);
+    shz_xmtrx_init_rotation_zxy_sw(zAngle, xAngle, yAngle);
 #endif
 }
 
@@ -603,9 +597,7 @@ SHZ_FORCE_INLINE void shz_xmtrx_init_rotation_yxz(float yAngle, float xAngle, fl
 #if SHZ_BACKEND == SHZ_SH4
     shz_xmtrx_init_rotation_yxz_sh4(yAngle, xAngle, zAngle);
 #else
-    shz_xmtrx_init_rotation_y(yAngle);
-    shz_xmtrx_rotate_x(xAngle);
-    shz_xmtrx_rotate_z(zAngle);
+    shz_xmtrx_init_rotation_yxz_sw(yAngle, xAngle, zAngle);
 #endif
 }
 
@@ -613,9 +605,7 @@ SHZ_FORCE_INLINE void shz_xmtrx_init_rotation_yzx(float yAngle, float zAngle, fl
 #if SHZ_BACKEND == SHZ_SH4
     shz_xmtrx_init_rotation_yzx_sh4(yAngle, zAngle, xAngle);
 #else
-    shz_xmtrx_init_rotation_y(yAngle);
-    shz_xmtrx_rotate_z(zAngle);
-    shz_xmtrx_rotate_x(xAngle);
+    shz_xmtrx_init_rotation_yzx_sw(yAngle, zAngle, xAngle);
 #endif
 }
 
@@ -647,9 +637,7 @@ SHZ_FORCE_INLINE void shz_xmtrx_init_rotation_xyz_u16(uint16_t xAngle, uint16_t 
 #if SHZ_BACKEND == SHZ_SH4
     shz_xmtrx_init_rotation_xyz_u16_sh4(xAngle, yAngle, zAngle);
 #else
-    shz_xmtrx_init_rotation_x_u16(xAngle);
-    shz_xmtrx_rotate_y_u16(yAngle);
-    shz_xmtrx_rotate_z_u16(zAngle);
+    shz_xmtrx_init_rotation_xyz_u16_sw(xAngle, yAngle, zAngle);
 #endif
 }
 
@@ -657,9 +645,7 @@ SHZ_FORCE_INLINE void shz_xmtrx_init_rotation_zyx_u16(uint16_t zAngle, uint16_t 
 #if SHZ_BACKEND == SHZ_SH4
     shz_xmtrx_init_rotation_zyx_u16_sh4(zAngle, yAngle, xAngle);
 #else
-    shz_xmtrx_init_rotation_z_u16(zAngle);
-    shz_xmtrx_rotate_y_u16(yAngle);
-    shz_xmtrx_rotate_x_u16(xAngle);
+    shz_xmtrx_init_rotation_zyx_u16_sw(zAngle, yAngle, xAngle);
 #endif
 }
 
@@ -667,9 +653,7 @@ SHZ_FORCE_INLINE void shz_xmtrx_init_rotation_zxy_u16(uint16_t zAngle, uint16_t 
 #if SHZ_BACKEND == SHZ_SH4
     shz_xmtrx_init_rotation_zxy_u16_sh4(zAngle, xAngle, yAngle);
 #else
-    shz_xmtrx_init_rotation_z_u16(zAngle);
-    shz_xmtrx_rotate_x_u16(xAngle);
-    shz_xmtrx_rotate_y_u16(yAngle);
+    shz_xmtrx_init_rotation_zxy_u16_sw(zAngle, xAngle, yAngle);
 #endif
 }
 
@@ -677,9 +661,7 @@ SHZ_FORCE_INLINE void shz_xmtrx_init_rotation_yxz_u16(uint16_t yAngle, uint16_t 
 #if SHZ_BACKEND == SHZ_SH4
     shz_xmtrx_init_rotation_yxz_u16_sh4(yAngle, xAngle, zAngle);
 #else
-    shz_xmtrx_init_rotation_y_u16(yAngle);
-    shz_xmtrx_rotate_x_u16(xAngle);
-    shz_xmtrx_rotate_z_u16(zAngle);
+    shz_xmtrx_init_rotation_yxz_u16_sw(yAngle, xAngle, zAngle);
 #endif
 }
 
@@ -687,9 +669,7 @@ SHZ_FORCE_INLINE void shz_xmtrx_init_rotation_yzx_u16(uint16_t yAngle, uint16_t 
 #if SHZ_BACKEND == SHZ_SH4
     shz_xmtrx_init_rotation_yzx_u16_sh4(yAngle, zAngle, xAngle);
 #else
-    shz_xmtrx_init_rotation_y_u16(yAngle);
-    shz_xmtrx_rotate_z_u16(zAngle);
-    shz_xmtrx_rotate_x_u16(xAngle);
+    shz_xmtrx_init_rotation_yzx_u16_sw(yAngle, zAngle, xAngle);
 #endif
 }
 
@@ -1261,10 +1241,7 @@ SHZ_FORCE_INLINE void shz_xmtrx_trs_xyz(const shz_vec3_t* pos, float xAngle, flo
 #if SHZ_BACKEND == SHZ_SH4
     shz_xmtrx_trs_xyz_sh4(pos, xAngle, yAngle, zAngle, scale);
 #else
-    shz_mat4x4_t parent;
-    shz_xmtrx_store_4x4(&parent);
-    shz_xmtrx_init_rotation_xyz(xAngle, yAngle, zAngle);
-    shz_xmtrx_apply_trs_sw_(&parent, pos, scale);
+    shz_xmtrx_trs_xyz_sw(pos, xAngle, yAngle, zAngle, scale);
 #endif
 }
 
@@ -1272,10 +1249,7 @@ SHZ_FORCE_INLINE void shz_xmtrx_trs_zyx(const shz_vec3_t* pos, float zAngle, flo
 #if SHZ_BACKEND == SHZ_SH4
     shz_xmtrx_trs_zyx_sh4(pos, zAngle, yAngle, xAngle, scale);
 #else
-    shz_mat4x4_t parent;
-    shz_xmtrx_store_4x4(&parent);
-    shz_xmtrx_init_rotation_zyx(zAngle, yAngle, xAngle);
-    shz_xmtrx_apply_trs_sw_(&parent, pos, scale);
+    shz_xmtrx_trs_zyx_sw(pos, zAngle, yAngle, xAngle, scale);
 #endif
 }
 
@@ -1283,10 +1257,7 @@ SHZ_FORCE_INLINE void shz_xmtrx_trs_zxy(const shz_vec3_t* pos, float zAngle, flo
 #if SHZ_BACKEND == SHZ_SH4
     shz_xmtrx_trs_zxy_sh4(pos, zAngle, xAngle, yAngle, scale);
 #else
-    shz_mat4x4_t parent;
-    shz_xmtrx_store_4x4(&parent);
-    shz_xmtrx_init_rotation_zxy(zAngle, xAngle, yAngle);
-    shz_xmtrx_apply_trs_sw_(&parent, pos, scale);
+    shz_xmtrx_trs_zxy_sw(pos, zAngle, xAngle, yAngle, scale);
 #endif
 }
 
@@ -1294,10 +1265,7 @@ SHZ_FORCE_INLINE void shz_xmtrx_trs_yxz(const shz_vec3_t* pos, float yAngle, flo
 #if SHZ_BACKEND == SHZ_SH4
     shz_xmtrx_trs_yxz_sh4(pos, yAngle, xAngle, zAngle, scale);
 #else
-    shz_mat4x4_t parent;
-    shz_xmtrx_store_4x4(&parent);
-    shz_xmtrx_init_rotation_yxz(yAngle, xAngle, zAngle);
-    shz_xmtrx_apply_trs_sw_(&parent, pos, scale);
+    shz_xmtrx_trs_yxz_sw(pos, yAngle, xAngle, zAngle, scale);
 #endif
 }
 
@@ -1305,10 +1273,7 @@ SHZ_FORCE_INLINE void shz_xmtrx_trs_yzx(const shz_vec3_t* pos, float yAngle, flo
 #if SHZ_BACKEND == SHZ_SH4
     shz_xmtrx_trs_yzx_sh4(pos, yAngle, zAngle, xAngle, scale);
 #else
-    shz_mat4x4_t parent;
-    shz_xmtrx_store_4x4(&parent);
-    shz_xmtrx_init_rotation_yzx(yAngle, zAngle, xAngle);
-    shz_xmtrx_apply_trs_sw_(&parent, pos, scale);
+    shz_xmtrx_trs_yzx_sw(pos, yAngle, zAngle, xAngle, scale);
 #endif
 }
 
@@ -1316,10 +1281,7 @@ SHZ_FORCE_INLINE void shz_xmtrx_trs_xyz_u16(const shz_vec3_t* pos, uint16_t xAng
 #if SHZ_BACKEND == SHZ_SH4
     shz_xmtrx_trs_xyz_u16_sh4(pos, xAngle, yAngle, zAngle, scale);
 #else
-    shz_mat4x4_t parent;
-    shz_xmtrx_store_4x4(&parent);
-    shz_xmtrx_init_rotation_xyz_u16(xAngle, yAngle, zAngle);
-    shz_xmtrx_apply_trs_sw_(&parent, pos, scale);
+    shz_xmtrx_trs_xyz_u16_sw(pos, xAngle, yAngle, zAngle, scale);
 #endif
 }
 
@@ -1327,10 +1289,7 @@ SHZ_FORCE_INLINE void shz_xmtrx_trs_zyx_u16(const shz_vec3_t* pos, uint16_t zAng
 #if SHZ_BACKEND == SHZ_SH4
     shz_xmtrx_trs_zyx_u16_sh4(pos, zAngle, yAngle, xAngle, scale);
 #else
-    shz_mat4x4_t parent;
-    shz_xmtrx_store_4x4(&parent);
-    shz_xmtrx_init_rotation_zyx_u16(zAngle, yAngle, xAngle);
-    shz_xmtrx_apply_trs_sw_(&parent, pos, scale);
+    shz_xmtrx_trs_zyx_u16_sw(pos, zAngle, yAngle, xAngle, scale);
 #endif
 }
 
@@ -1338,10 +1297,7 @@ SHZ_FORCE_INLINE void shz_xmtrx_trs_zxy_u16(const shz_vec3_t* pos, uint16_t zAng
 #if SHZ_BACKEND == SHZ_SH4
     shz_xmtrx_trs_zxy_u16_sh4(pos, zAngle, xAngle, yAngle, scale);
 #else
-    shz_mat4x4_t parent;
-    shz_xmtrx_store_4x4(&parent);
-    shz_xmtrx_init_rotation_zxy_u16(zAngle, xAngle, yAngle);
-    shz_xmtrx_apply_trs_sw_(&parent, pos, scale);
+    shz_xmtrx_trs_zxy_u16_sw(pos, zAngle, xAngle, yAngle, scale);
 #endif
 }
 
@@ -1349,10 +1305,7 @@ SHZ_FORCE_INLINE void shz_xmtrx_trs_yxz_u16(const shz_vec3_t* pos, uint16_t yAng
 #if SHZ_BACKEND == SHZ_SH4
     shz_xmtrx_trs_yxz_u16_sh4(pos, yAngle, xAngle, zAngle, scale);
 #else
-    shz_mat4x4_t parent;
-    shz_xmtrx_store_4x4(&parent);
-    shz_xmtrx_init_rotation_yxz_u16(yAngle, xAngle, zAngle);
-    shz_xmtrx_apply_trs_sw_(&parent, pos, scale);
+    shz_xmtrx_trs_yxz_u16_sw(pos, yAngle, xAngle, zAngle, scale);
 #endif
 }
 
@@ -1360,10 +1313,7 @@ SHZ_FORCE_INLINE void shz_xmtrx_trs_yzx_u16(const shz_vec3_t* pos, uint16_t yAng
 #if SHZ_BACKEND == SHZ_SH4
     shz_xmtrx_trs_yzx_u16_sh4(pos, yAngle, zAngle, xAngle, scale);
 #else
-    shz_mat4x4_t parent;
-    shz_xmtrx_store_4x4(&parent);
-    shz_xmtrx_init_rotation_yzx_u16(yAngle, zAngle, xAngle);
-    shz_xmtrx_apply_trs_sw_(&parent, pos, scale);
+    shz_xmtrx_trs_yzx_u16_sw(pos, yAngle, zAngle, xAngle, scale);
 #endif
 }
 
