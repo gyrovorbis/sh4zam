@@ -2255,7 +2255,11 @@ static bool vec_subscript_() {
         sum += e;
 
     bool ok = (cv.end() - cv.begin()) == static_cast<std::ptrdiff_t>(vec_dim_<V>);
+    volatile V dst{};
+    auto& assigned = (dst = cv);
+    ok = ok && &assigned == &dst;
     for(std::size_t i = 0; i < vec_dim_<V>; ++i) {
+        ok = ok && vec_close_(dst[i], cv[i]);
         ok = ok && cv[i] == static_cast<float>(i + 1) * 1.5f;
         ok = ok && &cv[i] == cv.begin() + i;
         ok = ok && reinterpret_cast<const float*>(&cv)[i] == cv[i];

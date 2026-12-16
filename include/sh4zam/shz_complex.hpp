@@ -30,6 +30,7 @@
 #include "shz_cdefs.hpp"
 
 #ifdef SHZ_CPP20
+#   include <algorithm>
 #   include <compare>
 #endif
 
@@ -88,10 +89,12 @@ namespace shz {
             return std::lexicographical_compare_three_way(lhs.begin(), lhs.end(), rhs.begin(), rhs.end());
         }
 
-        //! Generic overloaded operator for assigning a generic "this" type to volatile reference to base C type.
+        //! Assigns a C complex number to a mutable or volatile complex number.
         template<typename T>
+            requires (!std::is_const_v<std::remove_reference_t<T>>)
         SHZ_FORCE_INLINE auto&& operator=(this T&& self, shz_complex_t other) noexcept {
-            const_cast<std::remove_cvref_t<T>&>(self) = complex(other);
+            self.real = other.real;
+            self.imag = other.imag;
             return std::forward<T>(self);
         }
 #endif

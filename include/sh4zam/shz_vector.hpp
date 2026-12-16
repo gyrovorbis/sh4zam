@@ -27,6 +27,7 @@
 #include "shz_trig.hpp"
 
 #ifdef SHZ_CPP20
+#   include <algorithm>
 #   include <compare>
 #endif
 
@@ -112,7 +113,8 @@ struct vecN: C {
 #ifdef SHZ_CPP23
     //! Overloaded subscript operator -- allows for indexing vectors like an array.
     SHZ_FORCE_INLINE auto& operator[](this auto&& self, size_t index) noexcept {
-        using Elem = std::conditional_t<std::is_const_v<std::remove_reference_t<decltype(self)>>, const float, float>;
+        // Keep both qualifiers when viewing vec4's SIMD storage as floats.
+        using Elem = std::remove_reference_t<decltype((self.x))>;
         return reinterpret_cast<Elem*>(&self.e)[index];
     }
 
@@ -123,7 +125,7 @@ struct vecN: C {
 
     //! Returns an iterator to the end of the vector -- For STL support.
     SHZ_FORCE_INLINE auto end(this auto&& self) noexcept {
-        return &self[Rows];
+        return self.begin() + Rows;
     }
 
     //! Overloaded space-ship operator, for generic lexicographical comparison of vectors.
@@ -131,10 +133,12 @@ struct vecN: C {
         return std::lexicographical_compare_three_way(lhs.begin(), lhs.end(), rhs.begin(), rhs.end());
     }
 
-    //! Generic overloaded operator for assigning a generic "this" type to volatile reference to base C type.
+    //! Assigns a C vector to a mutable or volatile vector.
     template<typename T>
+        requires (!std::is_const_v<std::remove_reference_t<T>>)
     SHZ_FORCE_INLINE auto&& operator=(this T&& self, CType other) noexcept {
-        const_cast<std::remove_cvref_t<T>&>(self) = CppType(other);
+        for(size_t i = 0; i < Rows; ++i)
+            self[i] = other.e[i];
         return std::forward<T>(self);
     }
 #endif

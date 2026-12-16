@@ -14,6 +14,17 @@ bool operator==(const shz::quat& shz, const versor& glm) {
         || (shz_equalf(-shz.x, glm[0]) && shz_equalf(-shz.y, glm[1]) && shz_equalf(-shz.z, glm[2]) && shz_equalf(-shz.w, glm[3]));
 }
 
+GBL_TEST_CASE(op_subscript)
+    shz::mat4x4 a, b;
+    a.init_identity();
+    b.init_identity();
+    b[15] = 2.0f;
+
+    GBL_TEST_VERIFY(a.end() - a.begin() == 16);
+    GBL_TEST_VERIFY((a <=> b) < 0);
+    GBL_TEST_VERIFY(a < b);
+GBL_TEST_CASE_END
+
 GBL_TEST_CASE(copy)
     alignas(32) shz::mat4x4 m1, m2, m3, m4;
 
@@ -2359,6 +2370,7 @@ GBL_TEST_REGISTER(init_identity,
                   init_fill,
                   init_diagonal,
                   init_scale,
+                  op_subscript,
                   copy,
                   swap,
                   determinant,

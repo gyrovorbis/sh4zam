@@ -1,10 +1,34 @@
 #include "sh4zam/shz_sh4zam.hpp"
 
+#include <type_traits>
+#include <utility>
+
 template struct shz::vecN<shz::vec2, shz_vec2_t, 2>;
 template struct shz::vecN<shz::vec3, shz_vec3_t, 3>;
 
 namespace {
     struct raw_vec3 { float x, y, z; };
+
+#ifdef SHZ_CPP23
+    template<typename T, typename Source>
+    constexpr bool assignment_check = std::is_assignable_v<T&, Source> &&
+                                      std::is_assignable_v<volatile T&, Source> &&
+                                      !std::is_assignable_v<const T&, Source> &&
+                                      !std::is_assignable_v<const volatile T&, Source>;
+
+    template<typename T, typename C>
+    constexpr bool qualifier_check = assignment_check<T, T> && assignment_check<T, C> &&
+        std::is_same_v<decltype(std::declval<T&>()[0]), float&> &&
+        std::is_same_v<decltype(std::declval<const T&>()[0]), const float&> &&
+        std::is_same_v<decltype(std::declval<volatile T&>()[0]), volatile float&> &&
+        std::is_same_v<decltype(std::declval<const volatile T&>()[0]), const volatile float&>;
+
+    static_assert(qualifier_check<shz::vec2, shz_vec2_t>);
+    static_assert(qualifier_check<shz::vec3, shz_vec3_t>);
+    static_assert(qualifier_check<shz::vec4, shz_vec4_t>);
+    static_assert(qualifier_check<shz::quat, shz_quat_t>);
+    static_assert(qualifier_check<shz::complex, shz_complex_t>);
+#endif
 }
 
 float shz_cpp_standard_check(const float* values) noexcept {
