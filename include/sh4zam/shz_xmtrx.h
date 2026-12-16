@@ -817,16 +817,14 @@ SHZ_INLINE void shz_xmtrx_rotate_yzx_u16(uint16_t yAngle, uint16_t zAngle, uint1
 
 /*! Applies translation, XYZ rotation and scale to the current XMTRX in one transform.
 
-    Post-multiplies XMTRX by `T(pos) * Rx(x) * Ry(y) * Rz(z) * S(scale)`.
-    On SH4 the four columns are transformed together with a single bank swap.
-    Scaling the rotation columns before multiplication can change the last few
-    bits compared with separate translate, rotate and scale calls.
+    Post-multiplies XMTRX by `T(pos) * Rx(x) * Ry(y) * Rz(z) * S(scale)` as a single,
+    combined transform, which is more efficient than applying the transforms individually.
 
-    \param pos      Translation in the local coordinate system.
-    \param xRadians Rotation about X, in radians.
-    \param yRadians Rotation about Y, in radians.
-    \param zRadians Rotation about Z, in radians.
-    \param scale    Scale along the local X, Y and Z axes.
+    \param pos          Translation in the local coordinate system.
+    \param xRadians     Rotation about X, in radians.
+    \param yRadians     Rotation about Y, in radians.
+    \param zRadians     Rotation about Z, in radians.
+    \param scale        Scale along the local X, Y and Z axes.
 
     \sa shz_xmtrx_trs_xyz_u16(), shz_xmtrx_translate(), shz_xmtrx_rotate_xyz(), shz_xmtrx_scale()
 */
