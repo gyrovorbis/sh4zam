@@ -93,6 +93,8 @@ namespace shz {
         template<typename T>
             requires (!std::is_const_v<std::remove_reference_t<T>>)
         SHZ_FORCE_INLINE auto&& operator=(this T&& self, shz_complex_t other) noexcept {
+            // Apple Clang 21 can drop volatile stores through real and imag.
+            // Use the base array even if a derived class hides e.
             for(size_t i = 0; i < 2; ++i)
                 self.shz_complex_t::e[i] = other.e[i];
             return std::forward<T>(self);

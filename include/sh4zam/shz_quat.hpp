@@ -214,6 +214,8 @@ namespace shz {
         template<typename T>
             requires (!std::is_const_v<std::remove_reference_t<T>>)
         SHZ_FORCE_INLINE auto&& operator=(this T&& self, shz_quat_t other) noexcept {
+            // A derived class can hide e. Write through the base array
+            // to preserve volatile access to each quaternion component.
             for(size_t i = 0; i < 4; ++i)
                 self.shz_quat_t::e[i] = other.e[i];
             return std::forward<T>(self);

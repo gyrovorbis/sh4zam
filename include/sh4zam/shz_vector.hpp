@@ -118,13 +118,15 @@ struct vecN: C {
 
     //! Returns an iterator to the beginning of the vector -- For STL support.
     SHZ_FORCE_INLINE auto begin(this auto&& self) noexcept {
-        // Use the C storage even if a derived class hides a component.
+        // Deduce the element type from the C base since a derived class can hide x or e.
         using Elem = std::remove_reference_t<decltype((self.C::e[0]))>;
+        // View vec4's SIMD storage as floats while preserving const and volatile.
         return reinterpret_cast<Elem*>(&self.C::e);
     }
 
     //! Returns an iterator to the end of the vector -- For STL support.
     SHZ_FORCE_INLINE auto end(this auto&& self) noexcept {
+        // Use the same base iterator as operator[] even if a derived class hides begin().
         return self.vecN::begin() + Rows;
     }
 
@@ -137,6 +139,7 @@ struct vecN: C {
     template<typename T>
         requires (!std::is_const_v<std::remove_reference_t<T>>)
     SHZ_FORCE_INLINE auto&& operator=(this T&& self, CType other) noexcept {
+        // Copy in storage order. A derived operator[] can reorder the components.
         auto* dst = self.vecN::begin();
         for(size_t i = 0; i < Rows; ++i)
             dst[i] = other.e[i];
