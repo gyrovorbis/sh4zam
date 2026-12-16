@@ -267,6 +267,18 @@ namespace {
     }
 }
 
+GBL_TEST_CASE(op_subscript)
+    const shz::quat q(1.0f, 2.0f, 3.0f, 4.0f);
+    volatile shz::quat dst{};
+    auto& assigned = (dst = q);
+
+    GBL_TEST_VERIFY(q.end() - q.begin() == 4);
+    GBL_TEST_VERIFY((q <=> shz::quat(1.0f, 2.0f, 3.0f, 5.0f)) < 0);
+    GBL_TEST_VERIFY(&assigned == &dst);
+    for(unsigned i = 0; i < 4; ++i)
+        GBL_TEST_VERIFY(shz::equalf(dst[i], q[i]));
+GBL_TEST_CASE_END
+
 GBL_TEST_CASE(identity)
     const auto q = shz::quat::identity();
     GBL_TEST_VERIFY(q.w == 1.0f);
@@ -1103,6 +1115,7 @@ GBL_TEST_CASE(store_xyzw)
 GBL_TEST_CASE_END
 
 GBL_TEST_REGISTER(identity,
+                  op_subscript,
                   from_axis_angle,
                   from_rotation_xyz,
                   from_rotation_zyx,

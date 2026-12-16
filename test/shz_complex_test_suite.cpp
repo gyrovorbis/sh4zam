@@ -1266,6 +1266,11 @@ GBL_TEST_CASE(op_subscript)
         GBL_TEST_VERIFY(cc[0] == 3.5f && cc[1] == -1.25f);
         GBL_TEST_VERIFY(&cc[0] == &c.real && &cc[1] == &c.imag);
         GBL_TEST_VERIFY(cc.begin() == &c.real && cc.end() - cc.begin() == 2);
+
+        volatile shz::complex dst{};
+        auto& assigned = (dst = cc);
+        GBL_TEST_VERIFY(&assigned == &dst);
+        GBL_TEST_VERIFY(shz::equalf(dst.real, cc.real) && shz::equalf(dst.imag, cc.imag));
     }
 
     {

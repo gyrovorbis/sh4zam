@@ -20,6 +20,8 @@
 #ifndef SHZ_MATRIX_HPP
 #define SHZ_MATRIX_HPP
 
+#include <algorithm>
+
 #include "shz_matrix.h"
 #include "shz_vector.hpp"
 #include "shz_quat.hpp"
@@ -59,7 +61,7 @@ namespace shz {
 
         //! Returns an iterator to the end of the matrix -- For STL support.
         SHZ_FORCE_INLINE auto end(this auto&& self) noexcept {
-            return &self[Rows * Cols];
+            return self.elem + Rows * Cols;
         }
 
         //! Overloaded space-ship operator, for generic lexicographical comparison of matrices.

@@ -21,6 +21,7 @@
 #include "shz_vector.hpp"
 
 #ifdef SHZ_CPP20
+#   include <algorithm>
 #   include <compare>
 #endif
 
@@ -204,15 +205,19 @@ namespace shz {
 
         //! Returns an iterator to the end of the quaternion -- For STL support.
         SHZ_FORCE_INLINE auto end(this auto&& self) noexcept {
-            return &self[4];
+            return self.e + 4;
         }
 
         //! @}
 
-        //! Generic overloaded operator for assigning a generic "this" type to volatile reference to base C type.
+        //! Assigns a C quaternion to a mutable or volatile quaternion.
         template<typename T>
+            requires (!std::is_const_v<std::remove_reference_t<T>>)
         SHZ_FORCE_INLINE auto&& operator=(this T&& self, shz_quat_t other) noexcept {
-            const_cast<std::remove_cvref_t<T>&>(self) = quat(other);
+            // A derived class can hide e. Write through the base array
+            // to preserve volatile access to each quaternion component.
+            for(size_t i = 0; i < 4; ++i)
+                self.shz_quat_t::e[i] = other.e[i];
             return std::forward<T>(self);
         }
 
