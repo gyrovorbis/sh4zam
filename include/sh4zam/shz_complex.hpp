@@ -93,8 +93,8 @@ namespace shz {
         template<typename T>
             requires (!std::is_const_v<std::remove_reference_t<T>>)
         SHZ_FORCE_INLINE auto&& operator=(this T&& self, shz_complex_t other) noexcept {
-            self.real = other.real;
-            self.imag = other.imag;
+            for(size_t i = 0; i < 2; ++i)
+                self.shz_complex_t::e[i] = other.e[i];
             return std::forward<T>(self);
         }
 #endif

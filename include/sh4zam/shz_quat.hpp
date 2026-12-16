@@ -215,7 +215,7 @@ namespace shz {
             requires (!std::is_const_v<std::remove_reference_t<T>>)
         SHZ_FORCE_INLINE auto&& operator=(this T&& self, shz_quat_t other) noexcept {
             for(size_t i = 0; i < 4; ++i)
-                self.e[i] = other.e[i];
+                self.shz_quat_t::e[i] = other.e[i];
             return std::forward<T>(self);
         }
 

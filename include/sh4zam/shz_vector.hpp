@@ -113,19 +113,19 @@ struct vecN: C {
 #ifdef SHZ_CPP23
     //! Overloaded subscript operator -- allows for indexing vectors like an array.
     SHZ_FORCE_INLINE auto& operator[](this auto&& self, size_t index) noexcept {
-        // Keep both qualifiers when viewing vec4's SIMD storage as floats.
-        using Elem = std::remove_reference_t<decltype((self.x))>;
-        return reinterpret_cast<Elem*>(&self.e)[index];
+        return self.vecN::begin()[index];
     }
 
     //! Returns an iterator to the beginning of the vector -- For STL support.
     SHZ_FORCE_INLINE auto begin(this auto&& self) noexcept {
-        return &self[0];
+        // Use the C storage even if a derived class hides a component.
+        using Elem = std::remove_reference_t<decltype((self.C::e[0]))>;
+        return reinterpret_cast<Elem*>(&self.C::e);
     }
 
     //! Returns an iterator to the end of the vector -- For STL support.
     SHZ_FORCE_INLINE auto end(this auto&& self) noexcept {
-        return self.begin() + Rows;
+        return self.vecN::begin() + Rows;
     }
 
     //! Overloaded space-ship operator, for generic lexicographical comparison of vectors.
@@ -137,8 +137,9 @@ struct vecN: C {
     template<typename T>
         requires (!std::is_const_v<std::remove_reference_t<T>>)
     SHZ_FORCE_INLINE auto&& operator=(this T&& self, CType other) noexcept {
+        auto* dst = self.vecN::begin();
         for(size_t i = 0; i < Rows; ++i)
-            self[i] = other.e[i];
+            dst[i] = other.e[i];
         return std::forward<T>(self);
     }
 #endif

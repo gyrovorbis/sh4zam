@@ -23,6 +23,11 @@ namespace {
         std::is_same_v<decltype(std::declval<volatile T&>()[0]), volatile float&> &&
         std::is_same_v<decltype(std::declval<const volatile T&>()[0]), const volatile float&>;
 
+    // Deducing this must keep the element type independent of derived members.
+    struct extended_vec2 : shz::vec2 { double x; };
+    static_assert(std::is_same_v<decltype(std::declval<extended_vec2&>()[0]), float&>);
+    static_assert(std::is_same_v<decltype(std::declval<const volatile extended_vec2&>()[0]), const volatile float&>);
+
     static_assert(qualifier_check<shz::vec2, shz_vec2_t>);
     static_assert(qualifier_check<shz::vec3, shz_vec3_t>);
     static_assert(qualifier_check<shz::vec4, shz_vec4_t>);
