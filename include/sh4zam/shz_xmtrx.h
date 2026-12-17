@@ -815,48 +815,6 @@ SHZ_INLINE void shz_xmtrx_rotate_yxz_u16(uint16_t yAngle, uint16_t xAngle, uint1
 //! Equivalent to shz_xmtrx_rotate_yzx(), with 16-bit binary angles.
 SHZ_INLINE void shz_xmtrx_rotate_yzx_u16(uint16_t yAngle, uint16_t zAngle, uint16_t xAngle) SHZ_NOEXCEPT;
 
-/*! Applies translation, XYZ rotation and scale to the current XMTRX in one transform.
-
-    Post-multiplies XMTRX by `T(pos) * Rx(x) * Ry(y) * Rz(z) * S(scale)` as a single,
-    combined transform, which is more efficient than applying the transforms individually.
-
-    \param pos          Translation in the local coordinate system.
-    \param xRadians     Rotation about X, in radians.
-    \param yRadians     Rotation about Y, in radians.
-    \param zRadians     Rotation about Z, in radians.
-    \param scale        Scale along the local X, Y and Z axes.
-
-    \sa shz_xmtrx_trs_xyz_u16(), shz_xmtrx_translate(), shz_xmtrx_rotate_xyz(), shz_xmtrx_scale()
-*/
-SHZ_INLINE void shz_xmtrx_trs_xyz(const shz_vec3_t* pos, float xRadians, float yRadians, float zRadians, const shz_vec3_t* scale) SHZ_NOEXCEPT;
-
-//! Applies translation, ZYX rotation in radians and scale as in shz_xmtrx_trs_xyz().
-SHZ_INLINE void shz_xmtrx_trs_zyx(const shz_vec3_t* pos, float zRadians, float yRadians, float xRadians, const shz_vec3_t* scale) SHZ_NOEXCEPT;
-
-//! Applies translation, ZXY rotation in radians and scale as in shz_xmtrx_trs_xyz().
-SHZ_INLINE void shz_xmtrx_trs_zxy(const shz_vec3_t* pos, float zRadians, float xRadians, float yRadians, const shz_vec3_t* scale) SHZ_NOEXCEPT;
-
-//! Applies translation, YXZ rotation in radians and scale as in shz_xmtrx_trs_xyz().
-SHZ_INLINE void shz_xmtrx_trs_yxz(const shz_vec3_t* pos, float yRadians, float xRadians, float zRadians, const shz_vec3_t* scale) SHZ_NOEXCEPT;
-
-//! Applies translation, YZX rotation in radians and scale as in shz_xmtrx_trs_xyz().
-SHZ_INLINE void shz_xmtrx_trs_yzx(const shz_vec3_t* pos, float yRadians, float zRadians, float xRadians, const shz_vec3_t* scale) SHZ_NOEXCEPT;
-
-//! Equivalent to shz_xmtrx_trs_xyz(), with 16-bit binary angles (65536 per turn).
-SHZ_INLINE void shz_xmtrx_trs_xyz_u16(const shz_vec3_t* pos, uint16_t xAngle, uint16_t yAngle, uint16_t zAngle, const shz_vec3_t* scale) SHZ_NOEXCEPT;
-
-//! Equivalent to shz_xmtrx_trs_zyx(), with 16-bit binary angles (65536 per turn).
-SHZ_INLINE void shz_xmtrx_trs_zyx_u16(const shz_vec3_t* pos, uint16_t zAngle, uint16_t yAngle, uint16_t xAngle, const shz_vec3_t* scale) SHZ_NOEXCEPT;
-
-//! Equivalent to shz_xmtrx_trs_zxy(), with 16-bit binary angles (65536 per turn).
-SHZ_INLINE void shz_xmtrx_trs_zxy_u16(const shz_vec3_t* pos, uint16_t zAngle, uint16_t xAngle, uint16_t yAngle, const shz_vec3_t* scale) SHZ_NOEXCEPT;
-
-//! Equivalent to shz_xmtrx_trs_yxz(), with 16-bit binary angles (65536 per turn).
-SHZ_INLINE void shz_xmtrx_trs_yxz_u16(const shz_vec3_t* pos, uint16_t yAngle, uint16_t xAngle, uint16_t zAngle, const shz_vec3_t* scale) SHZ_NOEXCEPT;
-
-//! Equivalent to shz_xmtrx_trs_yzx(), with 16-bit binary angles (65536 per turn).
-SHZ_INLINE void shz_xmtrx_trs_yzx_u16(const shz_vec3_t* pos, uint16_t yAngle, uint16_t zAngle, uint16_t xAngle, const shz_vec3_t* scale) SHZ_NOEXCEPT;
-
 /*! Multiplies XMTRX by a 3D rotation matrix about an arbitrary axis.
 
     Constructs a 4x4 rotation matrix of \p radians about the axis with the given
@@ -926,6 +884,105 @@ SHZ_INLINE void shz_xmtrx_rotate_u16(uint16_t radians16, float x, float y, float
 SHZ_INLINE void shz_xmtrx_rotate_dir_u16(uint16_t radians16, float x, float y, float z) SHZ_NOEXCEPT;
 
 //!@}
+
+/*! \name  Fused
+    \brief Translation, rotation and scale applied to XMTRX as one transform.
+    @{
+*/
+
+/*! Applies translation, XYZ rotation and scale to the current XMTRX in one transform.
+
+    Post-multiplies XMTRX by `T(pos) * Rx(x) * Ry(y) * Rz(z) * S(scale)` as a single,
+    combined transform, which is more efficient than applying the transforms individually.
+
+    \param pos          Translation in the local coordinate system.
+    \param xRadians     Rotation about X, in radians.
+    \param yRadians     Rotation about Y, in radians.
+    \param zRadians     Rotation about Z, in radians.
+    \param scale        Scale along the local X, Y and Z axes.
+
+    \sa shz_xmtrx_trs_xyz_u16(), shz_xmtrx_translate(), shz_xmtrx_rotate_xyz(), shz_xmtrx_scale()
+*/
+SHZ_INLINE void shz_xmtrx_trs_xyz(const shz_vec3_t* pos, float xRadians, float yRadians, float zRadians, const shz_vec3_t* scale) SHZ_NOEXCEPT;
+
+//! Applies translation, ZYX rotation in radians and scale as in shz_xmtrx_trs_xyz().
+SHZ_INLINE void shz_xmtrx_trs_zyx(const shz_vec3_t* pos, float zRadians, float yRadians, float xRadians, const shz_vec3_t* scale) SHZ_NOEXCEPT;
+
+//! Applies translation, ZXY rotation in radians and scale as in shz_xmtrx_trs_xyz().
+SHZ_INLINE void shz_xmtrx_trs_zxy(const shz_vec3_t* pos, float zRadians, float xRadians, float yRadians, const shz_vec3_t* scale) SHZ_NOEXCEPT;
+
+//! Applies translation, YXZ rotation in radians and scale as in shz_xmtrx_trs_xyz().
+SHZ_INLINE void shz_xmtrx_trs_yxz(const shz_vec3_t* pos, float yRadians, float xRadians, float zRadians, const shz_vec3_t* scale) SHZ_NOEXCEPT;
+
+//! Applies translation, YZX rotation in radians and scale as in shz_xmtrx_trs_xyz().
+SHZ_INLINE void shz_xmtrx_trs_yzx(const shz_vec3_t* pos, float yRadians, float zRadians, float xRadians, const shz_vec3_t* scale) SHZ_NOEXCEPT;
+
+//! Equivalent to shz_xmtrx_trs_xyz(), with 16-bit binary angles (65536 per turn).
+SHZ_INLINE void shz_xmtrx_trs_xyz_u16(const shz_vec3_t* pos, uint16_t xAngle, uint16_t yAngle, uint16_t zAngle, const shz_vec3_t* scale) SHZ_NOEXCEPT;
+
+//! Equivalent to shz_xmtrx_trs_zyx(), with 16-bit binary angles (65536 per turn).
+SHZ_INLINE void shz_xmtrx_trs_zyx_u16(const shz_vec3_t* pos, uint16_t zAngle, uint16_t yAngle, uint16_t xAngle, const shz_vec3_t* scale) SHZ_NOEXCEPT;
+
+//! Equivalent to shz_xmtrx_trs_zxy(), with 16-bit binary angles (65536 per turn).
+SHZ_INLINE void shz_xmtrx_trs_zxy_u16(const shz_vec3_t* pos, uint16_t zAngle, uint16_t xAngle, uint16_t yAngle, const shz_vec3_t* scale) SHZ_NOEXCEPT;
+
+//! Equivalent to shz_xmtrx_trs_yxz(), with 16-bit binary angles (65536 per turn).
+SHZ_INLINE void shz_xmtrx_trs_yxz_u16(const shz_vec3_t* pos, uint16_t yAngle, uint16_t xAngle, uint16_t zAngle, const shz_vec3_t* scale) SHZ_NOEXCEPT;
+
+//! Equivalent to shz_xmtrx_trs_yzx(), with 16-bit binary angles (65536 per turn).
+SHZ_INLINE void shz_xmtrx_trs_yzx_u16(const shz_vec3_t* pos, uint16_t yAngle, uint16_t zAngle, uint16_t xAngle, const shz_vec3_t* scale) SHZ_NOEXCEPT;
+
+/*! Applies translation, angle-axis rotation and scale to the current XMTRX in one transform.
+
+    Post-multiplies XMTRX by `T(pos) * R(radians, axis) * S(scale)`.
+    On SH4 the four columns are transformed together with a single bank swap.
+    Scaling the rotation columns before multiplication can change the last few
+    bits compared with separate translate, rotate and scale calls.
+
+    The axis does not need to be normalized.
+
+    \param pos      Translation in the local coordinate system.
+    \param radians  Angle of rotation, in radians.
+    \param axis     Axis of rotation.
+    \param scale    Scale along the local X, Y and Z axes.
+
+    \sa shz_xmtrx_trs_dir(), shz_xmtrx_trs_quat(), shz_xmtrx_trs_xyz(), shz_xmtrx_translate(), shz_xmtrx_rotate(), shz_xmtrx_scale()
+*/
+SHZ_INLINE void shz_xmtrx_trs(const shz_vec3_t* pos, float radians, shz_vec3_t axis, const shz_vec3_t* scale) SHZ_NOEXCEPT;
+
+/*! Equivalent to shz_xmtrx_trs(), with a prenormalized axis.
+
+    \warning
+    \p dir must be normalized.
+
+    \param pos      Translation in the local coordinate system.
+    \param radians  Angle of rotation, in radians.
+    \param dir      Normalized axis of rotation.
+    \param scale    Scale along the local X, Y and Z axes.
+
+    \sa shz_xmtrx_trs(), shz_xmtrx_rotate_dir()
+*/
+SHZ_INLINE void shz_xmtrx_trs_dir(const shz_vec3_t* pos, float radians, shz_vec3_t dir, const shz_vec3_t* scale) SHZ_NOEXCEPT;
+
+/*! Applies translation, quaternion rotation and scale to the current XMTRX in one transform.
+
+    Post-multiplies XMTRX by `T(pos) * R(quat) * S(scale)`.
+    On SH4 the four columns are transformed together with a single bank swap.
+    Scaling the rotation columns before multiplication can change the last few
+    bits compared with separate translate, rotate and scale calls.
+
+    \warning
+    \p quat must be normalized.
+
+    \param pos      Translation in the local coordinate system.
+    \param quat     Unit quaternion rotation.
+    \param scale    Scale along the local X, Y and Z axes.
+
+    \sa shz_xmtrx_trs(), shz_xmtrx_trs_xyz(), shz_xmtrx_translate(), shz_xmtrx_rotate_quat(), shz_xmtrx_scale()
+*/
+SHZ_INLINE void shz_xmtrx_trs_quat(const shz_vec3_t* pos, shz_quat_t quat, const shz_vec3_t* scale) SHZ_NOEXCEPT;
+
+//! @}
 
 /*! \name  Reverse GL Transformations
     \brief Pre-multiplication variants of OpenGL-style 4x4 matrix transforms.

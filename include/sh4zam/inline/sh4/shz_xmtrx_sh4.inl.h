@@ -3417,6 +3417,167 @@ SHZ_INLINE void shz_xmtrx_trs_yzx_u16_sh4(const shz_vec3_t* pos, uint16_t yAngle
 
 #undef SHZ_TRS_YZX_
 
+SHZ_INLINE void shz_xmtrx_trs_dir_sh4(const shz_vec3_t* pos, float angle, shz_vec3_t dir, const shz_vec3_t* scale) SHZ_NOEXCEPT {
+    SHZ_ASSERT_FPSCR_SZ_(0);
+    register float fr12 asm("fr12") = dir.x;
+    register float fr13 asm("fr13") = dir.y;
+    register float fr14 asm("fr14") = dir.z;
+    register float fr15 asm("fr15") = angle * SHZ_FSCA_RAD_FACTOR;
+    const float* p = pos->e;
+    const float* s = scale->e;
+
+    asm volatile(R"(
+        ftrc    fr15, fpul
+        fldi1   fr15
+        fsca    fpul, dr8
+        fmov    fr8, fr10
+        fmov    fr8, fr7
+        fsub    fr9, fr15
+        fmov    fr8, fr11
+        fmul    fr14, fr7
+        fmov    fr15, fr0
+        fmul    fr13, fr11
+        fmov    fr7, fr1
+        fmul    fr12, fr0
+        fmov    fr11, fr8
+        fmac    fr0, fr13, fr1
+        fneg    fr11
+        fmac    fr0, fr14, fr8
+        fmov    fr11, fr2
+        fneg    fr7
+        fmac    fr0, fr14, fr2
+        fmov.s  @%[s]+, fr11
+        fmov    fr7, fr4
+        fmac    fr0, fr13, fr4
+        fmov    fr9, fr6
+        fmov.s  @%[s]+, fr7
+        fmov    fr10, fr3
+        fmac    fr0, fr12, fr6
+        fmov    fr15, fr0
+        fmul    fr12, fr3
+        fmov    fr9, fr5
+        fmul    fr13, fr0
+        fmul    fr11, fr6
+        fmul    fr11, fr1
+        fmul    fr11, fr2
+        flds    fr6, fpul
+        fmov    fr3, fr6
+        fmac    fr0, fr13, fr5
+        fneg    fr3
+        fmac    fr0, fr14, fr6
+        fmov.s  @%[s], fr13
+        fmov    fr9, fr10
+        fmul    fr14, fr15
+        fmov    fr3, fr9
+        fmul    fr7, fr4
+        fmac    fr0, fr14, fr9
+        fmul    fr7, fr5
+        fmov    fr15, fr0
+        fmul    fr7, fr6
+        fldi0   fr7
+        fmac    fr0, fr14, fr10
+        ftrv    xmtrx, fv4
+        fmul    fr13, fr8
+        fsts    fpul, fr0
+        fmul    fr13, fr9
+        fldi0   fr3
+        fmul    fr13, fr10
+        fldi0   fr11
+        fmov.s  @%[p]+, fr12
+        ftrv    xmtrx, fv0
+        fmov.s  @%[p]+, fr13
+        ftrv    xmtrx, fv8
+        fmov.s  @%[p], fr14
+        fldi1   fr15
+        ftrv    xmtrx, fv12
+        frchg
+    )"
+    : "+f" (fr12), "+f" (fr13), "+f" (fr14), "+f" (fr15), [p] "+&r" (p), [s] "+&r" (s)
+    : "m" (*pos), "m" (*scale)
+    : "fr0", "fr1", "fr2", "fr3", "fr4", "fr5", "fr6", "fr7",
+      "fr8", "fr9", "fr10", "fr11", "fpul");
+}
+
+SHZ_INLINE void shz_xmtrx_trs_quat_sh4(const shz_vec3_t* pos, shz_quat_t q, const shz_vec3_t* scale) SHZ_NOEXCEPT {
+    SHZ_ASSERT_FPSCR_SZ_(0);
+    register float x asm("fr12") = q.x;
+    register float y asm("fr13") = q.y;
+    register float z asm("fr14") = q.z;
+    register float w asm("fr15") = q.w;
+    const float* p = pos->e;
+    const float* s = scale->e;
+
+    asm volatile(R"(
+        fmov    fr13, fr7
+        fadd    fr13, fr7
+        fmov    fr14, fr11
+        fadd    fr14, fr11
+        fmov    fr12, fr3
+        fadd    fr12, fr3
+        fmov    fr12, fr1
+        fmul    fr7, fr1
+        fmov    fr12, fr2
+        fmul    fr11, fr2
+        fmov    fr13, fr6
+        fmul    fr11, fr6
+        fmov    fr12, fr0
+        fldi1   fr5
+        fneg    fr0
+        fmov    fr5, fr10
+        fmac    fr0, fr3, fr5
+        fmov    fr1, fr4
+        fmac    fr0, fr3, fr10
+        fmov    fr13, fr0
+        fldi1   fr12
+        fneg    fr0
+        fmov.s  @%[s]+, fr13
+        fmov    fr2, fr8
+        fmac    fr0, fr7, fr10
+        fmov    fr6, fr9
+        fmac    fr0, fr7, fr12
+        fmov    fr14, fr0
+        fneg    fr0
+        fmov.s  @%[s]+, fr14
+        fmac    fr0, fr11, fr5
+        fmac    fr0, fr11, fr12
+        fmov    fr15, fr0
+        fmac    fr0, fr11, fr1
+        fmov.s  @%[s], fr15
+        fmac    fr0, fr7, fr8
+        fmac    fr0, fr3, fr6
+        fneg    fr0
+        fmac    fr0, fr11, fr4
+        fldi0   fr11
+        fmac    fr0, fr7, fr2
+        fldi0   fr7
+        fmac    fr0, fr3, fr9
+        fmul    fr14, fr5
+        fmul    fr14, fr6
+        fmul    fr14, fr4
+        fldi0   fr3
+        fmul    fr13, fr12
+        ftrv    xmtrx, fv4
+        fmul    fr13, fr1
+        fmul    fr13, fr2
+        fmul    fr15, fr10
+        fmov    fr12, fr0
+        fmul    fr15, fr8
+        fmov.s  @%[p]+, fr12
+        fmul    fr15, fr9
+        ftrv    xmtrx, fv0
+        fmov.s  @%[p]+, fr13
+        ftrv    xmtrx, fv8
+        fmov.s  @%[p], fr14
+        fldi1   fr15
+        ftrv    xmtrx, fv12
+        frchg
+    )"
+    : [x] "+f" (x), [y] "+f" (y), [z] "+f" (z), [w] "+f" (w), [p] "+&r" (p), [s] "+&r" (s)
+    : "m" (*pos), "m" (*scale)
+    : "fr0", "fr1", "fr2", "fr3", "fr4", "fr5", "fr6", "fr7",
+      "fr8", "fr9", "fr10", "fr11");
+}
+
 /* Rodrigues' Rotation Formula
 
     s = sin(angle), c = cos(angle), t = 1 - c

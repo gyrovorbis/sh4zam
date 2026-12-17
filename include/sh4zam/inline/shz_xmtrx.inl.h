@@ -1317,6 +1317,26 @@ SHZ_FORCE_INLINE void shz_xmtrx_trs_yzx_u16(const shz_vec3_t* pos, uint16_t yAng
 #endif
 }
 
+SHZ_FORCE_INLINE void shz_xmtrx_trs_dir(const shz_vec3_t* pos, float radians, shz_vec3_t dir, const shz_vec3_t* scale) SHZ_NOEXCEPT {
+#if SHZ_BACKEND == SHZ_SH4
+    shz_xmtrx_trs_dir_sh4(pos, radians, dir, scale);
+#else
+    shz_xmtrx_trs_dir_sw(pos, radians, dir, scale);
+#endif
+}
+
+SHZ_FORCE_INLINE void shz_xmtrx_trs(const shz_vec3_t* pos, float radians, shz_vec3_t axis, const shz_vec3_t* scale) SHZ_NOEXCEPT {
+    shz_xmtrx_trs_dir(pos, radians, shz_vec3_normalize(axis), scale);
+}
+
+SHZ_FORCE_INLINE void shz_xmtrx_trs_quat(const shz_vec3_t* pos, shz_quat_t quat, const shz_vec3_t* scale) SHZ_NOEXCEPT {
+#if SHZ_BACKEND == SHZ_SH4
+    shz_xmtrx_trs_quat_sh4(pos, quat, scale);
+#else
+    shz_xmtrx_trs_quat_sw(pos, quat, scale);
+#endif
+}
+
 SHZ_INLINE void shz_xmtrx_rotate(float angle, float x, float y, float z) SHZ_NOEXCEPT {
 #if SHZ_BACKEND == SHZ_SH4
     shz_xmtrx_rotate_sh4(angle, x, y, z);

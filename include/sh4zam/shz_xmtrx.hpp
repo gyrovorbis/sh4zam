@@ -931,6 +931,52 @@ struct xmtrx {
         shz_xmtrx_rotate_yzx_u16(y, z, x);
     }
 
+    //! C++ wrapper around shz_xmtrx_rotate().
+    SHZ_FORCE_INLINE static void rotate(float radians, float x, float y, float z) noexcept {
+        shz_xmtrx_rotate(radians, x, y, z);
+    }
+
+    //! C++ wrapper around shz_xmtrx_rotate().
+    SHZ_FORCE_INLINE static void rotate(float radians, const vec3& axis) noexcept {
+        rotate(radians, axis.x, axis.y, axis.z);
+    }
+
+    //! C++ wrapper around shz_xmtrx_rotate_dir(). The axis must be prenormalized!
+    SHZ_FORCE_INLINE static void rotate_dir(float radians, float x, float y, float z) noexcept {
+        shz_xmtrx_rotate_dir(radians, x, y, z);
+    }
+
+    //! C++ wrapper around shz_xmtrx_rotate_dir(). The axis must be prenormalized!
+    SHZ_FORCE_INLINE static void rotate_dir(float radians, const vec3& dir) noexcept {
+        rotate_dir(radians, dir.x, dir.y, dir.z);
+    }
+
+    //! C++ wrapper around shz_xmtrx_rotate_u16().
+    SHZ_FORCE_INLINE static void rotate(uint16_t radians16, float x, float y, float z) noexcept {
+        shz_xmtrx_rotate_u16(radians16, x, y, z);
+    }
+
+    //! C++ wrapper around shz_xmtrx_rotate_u16().
+    SHZ_FORCE_INLINE static void rotate(uint16_t radians16, const vec3& axis) noexcept {
+        rotate(radians16, axis.x, axis.y, axis.z);
+    }
+
+    //! C++ wrapper around shz_xmtrx_rotate_dir_u16(). The axis must be prenormalized!
+    SHZ_FORCE_INLINE static void rotate_dir(uint16_t radians16, float x, float y, float z) noexcept {
+        shz_xmtrx_rotate_dir_u16(radians16, x, y, z);
+    }
+
+    //! C++ wrapper around shz_xmtrx_rotate_dir_u16(). The axis must be prenormalized!
+    SHZ_FORCE_INLINE static void rotate_dir(uint16_t radians16, const vec3& dir) noexcept {
+        rotate_dir(radians16, dir.x, dir.y, dir.z);
+    }
+
+//! @}
+
+/*! \name  Fused
+    \brief Translation, rotation and scale applied to XMTRX as one transform.
+    @{
+*/
     //! C++ wrapper around shz_xmtrx_trs_xyz().
     SHZ_FORCE_INLINE static void trs_xyz(const shz_vec3_t& pos, float x, float y, float z, const shz_vec3_t& scale) noexcept {
         shz_xmtrx_trs_xyz(&pos, x, y, z, &scale);
@@ -1036,45 +1082,21 @@ struct xmtrx {
         shz_xmtrx_trs_yzx_u16(&pos, y, z, x, &scale);
     }
 
-    //! C++ wrapper around shz_xmtrx_rotate().
-    SHZ_FORCE_INLINE static void rotate(float radians, float x, float y, float z) noexcept {
-        shz_xmtrx_rotate(radians, x, y, z);
+    //! C++ wrapper around shz_xmtrx_trs().
+    SHZ_FORCE_INLINE static void trs(const shz_vec3_t& pos, float radians, const shz_vec3_t& axis, const shz_vec3_t& scale) noexcept {
+        shz_xmtrx_trs(&pos, radians, axis, &scale);
     }
 
-    //! C++ wrapper around shz_xmtrx_rotate().
-    SHZ_FORCE_INLINE static void rotate(float radians, const vec3& axis) noexcept {
-        rotate(radians, axis.x, axis.y, axis.z);
+    //! C++ wrapper around shz_xmtrx_trs_dir(). The axis must be prenormalized!
+    SHZ_FORCE_INLINE static void trs_dir(const shz_vec3_t& pos, float radians, const shz_vec3_t& dir, const shz_vec3_t& scale) noexcept {
+        shz_xmtrx_trs_dir(&pos, radians, dir, &scale);
     }
 
-    //! C++ wrapper around shz_xmtrx_rotate_dir(). The axis must be prenormalized!
-    SHZ_FORCE_INLINE static void rotate_dir(float radians, float x, float y, float z) noexcept {
-        shz_xmtrx_rotate_dir(radians, x, y, z);
+    //! C++ wrapper around shz_xmtrx_trs_quat().
+    SHZ_FORCE_INLINE static void trs_quat(const shz_vec3_t& pos, const shz_quat_t& q, const shz_vec3_t& scale) noexcept {
+        shz_xmtrx_trs_quat(&pos, q, &scale);
     }
-
-    //! C++ wrapper around shz_xmtrx_rotate_dir(). The axis must be prenormalized!
-    SHZ_FORCE_INLINE static void rotate_dir(float radians, const vec3& dir) noexcept {
-        rotate_dir(radians, dir.x, dir.y, dir.z);
-    }
-
-    //! C++ wrapper around shz_xmtrx_rotate_u16().
-    SHZ_FORCE_INLINE static void rotate(uint16_t radians16, float x, float y, float z) noexcept {
-        shz_xmtrx_rotate_u16(radians16, x, y, z);
-    }
-
-    //! C++ wrapper around shz_xmtrx_rotate_u16().
-    SHZ_FORCE_INLINE static void rotate(uint16_t radians16, const vec3& axis) noexcept {
-        rotate(radians16, axis.x, axis.y, axis.z);
-    }
-
-    //! C++ wrapper around shz_xmtrx_rotate_dir_u16(). The axis must be prenormalized!
-    SHZ_FORCE_INLINE static void rotate_dir(uint16_t radians16, float x, float y, float z) noexcept {
-        shz_xmtrx_rotate_dir_u16(radians16, x, y, z);
-    }
-
-    //! C++ wrapper around shz_xmtrx_rotate_dir_u16(). The axis must be prenormalized!
-    SHZ_FORCE_INLINE static void rotate_dir(uint16_t radians16, const vec3& dir) noexcept {
-        rotate_dir(radians16, dir.x, dir.y, dir.z);
-    }
+//! @}
 
 /*! \name  Reverse GL Transformations
     \brief Pre-multiplication variants of OpenGL-style 4x4 matrix transforms.

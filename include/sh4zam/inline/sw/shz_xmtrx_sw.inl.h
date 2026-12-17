@@ -1105,6 +1105,20 @@ SHZ_FORCE_INLINE void shz_xmtrx_trs_yzx_u16_sw(const shz_vec3_t* pos, uint16_t y
     shz_xmtrx_apply_trs_sw_(&parent, pos, scale);
 }
 
+SHZ_FORCE_INLINE void shz_xmtrx_trs_dir_sw(const shz_vec3_t* pos, float angle, shz_vec3_t dir, const shz_vec3_t* scale) SHZ_NOEXCEPT {
+    shz_mat4x4_t parent;
+    shz_xmtrx_store_4x4_sw(&parent);
+    shz_xmtrx_init_rotation_dir_sw(angle, dir.x, dir.y, dir.z);
+    shz_xmtrx_apply_trs_sw_(&parent, pos, scale);
+}
+
+SHZ_FORCE_INLINE void shz_xmtrx_trs_quat_sw(const shz_vec3_t* pos, shz_quat_t q, const shz_vec3_t* scale) SHZ_NOEXCEPT {
+    shz_mat4x4_t parent;
+    shz_xmtrx_store_4x4_sw(&parent);
+    shz_mat4x4_init_rotation_quat(shz_xmtrx_state_(), q);
+    shz_xmtrx_apply_trs_sw_(&parent, pos, scale);
+}
+
 SHZ_FORCE_INLINE void shz_xmtrx_rotate_x_yz_sw(float y, float z) SHZ_NOEXCEPT {
     const float s = -y;
     const float c = z;
