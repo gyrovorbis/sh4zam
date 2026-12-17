@@ -474,6 +474,9 @@ GBL_TEST_CASE(csqrtf)
     GBL_TEST_VERIFY(test({-1.0f, 0.0f}));   // sqrt(-1) = i
     GBL_TEST_VERIFY(test({0.0f,  2.0f}));   // sqrt(2i)
     GBL_TEST_VERIFY(test({3.0f,  4.0f}));   // sqrt(3+4i)
+    GBL_TEST_VERIFY(test({ 1e8f,  2e4f}));  // right half-plane cancellation: 10000 + 1i
+    GBL_TEST_VERIFY(test({-1e8f,  2e4f}));  // left half-plane cancellation:  1 + 10000i
+    GBL_TEST_VERIFY(test({-1e8f, -2e4f}));  // left half-plane negative imag: 1 - 10000i
     GBL_TEST_VERIFY((benchmark_cmp<shz::complex>)(
         "shz::csqrtf",
         bench_fn(shz::csqrtf),
