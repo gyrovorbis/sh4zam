@@ -1337,6 +1337,106 @@ SHZ_FORCE_INLINE void shz_xmtrx_trs_quat(const shz_vec3_t* pos, shz_quat_t quat,
 #endif
 }
 
+SHZ_FORCE_INLINE void shz_xmtrx_init_trs_xyz(const shz_vec3_t* pos, float xAngle, float yAngle, float zAngle, const shz_vec3_t* scale) SHZ_NOEXCEPT {
+#if SHZ_BACKEND == SHZ_SH4
+    shz_xmtrx_init_trs_xyz_sh4(pos, xAngle, yAngle, zAngle, scale);
+#else
+    shz_xmtrx_init_trs_xyz_sw(pos, xAngle, yAngle, zAngle, scale);
+#endif
+}
+
+SHZ_FORCE_INLINE void shz_xmtrx_init_trs_zyx(const shz_vec3_t* pos, float zAngle, float yAngle, float xAngle, const shz_vec3_t* scale) SHZ_NOEXCEPT {
+#if SHZ_BACKEND == SHZ_SH4
+    shz_xmtrx_init_trs_zyx_sh4(pos, zAngle, yAngle, xAngle, scale);
+#else
+    shz_xmtrx_init_trs_zyx_sw(pos, zAngle, yAngle, xAngle, scale);
+#endif
+}
+
+SHZ_FORCE_INLINE void shz_xmtrx_init_trs_zxy(const shz_vec3_t* pos, float zAngle, float xAngle, float yAngle, const shz_vec3_t* scale) SHZ_NOEXCEPT {
+#if SHZ_BACKEND == SHZ_SH4
+    shz_xmtrx_init_trs_zxy_sh4(pos, zAngle, xAngle, yAngle, scale);
+#else
+    shz_xmtrx_init_trs_zxy_sw(pos, zAngle, xAngle, yAngle, scale);
+#endif
+}
+
+SHZ_FORCE_INLINE void shz_xmtrx_init_trs_yxz(const shz_vec3_t* pos, float yAngle, float xAngle, float zAngle, const shz_vec3_t* scale) SHZ_NOEXCEPT {
+#if SHZ_BACKEND == SHZ_SH4
+    shz_xmtrx_init_trs_yxz_sh4(pos, yAngle, xAngle, zAngle, scale);
+#else
+    shz_xmtrx_init_trs_yxz_sw(pos, yAngle, xAngle, zAngle, scale);
+#endif
+}
+
+SHZ_FORCE_INLINE void shz_xmtrx_init_trs_yzx(const shz_vec3_t* pos, float yAngle, float zAngle, float xAngle, const shz_vec3_t* scale) SHZ_NOEXCEPT {
+#if SHZ_BACKEND == SHZ_SH4
+    shz_xmtrx_init_trs_yzx_sh4(pos, yAngle, zAngle, xAngle, scale);
+#else
+    shz_xmtrx_init_trs_yzx_sw(pos, yAngle, zAngle, xAngle, scale);
+#endif
+}
+
+SHZ_FORCE_INLINE void shz_xmtrx_init_trs_xyz_u16(const shz_vec3_t* pos, uint16_t xAngle, uint16_t yAngle, uint16_t zAngle, const shz_vec3_t* scale) SHZ_NOEXCEPT {
+#if SHZ_BACKEND == SHZ_SH4
+    shz_xmtrx_init_trs_xyz_u16_sh4(pos, xAngle, yAngle, zAngle, scale);
+#else
+    shz_xmtrx_init_trs_xyz_u16_sw(pos, xAngle, yAngle, zAngle, scale);
+#endif
+}
+
+SHZ_FORCE_INLINE void shz_xmtrx_init_trs_zyx_u16(const shz_vec3_t* pos, uint16_t zAngle, uint16_t yAngle, uint16_t xAngle, const shz_vec3_t* scale) SHZ_NOEXCEPT {
+#if SHZ_BACKEND == SHZ_SH4
+    shz_xmtrx_init_trs_zyx_u16_sh4(pos, zAngle, yAngle, xAngle, scale);
+#else
+    shz_xmtrx_init_trs_zyx_u16_sw(pos, zAngle, yAngle, xAngle, scale);
+#endif
+}
+
+SHZ_FORCE_INLINE void shz_xmtrx_init_trs_zxy_u16(const shz_vec3_t* pos, uint16_t zAngle, uint16_t xAngle, uint16_t yAngle, const shz_vec3_t* scale) SHZ_NOEXCEPT {
+#if SHZ_BACKEND == SHZ_SH4
+    shz_xmtrx_init_trs_zxy_u16_sh4(pos, zAngle, xAngle, yAngle, scale);
+#else
+    shz_xmtrx_init_trs_zxy_u16_sw(pos, zAngle, xAngle, yAngle, scale);
+#endif
+}
+
+SHZ_FORCE_INLINE void shz_xmtrx_init_trs_yxz_u16(const shz_vec3_t* pos, uint16_t yAngle, uint16_t xAngle, uint16_t zAngle, const shz_vec3_t* scale) SHZ_NOEXCEPT {
+#if SHZ_BACKEND == SHZ_SH4
+    shz_xmtrx_init_trs_yxz_u16_sh4(pos, yAngle, xAngle, zAngle, scale);
+#else
+    shz_xmtrx_init_trs_yxz_u16_sw(pos, yAngle, xAngle, zAngle, scale);
+#endif
+}
+
+SHZ_FORCE_INLINE void shz_xmtrx_init_trs_yzx_u16(const shz_vec3_t* pos, uint16_t yAngle, uint16_t zAngle, uint16_t xAngle, const shz_vec3_t* scale) SHZ_NOEXCEPT {
+#if SHZ_BACKEND == SHZ_SH4
+    shz_xmtrx_init_trs_yzx_u16_sh4(pos, yAngle, zAngle, xAngle, scale);
+#else
+    shz_xmtrx_init_trs_yzx_u16_sw(pos, yAngle, zAngle, xAngle, scale);
+#endif
+}
+
+SHZ_FORCE_INLINE void shz_xmtrx_init_trs_dir(const shz_vec3_t* pos, float radians, shz_vec3_t dir, const shz_vec3_t* scale) SHZ_NOEXCEPT {
+#if SHZ_BACKEND == SHZ_SH4
+    shz_xmtrx_init_trs_dir_sh4(pos, radians, dir, scale);
+#else
+    shz_xmtrx_init_trs_dir_sw(pos, radians, dir, scale);
+#endif
+}
+
+SHZ_FORCE_INLINE void shz_xmtrx_init_trs(const shz_vec3_t* pos, float radians, shz_vec3_t axis, const shz_vec3_t* scale) SHZ_NOEXCEPT {
+    shz_xmtrx_init_trs_dir(pos, radians, shz_vec3_normalize(axis), scale);
+}
+
+SHZ_FORCE_INLINE void shz_xmtrx_init_trs_quat(const shz_vec3_t* pos, shz_quat_t quat, const shz_vec3_t* scale) SHZ_NOEXCEPT {
+#if SHZ_BACKEND == SHZ_SH4
+    shz_xmtrx_init_trs_quat_sh4(pos, quat, scale);
+#else
+    shz_xmtrx_init_trs_quat_sw(pos, quat, scale);
+#endif
+}
+
 SHZ_INLINE void shz_xmtrx_rotate(float angle, float x, float y, float z) SHZ_NOEXCEPT {
 #if SHZ_BACKEND == SHZ_SH4
     shz_xmtrx_rotate_sh4(angle, x, y, z);

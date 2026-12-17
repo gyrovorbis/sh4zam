@@ -886,7 +886,7 @@ SHZ_INLINE void shz_xmtrx_rotate_dir_u16(uint16_t radians16, float x, float y, f
 //!@}
 
 /*! \name  Fused
-    \brief Translation, rotation and scale applied to XMTRX as one transform.
+    \brief Translation, rotation and scale applied to or initialized into XMTRX as one transform.
     @{
 */
 
@@ -981,6 +981,94 @@ SHZ_INLINE void shz_xmtrx_trs_dir(const shz_vec3_t* pos, float radians, shz_vec3
     \sa shz_xmtrx_trs(), shz_xmtrx_trs_xyz(), shz_xmtrx_translate(), shz_xmtrx_rotate_quat(), shz_xmtrx_scale()
 */
 SHZ_INLINE void shz_xmtrx_trs_quat(const shz_vec3_t* pos, shz_quat_t quat, const shz_vec3_t* scale) SHZ_NOEXCEPT;
+
+/*! Initializes XMTRX to a translation, XYZ rotation and scale in one transform.
+
+    Sets XMTRX to `T(pos) * Rx(x) * Ry(y) * Rz(z) * S(scale)`, discarding its previous contents.
+    This is the initializing form of shz_xmtrx_trs_xyz().
+
+    \param pos          Translation.
+    \param xRadians     Rotation about X, in radians.
+    \param yRadians     Rotation about Y, in radians.
+    \param zRadians     Rotation about Z, in radians.
+    \param scale        Scale along the X, Y and Z axes.
+
+    \sa shz_xmtrx_trs_xyz(), shz_xmtrx_init_trs_xyz_u16(), shz_xmtrx_init_rotation_xyz(), shz_xmtrx_init_translation()
+*/
+SHZ_INLINE void shz_xmtrx_init_trs_xyz(const shz_vec3_t* pos, float xRadians, float yRadians, float zRadians, const shz_vec3_t* scale) SHZ_NOEXCEPT;
+
+//! Initializes XMTRX to a translation, ZYX rotation in radians and scale as in shz_xmtrx_init_trs_xyz().
+SHZ_INLINE void shz_xmtrx_init_trs_zyx(const shz_vec3_t* pos, float zRadians, float yRadians, float xRadians, const shz_vec3_t* scale) SHZ_NOEXCEPT;
+
+//! Initializes XMTRX to a translation, ZXY rotation in radians and scale as in shz_xmtrx_init_trs_xyz().
+SHZ_INLINE void shz_xmtrx_init_trs_zxy(const shz_vec3_t* pos, float zRadians, float xRadians, float yRadians, const shz_vec3_t* scale) SHZ_NOEXCEPT;
+
+//! Initializes XMTRX to a translation, YXZ rotation in radians and scale as in shz_xmtrx_init_trs_xyz().
+SHZ_INLINE void shz_xmtrx_init_trs_yxz(const shz_vec3_t* pos, float yRadians, float xRadians, float zRadians, const shz_vec3_t* scale) SHZ_NOEXCEPT;
+
+//! Initializes XMTRX to a translation, YZX rotation in radians and scale as in shz_xmtrx_init_trs_xyz().
+SHZ_INLINE void shz_xmtrx_init_trs_yzx(const shz_vec3_t* pos, float yRadians, float zRadians, float xRadians, const shz_vec3_t* scale) SHZ_NOEXCEPT;
+
+//! Equivalent to shz_xmtrx_init_trs_xyz(), with 16-bit binary angles (65536 per turn).
+SHZ_INLINE void shz_xmtrx_init_trs_xyz_u16(const shz_vec3_t* pos, uint16_t xAngle, uint16_t yAngle, uint16_t zAngle, const shz_vec3_t* scale) SHZ_NOEXCEPT;
+
+//! Equivalent to shz_xmtrx_init_trs_zyx(), with 16-bit binary angles (65536 per turn).
+SHZ_INLINE void shz_xmtrx_init_trs_zyx_u16(const shz_vec3_t* pos, uint16_t zAngle, uint16_t yAngle, uint16_t xAngle, const shz_vec3_t* scale) SHZ_NOEXCEPT;
+
+//! Equivalent to shz_xmtrx_init_trs_zxy(), with 16-bit binary angles (65536 per turn).
+SHZ_INLINE void shz_xmtrx_init_trs_zxy_u16(const shz_vec3_t* pos, uint16_t zAngle, uint16_t xAngle, uint16_t yAngle, const shz_vec3_t* scale) SHZ_NOEXCEPT;
+
+//! Equivalent to shz_xmtrx_init_trs_yxz(), with 16-bit binary angles (65536 per turn).
+SHZ_INLINE void shz_xmtrx_init_trs_yxz_u16(const shz_vec3_t* pos, uint16_t yAngle, uint16_t xAngle, uint16_t zAngle, const shz_vec3_t* scale) SHZ_NOEXCEPT;
+
+//! Equivalent to shz_xmtrx_init_trs_yzx(), with 16-bit binary angles (65536 per turn).
+SHZ_INLINE void shz_xmtrx_init_trs_yzx_u16(const shz_vec3_t* pos, uint16_t yAngle, uint16_t zAngle, uint16_t xAngle, const shz_vec3_t* scale) SHZ_NOEXCEPT;
+
+/*! Initializes XMTRX to a translation, angle-axis rotation and scale in one transform.
+
+    Sets XMTRX to `T(pos) * R(radians, axis) * S(scale)`, discarding its previous contents.
+    This is the initializing form of shz_xmtrx_trs().
+
+    The axis does not need to be normalized.
+
+    \param pos      Translation.
+    \param radians  Angle of rotation, in radians.
+    \param axis     Axis of rotation.
+    \param scale    Scale along the X, Y and Z axes.
+
+    \sa shz_xmtrx_trs(), shz_xmtrx_init_trs_dir(), shz_xmtrx_init_rotation(), shz_xmtrx_init_translation()
+*/
+SHZ_INLINE void shz_xmtrx_init_trs(const shz_vec3_t* pos, float radians, shz_vec3_t axis, const shz_vec3_t* scale) SHZ_NOEXCEPT;
+
+/*! Equivalent to shz_xmtrx_init_trs(), with a prenormalized axis.
+
+    \warning
+    \p dir must be normalized.
+
+    \param pos      Translation.
+    \param radians  Angle of rotation, in radians.
+    \param dir      Normalized axis of rotation.
+    \param scale    Scale along the X, Y and Z axes.
+
+    \sa shz_xmtrx_init_trs(), shz_xmtrx_trs_dir(), shz_xmtrx_init_rotation_dir()
+*/
+SHZ_INLINE void shz_xmtrx_init_trs_dir(const shz_vec3_t* pos, float radians, shz_vec3_t dir, const shz_vec3_t* scale) SHZ_NOEXCEPT;
+
+/*! Initializes XMTRX to a translation, quaternion rotation and scale in one transform.
+
+    Sets XMTRX to `T(pos) * R(quat) * S(scale)`, discarding its previous contents.
+    This is the initializing form of shz_xmtrx_trs_quat().
+
+    \warning
+    \p quat must be normalized.
+
+    \param pos      Translation.
+    \param quat     Unit quaternion rotation.
+    \param scale    Scale along the X, Y and Z axes.
+
+    \sa shz_xmtrx_trs_quat(), shz_xmtrx_init_rotation_quat(), shz_xmtrx_init_translation()
+*/
+SHZ_INLINE void shz_xmtrx_init_trs_quat(const shz_vec3_t* pos, shz_quat_t quat, const shz_vec3_t* scale) SHZ_NOEXCEPT;
 
 //! @}
 
