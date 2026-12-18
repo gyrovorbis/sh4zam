@@ -194,6 +194,7 @@ SHZ_INLINE void* shz_memcpy4_sh4(void*       SHZ_RESTRICT dst,
 SHZ_INLINE void* shz_memcpy8_sh4(      void* SHZ_RESTRICT dst,
                                  const void* SHZ_RESTRICT src,
                                       size_t              bytes) SHZ_NOEXCEPT {
+    SHZ_ASSERT_FPSCR_PR_(0);
     SHZ_ASSERT_FPSCR_SZ_(0);
           shz_alias_uint64_t* d = (      shz_alias_uint64_t*)dst;
     const shz_alias_uint64_t* s = (const shz_alias_uint64_t*)src;
@@ -271,6 +272,7 @@ SHZ_INLINE void* shz_memcpy8_sh4(      void* SHZ_RESTRICT dst,
 }
 
 SHZ_INLINE void* shz_memset8_sh4(void* dst, uint64_t value, size_t bytes) SHZ_NOEXCEPT {
+    SHZ_ASSERT_FPSCR_PR_(0);
     SHZ_ASSERT_FPSCR_SZ_(0);
     uintptr_t start  = (uintptr_t)dst;
     uintptr_t end    = start + bytes;
@@ -337,6 +339,7 @@ SHZ_COLD
 SHZ_FORCE_INLINE void* shz_memcpy32_sh4(      void* SHZ_RESTRICT dst,
                                         const void* SHZ_RESTRICT src,
                                         size_t                   bytes) SHZ_NOEXCEPT {
+    SHZ_ASSERT_FPSCR_PR_(0);
     SHZ_ASSERT_FPSCR_SZ_(0);
           shz_alias_uint64_t* d = (      shz_alias_uint64_t*)dst;
     const shz_alias_uint64_t* s = (const shz_alias_uint64_t*)src;
@@ -400,6 +403,7 @@ SHZ_FORCE_INLINE void* shz_sq_memcpy32_sh4(      void* SHZ_RESTRICT dst,
 SHZ_FORCE_INLINE void* shz_sq_memcpy32_xmtrx_sh4(      void* SHZ_RESTRICT dst,
                                                  const void* SHZ_RESTRICT src,
                                                  size_t                   bytes) SHZ_NOEXCEPT {
+    SHZ_ASSERT_FPSCR_PR_(0);
     SHZ_ASSERT_FPSCR_SZ_(0);
     void* ret = dst;
 
@@ -680,6 +684,7 @@ SHZ_INLINE void shz_memcpy4_16_sh4(      void* SHZ_RESTRICT dst,
 
 SHZ_INLINE void shz_memcpy32_1_sh4(      void* SHZ_RESTRICT dst,
                                    const void* SHZ_RESTRICT src) SHZ_NOEXCEPT {
+    SHZ_ASSERT_FPSCR_PR_(0);
     SHZ_ASSERT_FPSCR_SZ_(0);
           shz_alias_uint64_t* d = (      shz_alias_uint64_t*)dst;
     const shz_alias_uint64_t* s = (const shz_alias_uint64_t*)src;
@@ -711,6 +716,7 @@ SHZ_INLINE void shz_memcpy32_1_sh4(      void* SHZ_RESTRICT dst,
 
 SHZ_INLINE void shz_memswap32_1_sh4(void* SHZ_RESTRICT p1,
                                     void* SHZ_RESTRICT p2) SHZ_NOEXCEPT {
+    SHZ_ASSERT_FPSCR_PR_(0);
     SHZ_ASSERT_FPSCR_SZ_(0);
     shz_alias_uint32_t (*a)[8] = (shz_alias_uint32_t (*)[8])p1;
     shz_alias_uint32_t (*b)[8] = (shz_alias_uint32_t (*)[8])p2;
@@ -751,6 +757,7 @@ SHZ_INLINE void shz_memswap32_1_sh4(void* SHZ_RESTRICT p1,
 
 SHZ_INLINE void shz_memswap32_1_xmtrx_sh4(void* SHZ_RESTRICT p1,
                                           void* SHZ_RESTRICT p2) SHZ_NOEXCEPT {
+    SHZ_ASSERT_FPSCR_PR_(0);
     SHZ_ASSERT_FPSCR_SZ_(0);
     shz_alias_uint32_t (*a)[8] = (shz_alias_uint32_t (*)[8])p1;
     shz_alias_uint32_t (*b)[8] = (shz_alias_uint32_t (*)[8])p2;
@@ -789,6 +796,7 @@ SHZ_INLINE void shz_memswap32_1_xmtrx_sh4(void* SHZ_RESTRICT p1,
 
 SHZ_INLINE void* shz_sq_memcpy32_1_sh4(      void* SHZ_RESTRICT dst,
                                        const void* SHZ_RESTRICT src) SHZ_NOEXCEPT {
+    SHZ_ASSERT_FPSCR_PR_(0);
     SHZ_ASSERT_FPSCR_SZ_(0);
     const shz_alias_uint32_t* s = (const shz_alias_uint32_t*)src;
           shz_alias_uint32_t* d = (      shz_alias_uint32_t*)dst;
@@ -820,6 +828,7 @@ SHZ_INLINE void* shz_sq_memcpy32_1_sh4(      void* SHZ_RESTRICT dst,
 
 SHZ_INLINE void* shz_sq_memcpy32_1_xmtrx_sh4(      void* SHZ_RESTRICT dst,
                                              const void* SHZ_RESTRICT src) SHZ_NOEXCEPT {
+    SHZ_ASSERT_FPSCR_PR_(0);
     SHZ_ASSERT_FPSCR_SZ_(0);
     const shz_alias_uint32_t* s = (const shz_alias_uint32_t*)src;
           shz_alias_uint32_t* d = (      shz_alias_uint32_t*)dst;

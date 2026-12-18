@@ -17,7 +17,10 @@
 #ifndef SHZ_QUAT_SH4_INL_H
 #define SHZ_QUAT_SH4_INL_H
 
+#include "shz_cdefs_sh4.inl.h"
+
 SHZ_FORCE_INLINE shz_quat_t shz_quat_mult_sh4(shz_quat_t q1, shz_quat_t q2) SHZ_NOEXCEPT {
+    SHZ_ASSERT_FPSCR_PR_(0);
     shz_quat_t r;
 
     register float q1x asm("fr4") = (q1.x);
@@ -93,6 +96,7 @@ SHZ_FORCE_INLINE shz_quat_t shz_quat_mult_sh4(shz_quat_t q1, shz_quat_t q2) SHZ_
 }
 
 SHZ_FORCE_INLINE shz_vec3_t shz_quat_transform_vec3_sh4(shz_quat_t q, shz_vec3_t v) SHZ_NOEXCEPT {
+    SHZ_ASSERT_FPSCR_PR_(0);
     register float qx asm("fr12") = q.x;
     register float qy asm("fr13") = q.y;
     register float qz asm("fr14") = q.z;

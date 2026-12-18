@@ -24,7 +24,10 @@
 #ifndef SHZ_TRIG_SH4_INL_H
 #define SHZ_TRIG_SH4_INL_H
 
+#include "shz_cdefs_sh4.inl.h"
+
 SHZ_FORCE_INLINE void shz_sincosf_ftrc_sh4(float units, float* s, float* c) SHZ_NOEXCEPT {
+    SHZ_ASSERT_FPSCR_PR_(0);
     asm(R"(
         ftrc    %2, fpul
         fsca    fpul, dr8
@@ -41,6 +44,7 @@ SHZ_FORCE_INLINE void shz_sincosf_ftrc_sh4(float units, float* s, float* c) SHZ_
    conversion code rather than just lds + fsca. Do it ourselves in
    inline ASM to be safe. */
 SHZ_FORCE_INLINE shz_sincos_t shz_sincosu16_sh4(uint16_t radians16) SHZ_NOEXCEPT {
+    SHZ_ASSERT_FPSCR_PR_(0);
     float rsin, rcos;
 
     asm(R"(

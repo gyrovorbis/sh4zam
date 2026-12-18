@@ -56,7 +56,7 @@ Beware of binary arithmetic between a `float` and a `uint32_t`: the SH4's intege
 
 ## Non-debug builds
 
-KallistiOS, SH4ZAM, and many other libraries use `assert()` to add extra validation and sanity checks, so that potential bugs are caught immediately in debug builds for the price of a little performance. When profiling and releasing, build everything with `-DNDEBUG` to disable those checks. If you run into issues and need help debugging, rebuild a debug binary with `assert()` enabled to see if it catches anything bad.
+KallistiOS, SH4ZAM, and many other libraries use `assert()` to add extra validation and sanity checks, so that potential bugs are caught immediately in debug builds for the price of a little performance. SH4ZAM's checks cover almost every SH4 routine, not just the memory ones: each asserts on entry that the FPU is in single-precision mode, which costs a register read and a branch per call. When profiling, benchmarking and releasing, build everything with `-DNDEBUG` to disable those checks; timings from a build without it don't reflect SH4ZAM's real performance. If you run into issues and need help debugging, rebuild a debug binary with `assert()` enabled to see if it catches anything bad.
 
 ## Fast division and inversion
 
