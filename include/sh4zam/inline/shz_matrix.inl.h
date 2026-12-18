@@ -370,6 +370,10 @@ SHZ_INLINE void shz_mat4x4_apply_rotation_x(shz_mat4x4_t* mat, float xAngle) SHZ
     shz_mat4x4_rotate_x(mat, xAngle);
 }
 
+SHZ_FORCE_INLINE shz_quat_t shz_mat4x4_to_quat(const shz_mat4x4_t* mat) SHZ_NOEXCEPT {
+    return shz_mat4x4_get_rotation_quat(mat);
+}
+
 SHZ_INLINE void shz_mat4x4_apply_rotation_y(shz_mat4x4_t* mat, float yAngle) SHZ_NOEXCEPT {
     shz_mat4x4_rotate_y(mat, yAngle);
 }
@@ -677,7 +681,11 @@ SHZ_INLINE void shz_mat4x4_rotate_dir_u16(shz_mat4x4_t* mat, uint16_t radians16,
 }
 
 SHZ_INLINE void shz_mat4x4_mult(shz_mat4x4_t* mat, const shz_mat4x4_t* lhs, const shz_mat4x4_t* rhs) SHZ_NOEXCEPT {
+    SHZ_ALIGNAS(32) shz_mat4x4_t xmtrx;
+
+    shz_xmtrx_store_aligned32_4x4(&xmtrx);
     shz_xmtrx_load_apply_store_4x4(mat, lhs, rhs);
+    shz_xmtrx_load_4x4(&xmtrx);
 }
 
 SHZ_INLINE void shz_mat4x4_mult_unaligned(shz_mat4x4_t* mat, const shz_mat4x4_t* lhs, const float rhs[16]) SHZ_NOEXCEPT {
@@ -835,7 +843,7 @@ SHZ_FORCE_INLINE shz_vec3_t shz_mat4x4_transform_point3_transpose(const shz_mat4
                          shz_mat4x4_col(mat, 2));
 }
 
-SHZ_FORCE_INLINE shz_quat_t shz_mat4x4_to_quat(const shz_mat4x4_t* mat) SHZ_NOEXCEPT {
+SHZ_FORCE_INLINE shz_quat_t shz_mat4x4_get_rotation_quat(const shz_mat4x4_t* mat) SHZ_NOEXCEPT {
     float f, s, m;
 
     if((f = mat->up.y + mat->left.x + mat->forward.z) >= 0.0f) {
@@ -1148,6 +1156,91 @@ SHZ_INLINE void shz_mat4x4_get_rotation(const shz_mat4x4_t* m, float* angle, shz
     } else {
         *axis = shz_vec3_normalize_safe(skew);
     }
+}
+
+SHZ_INLINE shz_vec3_t shz_mat4x4_get_rotation_xyz(const shz_mat4x4_t* mat) SHZ_NOEXCEPT {
+    shz_vec3_t angles;
+
+    float sin_y = shz_clampf(mat->elem2D[2][0], -1.0f, 1.0f);
+    angles.y    = shz_asinf(sin_y);
+
+    if(shz_fabsf(sin_y) < 1.0f) {
+        angles.x = shz_atan2f(-mat->elem2D[2][1], mat->elem2D[2][2]);
+        angles.z = shz_atan2f(-mat->elem2D[1][0], mat->elem2D[0][0]);
+    } else {
+        angles.z = 0.0f;
+        angles.x = shz_atan2f(mat->elem2D[1][2], mat->elem2D[1][1]);
+    }
+
+    return angles;
+}
+
+SHZ_INLINE shz_vec3_t shz_mat4x4_get_rotation_zyx(const shz_mat4x4_t* mat) SHZ_NOEXCEPT {
+    shz_vec3_t angles;
+
+    float sin_y = shz_clampf(-mat->elem2D[0][2], -1.0f, 1.0f);
+    angles.y    = shz_asinf(sin_y);
+
+    if(shz_fabsf(sin_y) < 1.0f) {
+        angles.x = shz_atan2f(mat->elem2D[1][2], mat->elem2D[2][2]);
+        angles.z = shz_atan2f(mat->elem2D[0][1], mat->elem2D[0][0]);
+    } else {
+        angles.x = 0.0f;
+        angles.z = shz_atan2f(-mat->elem2D[1][0], mat->elem2D[1][1]);
+    }
+
+    return angles;
+}
+
+SHZ_INLINE shz_vec3_t shz_mat4x4_get_rotation_zxy(const shz_mat4x4_t* mat) SHZ_NOEXCEPT {
+    shz_vec3_t angles;
+
+    float sin_x = shz_clampf(mat->elem2D[1][2], -1.0f, 1.0f);
+    angles.x    = shz_asinf(sin_x);
+
+    if(shz_fabsf(sin_x) < 1.0f) {
+        angles.y = shz_atan2f(-mat->elem2D[0][2], mat->elem2D[2][2]);
+        angles.z = shz_atan2f(-mat->elem2D[1][0], mat->elem2D[1][1]);
+    } else {
+        angles.y = 0.0f;
+        angles.z = shz_atan2f(mat->elem2D[0][1], mat->elem2D[0][0]);
+    }
+
+    return angles;
+}
+
+SHZ_INLINE shz_vec3_t shz_mat4x4_get_rotation_yxz(const shz_mat4x4_t* mat) SHZ_NOEXCEPT {
+    shz_vec3_t angles;
+
+    float sin_x = shz_clampf(-mat->elem2D[2][1], -1.0f, 1.0f);
+    angles.x    = shz_asinf(sin_x);
+
+    if(shz_fabsf(sin_x) < 1.0f) {
+        angles.y = shz_atan2f(mat->elem2D[2][0], mat->elem2D[2][2]);
+        angles.z = shz_atan2f(mat->elem2D[0][1], mat->elem2D[1][1]);
+    } else {
+        angles.z = 0.0f;
+        angles.y = shz_atan2f(-mat->elem2D[0][2], mat->elem2D[0][0]);
+    }
+
+    return angles;
+}
+
+SHZ_INLINE shz_vec3_t shz_mat4x4_get_rotation_yzx(const shz_mat4x4_t* mat) SHZ_NOEXCEPT {
+    shz_vec3_t angles;
+
+    float sin_z = shz_clampf(mat->elem2D[0][1], -1.0f, 1.0f);
+    angles.z    = shz_asinf(sin_z);
+
+    if(shz_fabsf(sin_z) < 1.0f) {
+        angles.x = shz_atan2f(-mat->elem2D[2][1], mat->elem2D[1][1]);
+        angles.y = shz_atan2f(-mat->elem2D[0][2], mat->elem2D[0][0]);
+    } else {
+        angles.x = 0.0f;
+        angles.y = shz_atan2f(mat->elem2D[2][0], mat->elem2D[2][2]);
+    }
+
+    return angles;
 }
 
 //! \endcond

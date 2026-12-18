@@ -43,12 +43,12 @@ flycast: tests
 
 # Installs the static library as a KOS port.
 install: lib
-	ln -sf $(CURDIR)/$(CMAKE_BUILD_DIR)/libsh4zam.a $(KOS_PORTS)/lib/libsh4zam.a
+	-ln -sf $(CURDIR)/$(CMAKE_BUILD_DIR)/libsh4zam.a $(KOS_PORTS)/lib/libsh4zam.a
 	rm -rf $(KOS_PORTS)/include/sh4zam
-	ln -sf $(CURDIR)/include/sh4zam $(KOS_PORTS)/include/sh4zam
-	ln -sf $(CURDIR)/$(CMAKE_BUILD_DIR)/libsh4zam.a $(KOS_BASE)/sysroot/dreamcast/lib/libsh4zam.a
+	-ln -sf $(CURDIR)/include/sh4zam $(KOS_PORTS)/include/sh4zam
+	-ln -sf $(CURDIR)/$(CMAKE_BUILD_DIR)/libsh4zam.a $(KOS_BASE)/sysroot/dreamcast/lib/libsh4zam.a
 	rm -rf $(KOS_BASE)/sysroot/dreamcast/include/sh4zam
-	ln -sf $(CURDIR)/include/sh4zam $(KOS_BASE)/sysroot/dreamcast/include/sh4zam
+	-ln -sf $(CURDIR)/include/sh4zam $(KOS_BASE)/sysroot/dreamcast/include/sh4zam
 
 # Uninstalls the static library from KOS addons.
 uninstall:

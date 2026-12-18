@@ -7,6 +7,8 @@
 
 #include "shz_test.hpp"
 #include "sh4zam/shz_mem.hpp"
+#include "shz_memcpy_lz4.h"
+#include "lz4.h"
 
 #include <string>
 #include <format>
@@ -27,6 +29,7 @@ struct memcpy_plot {
     static constexpr size_t PAD         = 64;
     static constexpr size_t offsets[]   = { 0, 1, 2, 4, 8, 16 };
     static constexpr size_t align_sizes[] = { 8, 32, 96 };
+    static constexpr size_t mid_sizes[]   = { 32, 64, 96, 128, 160, 192, 224, 256 };
 #if SHZ_TARGET == SHZ_SH4
     static constexpr const char* path   = "/pc/shz_memcpy.csv";
     static constexpr const char* unit   = "cycles";
@@ -47,6 +50,13 @@ struct memcpy_plot {
     static inline uint8_t* srcbuf = nullptr;
     static inline uint8_t* dstbuf = nullptr;
 
+    static constexpr size_t LZ4_BYTES = 64 * 1024;
+    static constexpr size_t LZ4_BOUND = LZ4_COMPRESSBOUND(LZ4_BYTES);
+
+    alignas(32) static inline char lz4_src[LZ4_BYTES];
+    alignas(32) static inline char lz4_cmp[LZ4_BOUND];
+    alignas(32) static inline char lz4_dst[LZ4_BYTES];
+
     std::string csv       = "workload,function,size_args,src_align,dst_align,bytes,uncached,cached,unit\n";
     unsigned    rows      = 0;
     unsigned    failCount = 0;
@@ -66,7 +76,7 @@ struct memcpy_plot {
     }
 
     static std::pair<uint64_t, uint64_t> measure(auto&& fn, auto... args) {
-        void* volatile result;
+        std::remove_cvref_t<decltype(fn(args...))> volatile result;
         uint64_t       uncached = UINT64_MAX;
         uint64_t       cached   = UINT64_MAX;
 
@@ -154,6 +164,8 @@ struct memcpy_plot {
     void run_small_const_3();
     void run_large_const(size_t soff, size_t doff);
     void run_smallalign_const(size_t soff, size_t doff);
+    void run_midalign_const(size_t soff, size_t doff);
+    void run_lz4();
 
     bool run() {
         run_typed();
@@ -182,6 +194,15 @@ struct memcpy_plot {
 
         for(size_t soff : offsets)
             for(size_t doff : offsets) {
+                for(size_t n : mid_sizes)
+                    runtime("midalign", soff, doff, n);
+
+                run_midalign_const(soff, doff);
+            }
+        std::println("\tmemcpy_plot: midalign done");
+
+        for(size_t soff : offsets)
+            for(size_t doff : offsets) {
                 for(size_t n = SMALL_MAX; n <= LARGE_MAX; n += LARGE_STEP)
                     runtime("large", soff, doff, n);
 
@@ -190,6 +211,9 @@ struct memcpy_plot {
                 std::println("\tmemcpy_plot: large src_align {} dst_align {} done",
                              soff? soff : 32, doff? doff : 32);
             }
+
+        run_lz4();
+        std::println("\tmemcpy_plot: lz4 done");
 
         FILE*      file  = fopen(path, "w");
         const bool wrote = file && fwrite(csv.data(), 1, csv.size(), file) == csv.size();

@@ -587,10 +587,10 @@ static constexpr float rotation_start_[16] = { 2.0f,  0.5f, -1.0f, 0.0f,
                                               -1.5f,  1.0f,  1.25f, 0.0f,
                                                7.0f,  8.0f,  9.0f,  1.0f };
 
-static bool rotation_matches_glm_(const shz::mat4x4& res, const mat4 ref) {
+static bool rotation_matches_glm_(const shz::mat4x4& res, const mat4 ref, float tolerance = 1e-3f) {
     for(int c = 0; c < 4; ++c)
         for(int r = 0; r < 4; ++r)
-            if(shz::fabsf(res.elem2D[c][r] - ref[c][r]) > 1e-3f * shz::fmaxf(1.0f, shz::fabsf(ref[c][r])))
+            if(!(shz::fabsf(res.elem2D[c][r] - ref[c][r]) <= tolerance * shz::fmaxf(1.0f, shz::fabsf(ref[c][r]))))
                 return false;
     return true;
 }
@@ -1806,6 +1806,182 @@ GBL_TEST_CASE(get_rotation)
             )
         );
     }
+GBL_TEST_CASE_END
+
+template<shz::vec3 (*Get)() noexcept, shz::vec3 (shz::mat4x4::*MatGet)() const noexcept, size_t Pitch, typename I>
+static bool check_xmtrx_get_rotation_(I&& init) noexcept {
+    auto verify = [&](const shz::vec3& input, bool translate, bool gimbal) {
+        randomize_xmtrx_();
+        init(input);
+        if(translate)
+            shz::xmtrx::add_translation(5.0f, -6.0f, 7.0f);
+
+        alignas(32) shz::mat4x4 before, after;
+        shz::xmtrx::store(&before);
+
+        const shz::vec3 angles = Get();
+
+        shz::xmtrx::store(&after);
+
+        return memcmp(&before, &after, sizeof(before)) == 0 &&
+               angles == (before.*MatGet)() &&
+               (gimbal || (shz_fabsf(angles.x - input.x) < 2e-4f &&
+                           shz_fabsf(angles.y - input.y) < 2e-4f &&
+                           shz_fabsf(angles.z - input.z) < 2e-4f));
+    };
+
+    auto angles_of = [](float a, float pitch, float c) {
+        shz::vec3 angles;
+        float     rest[2] = { a, c };
+        for(size_t i = 0, r = 0; i < 3; ++i)
+            angles[i] = (i == Pitch)? pitch : rest[r++];
+        return angles;
+    };
+
+    randomize_xmtrx_();
+    shz::xmtrx::init_identity();
+    if(!(Get() == shz::vec3(0.0f, 0.0f, 0.0f)))
+        return false;
+
+    for(float a : { -3.0f, -0.9f, 0.0f, 0.35f, 2.6f })
+        for(float b : { -1.4f, -0.1f, 0.0f, 0.5f, 1.4f })
+            for(float c : { -2.9f, -0.6f, 0.0f, 1.3f, 2.9f })
+                if(!verify(angles_of(a, b, c), c > 0.0f, false))
+                    return false;
+
+    for(float pole : { -shz::pi_f_2, shz::pi_f_2 })
+        for(float a : { -2.7f, 0.0f, 0.9f })
+            for(float c : { -1.9f, 0.0f, 0.6f })
+                if(!verify(angles_of(a, pole, c), false, true))
+                    return false;
+
+    return true;
+}
+
+template<shz::vec3 (*Get)() noexcept, typename I>
+static bool bench_xmtrx_get_rotation_(const char* name, const char* refName, I&& init, auto&& reference) noexcept {
+    init(shz::vec3(0.7f, -1.1f, 2.3f));
+
+    shz::mat4x4 mat;
+    shz::xmtrx::store(&mat);
+
+    alignas(32) static shz_glm_mat4 glmMat;
+    memcpy(glmMat.glm, &mat, sizeof(glmMat));
+
+    return (benchmark_cmp<shz::vec3>)(name, [] { return Get(); },
+                                      refName, [&] { return reference(glmMat); });
+}
+
+GBL_TEST_CASE(get_rotation_xyz)
+    auto init = [](const shz::vec3& a) { shz::xmtrx::init_rotation_xyz(a.x, a.y, a.z); };
+
+    GBL_TEST_VERIFY((check_xmtrx_get_rotation_<&shz::xmtrx::get_rotation_xyz, &shz::mat4x4::get_rotation_xyz, 1>(init)));
+    GBL_TEST_VERIFY((bench_xmtrx_get_rotation_<&shz::xmtrx::get_rotation_xyz>(
+        "shz::xmtrx::get_rotation_xyz", "glm_euler_angles", init, [](shz_glm_mat4& m) {
+            shz_glm_vec3 r;
+            glm_euler_angles(m.glm, r.glm);
+            return r.shz;
+        })));
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(get_rotation_zyx)
+    auto init = [](const shz::vec3& a) { shz::xmtrx::init_rotation_zyx(a.z, a.y, a.x); };
+
+    GBL_TEST_VERIFY((check_xmtrx_get_rotation_<&shz::xmtrx::get_rotation_zyx, &shz::mat4x4::get_rotation_zyx, 1>(init)));
+    GBL_TEST_VERIFY((bench_xmtrx_get_rotation_<&shz::xmtrx::get_rotation_zyx>(
+        "shz::xmtrx::get_rotation_zyx", "asinf + atan2f [zyx]", init, [](shz_glm_mat4& m) {
+            const float s = -m.glm[0][2];
+            if(s < 1.0f && s > -1.0f)
+                return shz::vec3(atan2f(m.glm[1][2], m.glm[2][2]), asinf(s), atan2f(m.glm[0][1], m.glm[0][0]));
+            return shz::vec3(0.0f, s > 0.0f ? shz::pi_f_2 : -shz::pi_f_2, atan2f(-m.glm[1][0], m.glm[1][1]));
+        })));
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(get_rotation_zxy)
+    auto init = [](const shz::vec3& a) { shz::xmtrx::init_rotation_zxy(a.z, a.x, a.y); };
+
+    GBL_TEST_VERIFY((check_xmtrx_get_rotation_<&shz::xmtrx::get_rotation_zxy, &shz::mat4x4::get_rotation_zxy, 0>(init)));
+    GBL_TEST_VERIFY((bench_xmtrx_get_rotation_<&shz::xmtrx::get_rotation_zxy>(
+        "shz::xmtrx::get_rotation_zxy", "asinf + atan2f [zxy]", init, [](shz_glm_mat4& m) {
+            const float s = m.glm[1][2];
+            if(s < 1.0f && s > -1.0f)
+                return shz::vec3(asinf(s), atan2f(-m.glm[0][2], m.glm[2][2]), atan2f(-m.glm[1][0], m.glm[1][1]));
+            return shz::vec3(s > 0.0f ? shz::pi_f_2 : -shz::pi_f_2, 0.0f, atan2f(m.glm[0][1], m.glm[0][0]));
+        })));
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(get_rotation_yxz)
+    auto init = [](const shz::vec3& a) { shz::xmtrx::init_rotation_yxz(a.y, a.x, a.z); };
+
+    GBL_TEST_VERIFY((check_xmtrx_get_rotation_<&shz::xmtrx::get_rotation_yxz, &shz::mat4x4::get_rotation_yxz, 0>(init)));
+    GBL_TEST_VERIFY((bench_xmtrx_get_rotation_<&shz::xmtrx::get_rotation_yxz>(
+        "shz::xmtrx::get_rotation_yxz", "asinf + atan2f [yxz]", init, [](shz_glm_mat4& m) {
+            const float s = -m.glm[2][1];
+            if(s < 1.0f && s > -1.0f)
+                return shz::vec3(asinf(s), atan2f(m.glm[2][0], m.glm[2][2]), atan2f(m.glm[0][1], m.glm[1][1]));
+            return shz::vec3(s > 0.0f ? shz::pi_f_2 : -shz::pi_f_2, atan2f(-m.glm[0][2], m.glm[0][0]), 0.0f);
+        })));
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(get_rotation_yzx)
+    auto init = [](const shz::vec3& a) { shz::xmtrx::init_rotation_yzx(a.y, a.z, a.x); };
+
+    GBL_TEST_VERIFY((check_xmtrx_get_rotation_<&shz::xmtrx::get_rotation_yzx, &shz::mat4x4::get_rotation_yzx, 2>(init)));
+    GBL_TEST_VERIFY((bench_xmtrx_get_rotation_<&shz::xmtrx::get_rotation_yzx>(
+        "shz::xmtrx::get_rotation_yzx", "asinf + atan2f [yzx]", init, [](shz_glm_mat4& m) {
+            const float s = m.glm[0][1];
+            if(s < 1.0f && s > -1.0f)
+                return shz::vec3(atan2f(-m.glm[2][1], m.glm[1][1]), atan2f(-m.glm[0][2], m.glm[0][0]), asinf(s));
+            return shz::vec3(0.0f, atan2f(m.glm[2][0], m.glm[2][2]), s > 0.0f ? shz::pi_f_2 : -shz::pi_f_2);
+        })));
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(get_rotation_quat)
+    auto verify = [] {
+        alignas(32) shz::mat4x4 before, after;
+        shz::xmtrx::store(&before);
+
+        const shz::quat q = shz::xmtrx::get_rotation_quat();
+
+        shz::xmtrx::store(&after);
+
+        return memcmp(&before, &after, sizeof(before)) == 0 &&
+               q == before.get_rotation_quat();
+    };
+
+    randomize_xmtrx_();
+    shz::xmtrx::init_identity();
+    GBL_TEST_VERIFY(verify());
+
+    for(float angle : { 0.5f, 1.2f, -2.5f, 3.1f }) {
+        randomize_xmtrx_();
+        shz::xmtrx::init_rotation(angle, shz::vec3(1.0f, 2.0f, 3.0f).direction());
+        GBL_TEST_VERIFY(verify());
+    }
+
+    randomize_xmtrx_();
+    shz::xmtrx::init_rotation_xyz(0.7f, -1.1f, 2.3f);
+    shz::xmtrx::add_translation(5.0f, -6.0f, 7.0f);
+    GBL_TEST_VERIFY(verify());
+
+    shz::mat4x4 mat;
+    shz::xmtrx::store(&mat);
+
+    alignas(32) static shz_glm_mat4 glmMat;
+    memcpy(glmMat.glm, &mat, sizeof(glmMat));
+
+    GBL_TEST_VERIFY(
+        (benchmark_cmp<shz::quat>)(
+            "shz::xmtrx::get_rotation_quat", [] {
+                return shz::xmtrx::get_rotation_quat();
+            },
+            "glm_mat4_quat", [] {
+                versor q;
+                glm_mat4_quat(glmMat.glm, q);
+                return shz_quat_init(q[3], q[0], q[1], q[2]);
+            }
+        )
+    );
 GBL_TEST_CASE_END
 
 GBL_TEST_CASE(scale_3x3)
@@ -3795,6 +3971,96 @@ GBL_TEST_CASE(load_apply_store_3x3)
             GBL_TEST_VERIFY(shz_equalf(shzRes.shz.elem2D[i][j], glmRes.shz.elem2D[i][j]));
 GBL_TEST_CASE_END
 
+static const shz::quat hamilton_quats_[] = {
+    shz::quat::identity(),
+    shz::quat::from_rotation_xyz(0.4f, -0.8f, 1.2f),
+    shz::quat::from_rotation_xyz(-2.9f, 0.7f, -0.4f),
+    shz::quat::from_rotation_zyx(1.1f, 1.3f, -2.2f),
+    shz::quat(0.5f, -1.5f, 2.0f, -0.25f),
+    shz::quat(-1.25f, 0.75f, -0.5f, 1.0f)
+};
+
+static shz::quat glm_hamilton_(const shz::quat& q, const shz::quat& p) {
+    versor a = { q.x, q.y, q.z, q.w }, b = { p.x, p.y, p.z, p.w }, d;
+    glm_quat_mul(a, b, d);
+    return shz::quat(d[3], d[0], d[1], d[2]);
+}
+
+static bool hamilton_matches_(const shz::quat& res, const shz::quat& ref) {
+    const float tol = 1e-3f * shz::fmaxf(1.0f, ref.magnitude());
+    return shz::fabsf(res.w - ref.w) <= tol && shz::fabsf(res.x - ref.x) <= tol &&
+           shz::fabsf(res.y - ref.y) <= tol && shz::fabsf(res.z - ref.z) <= tol;
+}
+
+static bool xmtrx_holds_quat_(const shz::quat& q) {
+    const shz::vec4 c = shz::xmtrx::read_col(0);
+    return hamilton_matches_(shz::quat(c.x, c.y, c.z, c.w), q);
+}
+
+template<typename F>
+static void bench_xmtrx_hamilton_(const char* name, F&& fn, const shz::quat& q, const shz::quat& p) {
+    (benchmark_cmp<shz::quat>)(
+        name, fn,
+        "shz::quat::mult", [](const shz::quat& q, const shz::quat& p) { return q.mult(p); },
+        q, p);
+    (benchmark_cmp<shz::quat>)(
+        name, fn,
+        "glm_quat_mul", [](const shz::quat& q, const shz::quat& p) { return glm_hamilton_(q, p); },
+        q, p);
+}
+
+GBL_TEST_CASE(load_quat)
+    for(const shz::quat& q : hamilton_quats_) {
+        randomize_xmtrx_();
+        shz::xmtrx::load(q);
+
+        alignas(32) shz::mat4x4 m;
+        shz::xmtrx::store(&m);
+
+        for(unsigned c = 0; c < 4; ++c) {
+            shz::quat e(c == 0, c == 1, c == 2, c == 3);
+            const shz::quat ref = glm_hamilton_(q, e);
+            const shz::vec4 col = m.col(c);
+            GBL_TEST_VERIFY(hamilton_matches_(shz::quat(col.x, col.y, col.z, col.w), ref));
+        }
+    }
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(transform_quat)
+    for(const shz::quat& q : hamilton_quats_)
+        for(const shz::quat& p : hamilton_quats_) {
+            randomize_xmtrx_();
+            shz::xmtrx::load(q);
+            GBL_TEST_VERIFY(hamilton_matches_(shz::xmtrx::transform(p), glm_hamilton_(q, p)));
+            GBL_TEST_VERIFY(xmtrx_holds_quat_(q));
+        }
+
+    shz::xmtrx::load(hamilton_quats_[1]);
+    bench_xmtrx_hamilton_("shz::xmtrx::transform(quat) [preloaded]",
+        [](const shz::quat&, const shz::quat& p) { return shz::xmtrx::transform(p); },
+        hamilton_quats_[1], hamilton_quats_[2]);
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(load_apply_store_quat)
+    for(const shz::quat& q : hamilton_quats_)
+        for(const shz::quat& p : hamilton_quats_) {
+            randomize_xmtrx_();
+
+            shz::quat o;
+            shz::xmtrx::load_apply_store(&o, q, p);
+            GBL_TEST_VERIFY(hamilton_matches_(o, glm_hamilton_(q, p)));
+            GBL_TEST_VERIFY(xmtrx_holds_quat_(q));
+        }
+
+    bench_xmtrx_hamilton_("shz::xmtrx::load_apply_store(quat)",
+        [](const shz::quat& q, const shz::quat& p) {
+            shz::quat o;
+            shz::xmtrx::load_apply_store(&o, q, p);
+            return o;
+        },
+        hamilton_quats_[1], hamilton_quats_[2]);
+GBL_TEST_CASE_END
+
 GBL_TEST_CASE(blend_4x4)
     // Blend a single joint matrix onto a known starting matrix.
     // Expectation: XMTRX[i] = XMTRX_old[i] + joint[i] * weight, for all 16
@@ -5282,6 +5548,387 @@ GBL_TEST_CASE(rotate_yzx_u16)
     }
 GBL_TEST_CASE_END
 
+// One tick either side of zero is smaller than the usual rotation tolerance.
+template<typename Trs>
+static bool check_xmtrx_trs_u16_ticks_(const char* order, Trs trs) {
+    const shz::vec3 pos(0.0f, 0.0f, 0.0f);
+    const shz::vec3 scale(1.0f, 1.0f, 1.0f);
+    const uint16_t ticks[] = { 0x0001, 0xffff };
+
+    for(uint16_t tick : ticks) {
+        const auto sc = shz::sincosu16(tick);
+        for(unsigned i = 0; i < 3; ++i) {
+            uint16_t angles[3] = {};
+            angles[i] = tick;
+
+            // Rotate only the two axes perpendicular to this argument's axis.
+            const unsigned axis = order[i] - 'x';
+            const unsigned j = (axis + 1) % 3;
+            const unsigned k = (axis + 2) % 3;
+            mat4 ref = GLM_MAT4_IDENTITY_INIT;
+            ref[j][j] = ref[k][k] = sc.cos;
+            ref[j][k] = sc.sin;
+            ref[k][j] = -sc.sin;
+
+            shz::mat4x4 res;
+            shz::xmtrx::init_identity();
+            trs(pos, angles[0], angles[1], angles[2], scale);
+            shz::xmtrx::store(&res);
+            if(!rotation_matches_glm_(res, ref, 1e-6f))
+                return false;
+        }
+    }
+    return true;
+}
+
+template<bool Init = false, typename Rotation, size_t N, typename Trs, typename Rotate>
+static bool check_xmtrx_trs_rotations_(const Rotation (&rotations)[N], Trs trs, Rotate rotate) {
+    // A projected parent exercises all four components of the translation column.
+    shz_glm_mat4 affine, projection;
+    memcpy(affine.glm, rotation_start_, sizeof(rotation_start_));
+    glm_frustum_rh_no(-1.0f, 1.0f, -1.0f, 1.0f, 1.0f, 9.0f, projection.glm);
+
+    struct Transform {
+        const shz::mat4x4& parent;
+        shz::vec3 pos;
+        shz::vec3 scale;
+    };
+    const Transform transforms[] = {
+        { affine.shz,     { 0.0f,  0.0f,  0.0f }, { 1.0f,  1.0f,  1.0f } },
+        { affine.shz,     { 2.0f, -3.0f,  4.0f }, { 1.5f, -0.5f, 2.25f } },
+        { projection.shz, {-3.5f, 4.25f, -7.0f }, { 0.0f,  2.0f, -1.0f } },
+        { projection.shz, {-3.5f, 4.25f, -7.0f }, { 1.0f,  2.0f, -1.0f } }
+    };
+
+    for(const auto& [parent, pos, scale] : transforms) {
+        vec3 translation = { pos.x, pos.y, pos.z };
+        vec3 scaling = { scale.x, scale.y, scale.z };
+
+        for(const auto& r : rotations) {
+            shz_glm_mat4 ref;
+            if constexpr(Init)
+                glm_mat4_identity(ref.glm);
+            else
+                ref.shz = parent;
+            glm_translate(ref.glm, translation);
+            rotate(ref.glm, r);
+            glm_scale(ref.glm, scaling);
+
+            shz::mat4x4 res;
+            shz::xmtrx::load(parent);
+            trs(pos, r, scale);
+            shz::xmtrx::store(&res);
+            if(!rotation_matches_glm_(res, ref.glm))
+                return false;
+        }
+    }
+    return true;
+}
+
+template<bool Init = false, typename Trs, typename Rotate, typename... R>
+static bool bench_xmtrx_trs_rotation_(const char* name, const char* baseline, Trs trs, Rotate rotate, const R&... r) {
+    // Time only the transforms. Keep scales near one as the harness accumulates calls in XMTRX.
+    shz::xmtrx::load(rotation_start_);
+    return (benchmark_cmp<void>)(
+        name, trs,
+        baseline, [rotate](const shz::vec3& pos, std::conditional_t<std::is_arithmetic_v<R>, R, const R&>... r, const shz::vec3& scale) {
+            if constexpr(Init) {
+                rotate(r...);
+                shz::xmtrx::set_translation(pos.x, pos.y, pos.z);
+            } else {
+                shz::xmtrx::translate(pos.x, pos.y, pos.z);
+                rotate(r...);
+            }
+            shz::xmtrx::scale(scale.x, scale.y, scale.z);
+        },
+        shz::vec3(2.0f, -3.0f, 4.0f), r..., shz::vec3(1.01f, 0.99f, 1.0f));
+}
+
+template<typename Angle, bool Init = false, typename Trs>
+static bool check_xmtrx_trs_(const char* order, Trs trs) {
+    const auto rotate = [order](mat4 m, const auto& a) { glm_rotate_ordered_(m, order, a[0], a[1], a[2]); };
+    const auto check = [&](auto&& fn) { return check_xmtrx_trs_rotations_<Init>(rotation_angles_, fn, rotate); };
+
+    if constexpr(std::is_same_v<Angle, uint16_t>) {
+        return check([&](const shz::vec3& pos, const auto& a, const shz::vec3& scale) {
+                   trs(pos, fsca_angle_(a[0]), fsca_angle_(a[1]), fsca_angle_(a[2]), scale);
+               })
+            && check_xmtrx_trs_u16_ticks_(order, trs);
+    } else {
+        return check([&](const shz::vec3& pos, const auto& a, const shz::vec3& scale) {
+                   trs(pos, a[0], a[1], a[2], scale);
+               })
+            && check([&](const shz::vec3& pos, const auto& a, const shz::vec3& scale) {
+                   // Vector components are always XYZ, even when scalar arguments are reordered.
+                   shz::vec3 angles;
+                   for(unsigned i = 0; i < 3; ++i)
+                       angles.e[order[i] - 'x'] = a[i];
+                   trs(pos, angles, scale);
+               })
+            && check([&](const shz::vec3& pos, const auto& a, const shz::vec3& scale) {
+                   trs(pos, static_cast<double>(a[0]), a[1], a[2], scale);
+               });
+    }
+}
+
+template<typename Angle, bool Init = false, typename Trs, typename Rotate>
+static bool bench_xmtrx_trs_(const char* name, const char* baseline, Trs trs, Rotate rotate) {
+    auto angle = [](float radians) -> Angle {
+        if constexpr(std::is_same_v<Angle, uint16_t>)
+            return fsca_angle_(radians);
+        else
+            return radians;
+    };
+
+    return bench_xmtrx_trs_rotation_<Init>(name, baseline, trs, rotate, angle(0.3f), angle(-1.2f), angle(2.5f));
+}
+
+GBL_TEST_CASE(trs_xyz)
+    const auto trs = [](const auto&... args) { shz::xmtrx::trs_xyz(args...); };
+    GBL_TEST_VERIFY(check_xmtrx_trs_<float>("xyz", trs));
+    GBL_TEST_VERIFY(bench_xmtrx_trs_<float>("shz::xmtrx::trs_xyz(float)", "translate + rotate_xyz + scale", trs,
+                                          [](float a, float b, float c) { shz::xmtrx::rotate_xyz(a, b, c); }));
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(trs_zyx)
+    const auto trs = [](const auto&... args) { shz::xmtrx::trs_zyx(args...); };
+    GBL_TEST_VERIFY(check_xmtrx_trs_<float>("zyx", trs));
+    GBL_TEST_VERIFY(bench_xmtrx_trs_<float>("shz::xmtrx::trs_zyx(float)", "translate + rotate_zyx + scale", trs,
+                                          [](float a, float b, float c) { shz::xmtrx::rotate_zyx(a, b, c); }));
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(trs_zxy)
+    const auto trs = [](const auto&... args) { shz::xmtrx::trs_zxy(args...); };
+    GBL_TEST_VERIFY(check_xmtrx_trs_<float>("zxy", trs));
+    GBL_TEST_VERIFY(bench_xmtrx_trs_<float>("shz::xmtrx::trs_zxy(float)", "translate + rotate_zxy + scale", trs,
+                                          [](float a, float b, float c) { shz::xmtrx::rotate_zxy(a, b, c); }));
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(trs_yxz)
+    const auto trs = [](const auto&... args) { shz::xmtrx::trs_yxz(args...); };
+    GBL_TEST_VERIFY(check_xmtrx_trs_<float>("yxz", trs));
+    GBL_TEST_VERIFY(bench_xmtrx_trs_<float>("shz::xmtrx::trs_yxz(float)", "translate + rotate_yxz + scale", trs,
+                                          [](float a, float b, float c) { shz::xmtrx::rotate_yxz(a, b, c); }));
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(trs_yzx)
+    const auto trs = [](const auto&... args) { shz::xmtrx::trs_yzx(args...); };
+    GBL_TEST_VERIFY(check_xmtrx_trs_<float>("yzx", trs));
+    GBL_TEST_VERIFY(bench_xmtrx_trs_<float>("shz::xmtrx::trs_yzx(float)", "translate + rotate_yzx + scale", trs,
+                                          [](float a, float b, float c) { shz::xmtrx::rotate_yzx(a, b, c); }));
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(trs_xyz_u16)
+    const auto trs = [](const auto&... args) { shz::xmtrx::trs_xyz(args...); };
+    GBL_TEST_VERIFY(check_xmtrx_trs_<uint16_t>("xyz", trs));
+    GBL_TEST_VERIFY(bench_xmtrx_trs_<uint16_t>("shz::xmtrx::trs_xyz(uint16_t)", "translate + rotate_xyz + scale", trs,
+                                             [](uint16_t a, uint16_t b, uint16_t c) { shz::xmtrx::rotate_xyz(a, b, c); }));
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(trs_zyx_u16)
+    const auto trs = [](const auto&... args) { shz::xmtrx::trs_zyx(args...); };
+    GBL_TEST_VERIFY(check_xmtrx_trs_<uint16_t>("zyx", trs));
+    GBL_TEST_VERIFY(bench_xmtrx_trs_<uint16_t>("shz::xmtrx::trs_zyx(uint16_t)", "translate + rotate_zyx + scale", trs,
+                                             [](uint16_t a, uint16_t b, uint16_t c) { shz::xmtrx::rotate_zyx(a, b, c); }));
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(trs_zxy_u16)
+    const auto trs = [](const auto&... args) { shz::xmtrx::trs_zxy(args...); };
+    GBL_TEST_VERIFY(check_xmtrx_trs_<uint16_t>("zxy", trs));
+    GBL_TEST_VERIFY(bench_xmtrx_trs_<uint16_t>("shz::xmtrx::trs_zxy(uint16_t)", "translate + rotate_zxy + scale", trs,
+                                             [](uint16_t a, uint16_t b, uint16_t c) { shz::xmtrx::rotate_zxy(a, b, c); }));
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(trs_yxz_u16)
+    const auto trs = [](const auto&... args) { shz::xmtrx::trs_yxz(args...); };
+    GBL_TEST_VERIFY(check_xmtrx_trs_<uint16_t>("yxz", trs));
+    GBL_TEST_VERIFY(bench_xmtrx_trs_<uint16_t>("shz::xmtrx::trs_yxz(uint16_t)", "translate + rotate_yxz + scale", trs,
+                                             [](uint16_t a, uint16_t b, uint16_t c) { shz::xmtrx::rotate_yxz(a, b, c); }));
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(trs_yzx_u16)
+    const auto trs = [](const auto&... args) { shz::xmtrx::trs_yzx(args...); };
+    GBL_TEST_VERIFY(check_xmtrx_trs_<uint16_t>("yzx", trs));
+    GBL_TEST_VERIFY(bench_xmtrx_trs_<uint16_t>("shz::xmtrx::trs_yzx(uint16_t)", "translate + rotate_yzx + scale", trs,
+                                             [](uint16_t a, uint16_t b, uint16_t c) { shz::xmtrx::rotate_yzx(a, b, c); }));
+GBL_TEST_CASE_END
+
+struct trs_angle_axis_ {
+    float     radians;
+    shz::vec3 axis;
+};
+
+static const trs_angle_axis_ trs_angle_axes_[] = {
+    { 0.0f,         { 1.0f,  0.0f,  0.0f  } },
+    { shz::pi_f_2,  { 1.0f,  0.0f,  0.0f  } },
+    { shz::pi_f_2,  { 0.0f,  1.0f,  0.0f  } },
+    { shz::pi_f_2,  { 0.0f,  0.0f,  1.0f  } },
+    { 0.3f,         { 1.0f,  2.0f,  3.0f  } },
+    {-2.9f,         {-0.5f,  4.0f, -1.5f  } },
+    { 2.5f,         { 0.0f, -7.0f,  0.25f } }
+};
+
+static void glm_rotate_angle_axis_(mat4 m, const trs_angle_axis_& r) {
+    vec3 axis = { r.axis.x, r.axis.y, r.axis.z };
+    glm_rotate(m, r.radians, axis);
+}
+
+GBL_TEST_CASE(trs)
+    GBL_TEST_VERIFY(check_xmtrx_trs_rotations_(trs_angle_axes_,
+        [](const shz::vec3& pos, const trs_angle_axis_& r, const shz::vec3& scale) {
+            shz::xmtrx::trs(pos, r.radians, r.axis, scale);
+        },
+        glm_rotate_angle_axis_));
+    GBL_TEST_VERIFY(bench_xmtrx_trs_rotation_("shz::xmtrx::trs", "translate + rotate + scale",
+        [](const auto&... args) { shz::xmtrx::trs(args...); },
+        [](float radians, const shz::vec3& axis) { shz::xmtrx::rotate(radians, axis); },
+        0.3f, shz::vec3(1.0f, 2.0f, 3.0f)));
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(trs_dir)
+    GBL_TEST_VERIFY(check_xmtrx_trs_rotations_(trs_angle_axes_,
+        [](const shz::vec3& pos, const trs_angle_axis_& r, const shz::vec3& scale) {
+            shz::xmtrx::trs_dir(pos, r.radians, r.axis.direction(), scale);
+        },
+        glm_rotate_angle_axis_));
+    GBL_TEST_VERIFY(bench_xmtrx_trs_rotation_("shz::xmtrx::trs_dir", "translate + rotate_dir + scale",
+        [](const auto&... args) { shz::xmtrx::trs_dir(args...); },
+        [](float radians, const shz::vec3& dir) { shz::xmtrx::rotate_dir(radians, dir); },
+        0.3f, shz::vec3(1.0f, 2.0f, 3.0f).direction()));
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(trs_quat)
+    shz::quat rotations[std::size(rotation_angles_)];
+    for(size_t i = 0; i < std::size(rotation_angles_); ++i)
+        rotations[i] = shz::quat::from_rotation_xyz(rotation_angles_[i][0], rotation_angles_[i][1], rotation_angles_[i][2]);
+
+    GBL_TEST_VERIFY(check_xmtrx_trs_rotations_(rotations,
+        [](const shz::vec3& pos, const shz::quat& q, const shz::vec3& scale) {
+            shz::xmtrx::trs_quat(pos, q, scale);
+        },
+        [](mat4 m, const shz::quat& q) {
+            versor v = { q.x, q.y, q.z, q.w };
+            glm_quat_rotate(m, v, m);
+        }));
+    GBL_TEST_VERIFY(bench_xmtrx_trs_rotation_("shz::xmtrx::trs_quat", "translate + rotate_quat + scale",
+        [](const auto&... args) { shz::xmtrx::trs_quat(args...); },
+        [](const shz::quat& q) { shz::xmtrx::rotate_quat(q); },
+        shz::quat::from_rotation_xyz(0.3f, -1.2f, 2.5f)));
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(init_trs_xyz)
+    const auto trs = [](const auto&... args) { shz::xmtrx::init_trs_xyz(args...); };
+    GBL_TEST_VERIFY((check_xmtrx_trs_<float, true>("xyz", trs)));
+    GBL_TEST_VERIFY((bench_xmtrx_trs_<float, true>("shz::xmtrx::init_trs_xyz(float)", "init_rotation_xyz + set_translation + scale", trs,
+                                             [](float a, float b, float c) { shz::xmtrx::init_rotation_xyz(a, b, c); })));
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(init_trs_zyx)
+    const auto trs = [](const auto&... args) { shz::xmtrx::init_trs_zyx(args...); };
+    GBL_TEST_VERIFY((check_xmtrx_trs_<float, true>("zyx", trs)));
+    GBL_TEST_VERIFY((bench_xmtrx_trs_<float, true>("shz::xmtrx::init_trs_zyx(float)", "init_rotation_zyx + set_translation + scale", trs,
+                                             [](float a, float b, float c) { shz::xmtrx::init_rotation_zyx(a, b, c); })));
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(init_trs_zxy)
+    const auto trs = [](const auto&... args) { shz::xmtrx::init_trs_zxy(args...); };
+    GBL_TEST_VERIFY((check_xmtrx_trs_<float, true>("zxy", trs)));
+    GBL_TEST_VERIFY((bench_xmtrx_trs_<float, true>("shz::xmtrx::init_trs_zxy(float)", "init_rotation_zxy + set_translation + scale", trs,
+                                             [](float a, float b, float c) { shz::xmtrx::init_rotation_zxy(a, b, c); })));
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(init_trs_yxz)
+    const auto trs = [](const auto&... args) { shz::xmtrx::init_trs_yxz(args...); };
+    GBL_TEST_VERIFY((check_xmtrx_trs_<float, true>("yxz", trs)));
+    GBL_TEST_VERIFY((bench_xmtrx_trs_<float, true>("shz::xmtrx::init_trs_yxz(float)", "init_rotation_yxz + set_translation + scale", trs,
+                                             [](float a, float b, float c) { shz::xmtrx::init_rotation_yxz(a, b, c); })));
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(init_trs_yzx)
+    const auto trs = [](const auto&... args) { shz::xmtrx::init_trs_yzx(args...); };
+    GBL_TEST_VERIFY((check_xmtrx_trs_<float, true>("yzx", trs)));
+    GBL_TEST_VERIFY((bench_xmtrx_trs_<float, true>("shz::xmtrx::init_trs_yzx(float)", "init_rotation_yzx + set_translation + scale", trs,
+                                             [](float a, float b, float c) { shz::xmtrx::init_rotation_yzx(a, b, c); })));
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(init_trs_xyz_u16)
+    const auto trs = [](const auto&... args) { shz::xmtrx::init_trs_xyz(args...); };
+    GBL_TEST_VERIFY((check_xmtrx_trs_<uint16_t, true>("xyz", trs)));
+    GBL_TEST_VERIFY((bench_xmtrx_trs_<uint16_t, true>("shz::xmtrx::init_trs_xyz(uint16_t)", "init_rotation_xyz + set_translation + scale", trs,
+                                             [](uint16_t a, uint16_t b, uint16_t c) { shz::xmtrx::init_rotation_xyz(a, b, c); })));
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(init_trs_zyx_u16)
+    const auto trs = [](const auto&... args) { shz::xmtrx::init_trs_zyx(args...); };
+    GBL_TEST_VERIFY((check_xmtrx_trs_<uint16_t, true>("zyx", trs)));
+    GBL_TEST_VERIFY((bench_xmtrx_trs_<uint16_t, true>("shz::xmtrx::init_trs_zyx(uint16_t)", "init_rotation_zyx + set_translation + scale", trs,
+                                             [](uint16_t a, uint16_t b, uint16_t c) { shz::xmtrx::init_rotation_zyx(a, b, c); })));
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(init_trs_zxy_u16)
+    const auto trs = [](const auto&... args) { shz::xmtrx::init_trs_zxy(args...); };
+    GBL_TEST_VERIFY((check_xmtrx_trs_<uint16_t, true>("zxy", trs)));
+    GBL_TEST_VERIFY((bench_xmtrx_trs_<uint16_t, true>("shz::xmtrx::init_trs_zxy(uint16_t)", "init_rotation_zxy + set_translation + scale", trs,
+                                             [](uint16_t a, uint16_t b, uint16_t c) { shz::xmtrx::init_rotation_zxy(a, b, c); })));
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(init_trs_yxz_u16)
+    const auto trs = [](const auto&... args) { shz::xmtrx::init_trs_yxz(args...); };
+    GBL_TEST_VERIFY((check_xmtrx_trs_<uint16_t, true>("yxz", trs)));
+    GBL_TEST_VERIFY((bench_xmtrx_trs_<uint16_t, true>("shz::xmtrx::init_trs_yxz(uint16_t)", "init_rotation_yxz + set_translation + scale", trs,
+                                             [](uint16_t a, uint16_t b, uint16_t c) { shz::xmtrx::init_rotation_yxz(a, b, c); })));
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(init_trs_yzx_u16)
+    const auto trs = [](const auto&... args) { shz::xmtrx::init_trs_yzx(args...); };
+    GBL_TEST_VERIFY((check_xmtrx_trs_<uint16_t, true>("yzx", trs)));
+    GBL_TEST_VERIFY((bench_xmtrx_trs_<uint16_t, true>("shz::xmtrx::init_trs_yzx(uint16_t)", "init_rotation_yzx + set_translation + scale", trs,
+                                             [](uint16_t a, uint16_t b, uint16_t c) { shz::xmtrx::init_rotation_yzx(a, b, c); })));
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(init_trs)
+    GBL_TEST_VERIFY(check_xmtrx_trs_rotations_<true>(trs_angle_axes_,
+        [](const shz::vec3& pos, const trs_angle_axis_& r, const shz::vec3& scale) {
+            shz::xmtrx::init_trs(pos, r.radians, r.axis, scale);
+        },
+        glm_rotate_angle_axis_));
+    GBL_TEST_VERIFY(bench_xmtrx_trs_rotation_<true>("shz::xmtrx::init_trs", "init_rotation + set_translation + scale",
+        [](const auto&... args) { shz::xmtrx::init_trs(args...); },
+        [](float radians, const shz::vec3& axis) { shz::xmtrx::init_rotation(radians, axis); },
+        0.3f, shz::vec3(1.0f, 2.0f, 3.0f)));
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(init_trs_dir)
+    GBL_TEST_VERIFY(check_xmtrx_trs_rotations_<true>(trs_angle_axes_,
+        [](const shz::vec3& pos, const trs_angle_axis_& r, const shz::vec3& scale) {
+            shz::xmtrx::init_trs_dir(pos, r.radians, r.axis.direction(), scale);
+        },
+        glm_rotate_angle_axis_));
+    GBL_TEST_VERIFY(bench_xmtrx_trs_rotation_<true>("shz::xmtrx::init_trs_dir", "init_rotation_dir + set_translation + scale",
+        [](const auto&... args) { shz::xmtrx::init_trs_dir(args...); },
+        [](float radians, const shz::vec3& dir) { shz::xmtrx::init_rotation_dir(radians, dir); },
+        0.3f, shz::vec3(1.0f, 2.0f, 3.0f).direction()));
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(init_trs_quat)
+    shz::quat rotations[std::size(rotation_angles_)];
+    for(size_t i = 0; i < std::size(rotation_angles_); ++i)
+        rotations[i] = shz::quat::from_rotation_xyz(rotation_angles_[i][0], rotation_angles_[i][1], rotation_angles_[i][2]);
+
+    GBL_TEST_VERIFY(check_xmtrx_trs_rotations_<true>(rotations,
+        [](const shz::vec3& pos, const shz::quat& q, const shz::vec3& scale) {
+            shz::xmtrx::init_trs_quat(pos, q, scale);
+        },
+        [](mat4 m, const shz::quat& q) {
+            versor v = { q.x, q.y, q.z, q.w };
+            glm_quat_rotate(m, v, m);
+        }));
+    GBL_TEST_VERIFY(bench_xmtrx_trs_rotation_<true>("shz::xmtrx::init_trs_quat", "init_rotation_quat + set_translation + scale",
+        [](const auto&... args) { shz::xmtrx::init_trs_quat(args...); },
+        [](const shz::quat& q) { shz::xmtrx::init_rotation_quat(q); },
+        shz::quat::from_rotation_xyz(0.3f, -1.2f, 2.5f)));
+GBL_TEST_CASE_END
+
 GBL_TEST_REGISTER(read_write_registers,
                   read_write_rows,
                   read_write_cols,
@@ -5346,6 +5993,12 @@ GBL_TEST_REGISTER(read_write_registers,
                   set_scale,
                   get_scale,
                   get_rotation,
+                  get_rotation_xyz,
+                  get_rotation_zyx,
+                  get_rotation_zxy,
+                  get_rotation_yxz,
+                  get_rotation_yzx,
+                  get_rotation_quat,
                   scale_3x3,
                   rotate,
                   rotate_dir,
@@ -5394,6 +6047,32 @@ GBL_TEST_REGISTER(read_write_registers,
                   rotate_zxy_u16,
                   rotate_yxz_u16,
                   rotate_yzx_u16,
+                  trs_xyz,
+                  trs_zyx,
+                  trs_zxy,
+                  trs_yxz,
+                  trs_yzx,
+                  trs_xyz_u16,
+                  trs_zyx_u16,
+                  trs_zxy_u16,
+                  trs_yxz_u16,
+                  trs_yzx_u16,
+                  trs,
+                  trs_dir,
+                  trs_quat,
+                  init_trs_xyz,
+                  init_trs_zyx,
+                  init_trs_zxy,
+                  init_trs_yxz,
+                  init_trs_yzx,
+                  init_trs_xyz_u16,
+                  init_trs_zyx_u16,
+                  init_trs_zxy_u16,
+                  init_trs_yxz_u16,
+                  init_trs_yzx_u16,
+                  init_trs,
+                  init_trs_dir,
+                  init_trs_quat,
                   ortho,
                   frustum,
                   perspective,
@@ -5425,6 +6104,9 @@ GBL_TEST_REGISTER(read_write_registers,
                   apply_3x3,
                   apply_transpose_3x3,
                   load_apply_store_3x3,
+                  load_quat,
+                  transform_quat,
+                  load_apply_store_quat,
                   blend_4x4,
                   blend_3x4,
                   blend_4x3,

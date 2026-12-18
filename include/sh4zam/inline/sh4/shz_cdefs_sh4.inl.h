@@ -19,6 +19,8 @@
 
 //! Debug-only sanity checks to ensure we don't have `double`-precision variables changing FPSCR.SZ when a SH4ZAM routine needs to set it.
 #define SHZ_ASSERT_FPSCR_SZ_(v)     assert(!!(__builtin_sh_get_fpscr() & (1 << 20)) == (v))
+//! Debug-only sanity checks to ensure we aren't still in FPSCR.PR = 1 `double`-precision mode when a SH4ZAM routine relies on single-precision FPU instructions.
+#define SHZ_ASSERT_FPSCR_PR_(v)     assert(!!(__builtin_sh_get_fpscr() & (1 << 19)) == (v))
 //! Utility macro for issuing the `FSCHG` instruciton, which swaps the value of the FPSCR.SZ bit.
 #define SHZ_FSCHG()                 asm volatile("fschg")
 //! Utility macro for a prefetch which is also an instruction barrier (but not a memory barrier) on SH4.

@@ -440,6 +440,89 @@ SHZ_INLINE shz_vec3_t shz_mat4x4_get_scale(const shz_mat4x4_t* mat) SHZ_NOEXCEPT
 */
 SHZ_INLINE void shz_mat4x4_get_rotation(const shz_mat4x4_t* mat, float* radians, shz_vec3_t* axis) SHZ_NOEXCEPT;
 
+/*! Extracts the rotational component of the given 4x4 matrix as a quaternion.
+
+    \warning The upper 3x3 must be a pure rotation, without scaling, shearing, or reflection.
+
+    \sa shz_xmtrx_get_rotation_quat(), shz_mat4x4_init_rotation_quat()
+*/
+SHZ_INLINE shz_quat_t shz_mat4x4_get_rotation_quat(const shz_mat4x4_t* mat) SHZ_NOEXCEPT;
+
+/*! Extracts the Tait-Bryan X-Y-Z angles, in radians, from the rotation in the given 4x4 matrix.
+
+    This is the inverse of shz_mat4x4_init_rotation_xyz(): each component of the returned vector holds the angle about that axis,
+    so passing them back as `shz_mat4x4_init_rotation_xyz(mat, angles.x, angles.y, angles.z)` reproduces the rotation.
+
+    The Y angle is returned within [-pi/2, pi/2], and the other two within [-pi, pi].
+    At gimbal lock, where the Y angle is +/-pi/2, the Z angle is returned as 0
+    and the full remaining rotation is assigned to the other axis.
+
+    \warning The upper 3x3 must be a pure rotation, without scaling, shearing, or reflection.
+
+    \sa shz_mat4x4_init_rotation_xyz(), shz_quat_to_angles_xyz(), shz_xmtrx_get_rotation_xyz()
+*/
+SHZ_INLINE shz_vec3_t shz_mat4x4_get_rotation_xyz(const shz_mat4x4_t* mat) SHZ_NOEXCEPT;
+
+/*! Extracts the Tait-Bryan Z-Y-X angles, in radians, from the rotation in the given 4x4 matrix.
+
+    This is the inverse of shz_mat4x4_init_rotation_zyx(): each component of the returned vector holds the angle about that axis,
+    so passing them back as `shz_mat4x4_init_rotation_zyx(mat, angles.z, angles.y, angles.x)` reproduces the rotation.
+
+    The Y angle is returned within [-pi/2, pi/2], and the other two within [-pi, pi].
+    At gimbal lock, where the Y angle is +/-pi/2, the X angle is returned as 0
+    and the full remaining rotation is assigned to the other axis.
+
+    \warning The upper 3x3 must be a pure rotation, without scaling, shearing, or reflection.
+
+    \sa shz_mat4x4_init_rotation_zyx(), shz_quat_to_angles_zyx(), shz_xmtrx_get_rotation_zyx()
+*/
+SHZ_INLINE shz_vec3_t shz_mat4x4_get_rotation_zyx(const shz_mat4x4_t* mat) SHZ_NOEXCEPT;
+
+/*! Extracts the Tait-Bryan Z-X-Y angles, in radians, from the rotation in the given 4x4 matrix.
+
+    This is the inverse of shz_mat4x4_init_rotation_zxy(): each component of the returned vector holds the angle about that axis,
+    so passing them back as `shz_mat4x4_init_rotation_zxy(mat, angles.z, angles.x, angles.y)` reproduces the rotation.
+
+    The X angle is returned within [-pi/2, pi/2], and the other two within [-pi, pi].
+    At gimbal lock, where the X angle is +/-pi/2, the Y angle is returned as 0
+    and the full remaining rotation is assigned to the other axis.
+
+    \warning The upper 3x3 must be a pure rotation, without scaling, shearing, or reflection.
+
+    \sa shz_mat4x4_init_rotation_zxy(), shz_quat_to_angles_zxy(), shz_xmtrx_get_rotation_zxy()
+*/
+SHZ_INLINE shz_vec3_t shz_mat4x4_get_rotation_zxy(const shz_mat4x4_t* mat) SHZ_NOEXCEPT;
+
+/*! Extracts the Tait-Bryan Y-X-Z angles, in radians, from the rotation in the given 4x4 matrix.
+
+    This is the inverse of shz_mat4x4_init_rotation_yxz(): each component of the returned vector holds the angle about that axis,
+    so passing them back as `shz_mat4x4_init_rotation_yxz(mat, angles.y, angles.x, angles.z)` reproduces the rotation.
+
+    The X angle is returned within [-pi/2, pi/2], and the other two within [-pi, pi].
+    At gimbal lock, where the X angle is +/-pi/2, the Z angle is returned as 0
+    and the full remaining rotation is assigned to the other axis.
+
+    \warning The upper 3x3 must be a pure rotation, without scaling, shearing, or reflection.
+
+    \sa shz_mat4x4_init_rotation_yxz(), shz_quat_to_angles_yxz(), shz_xmtrx_get_rotation_yxz()
+*/
+SHZ_INLINE shz_vec3_t shz_mat4x4_get_rotation_yxz(const shz_mat4x4_t* mat) SHZ_NOEXCEPT;
+
+/*! Extracts the Tait-Bryan Y-Z-X angles, in radians, from the rotation in the given 4x4 matrix.
+
+    This is the inverse of shz_mat4x4_init_rotation_yzx(): each component of the returned vector holds the angle about that axis,
+    so passing them back as `shz_mat4x4_init_rotation_yzx(mat, angles.y, angles.z, angles.x)` reproduces the rotation.
+
+    The Z angle is returned within [-pi/2, pi/2], and the other two within [-pi, pi].
+    At gimbal lock, where the Z angle is +/-pi/2, the X angle is returned as 0
+    and the full remaining rotation is assigned to the other axis.
+
+    \warning The upper 3x3 must be a pure rotation, without scaling, shearing, or reflection.
+
+    \sa shz_mat4x4_init_rotation_yzx(), shz_quat_to_angles_yzx(), shz_xmtrx_get_rotation_yzx()
+*/
+SHZ_INLINE shz_vec3_t shz_mat4x4_get_rotation_yzx(const shz_mat4x4_t* mat) SHZ_NOEXCEPT;
+
 //! Returns the determinant of the given 4x4 matrix.
 SHZ_INLINE float shz_mat4x4_determinant(const shz_mat4x4_t* mat) SHZ_NOEXCEPT;
 
@@ -901,9 +984,9 @@ SHZ_INLINE void shz_mat4x4_scale_reverse(shz_mat4x4_t* mat, float x, float y, fl
     @{
 */
 
-/*! Multiplies two 4x4 matrices together, storing the result into a third.
+/*! Multiplies \p lhs by \p rhs, storing the result in \p mat and preserving XMTRX.
 
-    \warning This routine clobbers XMTRX.
+    \sa shz_xmtrx_load_apply_store_4x4()
 */
 SHZ_INLINE void shz_mat4x4_mult(shz_mat4x4_t* mat, const shz_mat4x4_t* lhs, const shz_mat4x4_t* rhs) SHZ_NOEXCEPT;
 
@@ -1076,9 +1159,6 @@ SHZ_INLINE shz_vec3_t shz_mat4x4_transform_point3_transpose(const shz_mat4x4_t* 
     \brief Other matrix-related operations and routines
     @{
 */
-
-//! Converts the given 4x4 orientation matrix into a quaternion.
-SHZ_INLINE shz_quat_t shz_mat4x4_to_quat(const shz_mat4x4_t* mat) SHZ_NOEXCEPT;
 
 /*! Stores the transpose of \p mat within \p out.
 
@@ -1545,6 +1625,16 @@ SHZ_INLINE void shz_mat4x4_apply_permutation_yzwx(shz_mat4x4_t* mat) SHZ_NOEXCEP
  */
 SHZ_DEPRECATED("Misnamed. Use shz_mat3x3_adjugate().")
 SHZ_INLINE void shz_mat3x3_inverse_unscaled(const shz_mat3x3_t* mat, shz_mat3x3_t* out) SHZ_NOEXCEPT;
+
+/*! Deprecated way to extract the rotation of the given 4x4 matrix as a quaternion.
+
+    \deprecated
+    This routine has been renamed to shz_mat4x4_get_rotation_quat(), which it now forwards to.
+
+    \sa shz_mat4x4_get_rotation_quat()
+*/
+SHZ_DEPRECATED("Renamed to shz_mat4x4_get_rotation_quat().")
+SHZ_INLINE shz_quat_t shz_mat4x4_to_quat(const shz_mat4x4_t* mat) SHZ_NOEXCEPT;
 
 //! @}
 

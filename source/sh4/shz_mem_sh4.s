@@ -25,15 +25,21 @@
     .globl _shz_memcpy128_sh4_
     .align 5
 _shz_memcpy128_sh4_:
-! Align stack by 8-bytes for FP double push/pop.
+! Align stack by 32-bytes for FP double push/pop.
     mov       r15, r0       ! r0 = SP
-    or        #0x0f, r0
+    or        #0x1f, r0
     cmp/pl    r6            ! Check bytes > 0.
-    xor       #0x0f, r0     ! r0 = 8-byte aligned stack.
+    xor       #0x1f, r0     ! r0 = 32-byte aligned stack.
+    mov       r0, r7
+    add       #-32, r7      ! r7 = first stack line.
+    movca.l   r0, @r7       ! Allocate first stack line.
     mov       #-7, r2
-    pref      @r0           ! Prefetch new stack address.
+    add       #-32, r7      ! r7 = second stack line.
     mov       r15, r1       ! Preserve caller's SP.
+    movca.l   r0, @r7       ! Allocate second stack line.
+    add       #-32, r7      ! r7 = third stack line.
     fschg                   ! Swap to FMOV.D mode.
+    movca.l   r0, @r7       ! Allocate third stack line.
     mov       r0, r15       ! Align SP for the FPU saves.
     bf.s      2f            ! Exit if nothing to copy.
     mov       r4, r0        ! Return dst through r0.
@@ -54,6 +60,7 @@ _shz_memcpy128_sh4_:
     fmov.d    xd6, @-r15
     mov       r5, r7        ! r7 is src prefetcher.
     fmov.d    xd8, @-r15
+    add       r3, r3        ! r3 = 256 (src decrementer)    
     pref      @r5           ! Prefetch first cache line of src.
     add       #32, r7
     fmov.d    xd10, @-r15
@@ -61,7 +68,6 @@ _shz_memcpy128_sh4_:
     fmov.d    xd12, @-r15
     mov       r4, r2        ! r2 is dst preallocator.
     fmov.d    xd14, @-r15
-    add       r3, r3        ! r3 = 256 (src decrementer)
     add       #-32, r2      ! Decrement preallocator to previous cache line.
     pref      @r7           ! Prefetch second cache line of src.
     add       #32, r7

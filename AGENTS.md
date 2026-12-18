@@ -129,6 +129,19 @@ SH4ZAM builds with every mainstream compiler, and this is validated in CI on:
 
 So just call SH4ZAM unconditionally, on every platform. Duplicating the SW back-end, or maintaining a separate fallback path, only adds code that drifts out of sync with SH4ZAM. If SH4ZAM fails to build or behaves incorrectly on some platform, that is an upstream bug: report it as described below.
 
+## Debug vs. release builds
+
+Release, profiling and benchmarking builds must define `NDEBUG` (`-DNDEBUG`). Stock KallistiOS's `environ.sh` leaves `-DNDEBUG` commented out, so Makefile builds keep `assert()` checks unless you add it to `KOS_CFLAGS`. CMake builds get `-DNDEBUG` from the `Release`, `RelWithDebInfo` and `MinSizeRel` build types, but not from `Debug` or from an unset `CMAKE_BUILD_TYPE`.
+
+Without `NDEBUG`, SH4ZAM's `assert()` checks are live, and they are not limited to a few routines:
+
+- nearly every SH4 routine asserts on entry that the FPU is in single-precision mode (FPSCR.PR = 0) and, where it uses paired moves, that FPSCR.SZ = 0;
+- memory routines assert pointer alignment and size increments.
+
+These checks cost a register read and a branch in almost every call, so a debug build is measurably slower and its timings say nothing about SH4ZAM's real performance.
+
+Keep them on while developing. A failed `SHZ_ASSERT_FPSCR_PR_` means `double`-precision code ran right before a SH4ZAM call and left the FPU in double-precision mode: the SH4's FIPR, FTRV, FSRRA, FSCA, FRCHG and FSCHG instructions are undefined in that mode. Move the `double` work away from the call, or convert to `float` first.
+
 ## Use SH4ZAM's routines. Do not "optimize" around them without hardware proof
 
 If SH4ZAM provides a routine, use it. Do not replace calls to SH4ZAM with hand-rolled code on the assumption that the replacement is faster.
@@ -140,6 +153,7 @@ Any claim that a hand-rolled implementation is faster than a SH4ZAM routine must
 - counting instructions, or reading generated assembly and reasoning about it;
 - results from emulators or simulators such as Flycast, which do not model the SH4's caches or many of its undocumented pipeline and memory behaviors;
 - benchmarks from the SW back-end or from any non-SH4 platform;
+- benchmarks from builds without `-DNDEBUG` (see [Debug vs. release builds](#debug-vs-release-builds));
 - general claims about what "should" be faster.
 
 Build every benchmark with `NDEBUG` defined, since debug builds add SH4ZAM's run-time checks to the SH4ZAM side of the comparison. Report both uncached and cached timings, since the two often disagree. SH4ZAM's own harness (`benchmark_cmp()` in `test/shz_test.hpp`) measures both with the hardware counters and can be reused for this.

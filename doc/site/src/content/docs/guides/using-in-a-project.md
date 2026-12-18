@@ -51,7 +51,7 @@ target_link_libraries(MyProject PUBLIC sh4zam)
 
 ## Build flags
 
-The SH4 back-end assumes the FPU is in single-precision mode (`-m4-single` or `-m4-single-only`); see [Back-ends](/concepts/backends/#targets-are-not-back-ends) for other modes. Release builds should define `NDEBUG`: SH4ZAM asserts alignment and sizes in debug builds. The rest of the flags that matter are in [Optimization Tips](/guides/optimization/).
+The SH4 back-end assumes the FPU is in single-precision mode (`-m4-single` or `-m4-single-only`); see [Back-ends](/concepts/backends/#targets-are-not-back-ends) for other modes. Release, profiling and benchmarking builds should define `NDEBUG`. Stock KallistiOS's `environ.sh` leaves it commented out, so Makefile builds need `-DNDEBUG` added to `KOS_CFLAGS`; CMake builds get it from the `Release`, `RelWithDebInfo` and `MinSizeRel` build types, but not from `Debug` or an unset `CMAKE_BUILD_TYPE`. In debug builds nearly every SH4 routine asserts on entry that the FPU is in single-precision mode (FPSCR.PR = 0, and FPSCR.SZ = 0 where it uses paired moves), and memory routines assert alignment and sizes, which costs a register read and a branch per call. A failed FPSCR.PR assertion means `double` code right before the call left the FPU in double-precision mode, where FIPR, FTRV, FSRRA, FSCA, FRCHG and FSCHG are undefined. The rest of the flags that matter are in [Optimization Tips](/guides/optimization/).
 
 ## Force the software back-end
 

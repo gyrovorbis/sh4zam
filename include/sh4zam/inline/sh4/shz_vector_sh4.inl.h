@@ -17,6 +17,8 @@
 #ifndef SHZ_VECTOR_SH4_INL_H
 #define SHZ_VECTOR_SH4_INL_H
 
+#include "shz_cdefs_sh4.inl.h"
+
 #include "../../shz_mem.h"
 
 SHZ_FORCE_INLINE float shz_vec3_triple_sh4(shz_vec3_t a, shz_vec3_t b, shz_vec3_t c) SHZ_NOEXCEPT {
@@ -27,6 +29,7 @@ SHZ_FORCE_INLINE float shz_vec3_triple_sh4(shz_vec3_t a, shz_vec3_t b, shz_vec3_
 }
 
 SHZ_FORCE_INLINE shz_vec2_t shz_vec2_dot2_sh4(shz_vec2_t l, shz_vec2_t r1, shz_vec2_t r2) SHZ_NOEXCEPT {
+    SHZ_ASSERT_FPSCR_PR_(0);
 #if 1 // NOW A WIN!
     register float lx asm("fr4") = l.x;
     register float ly asm("fr5") = l.y;
@@ -64,6 +67,7 @@ SHZ_FORCE_INLINE shz_vec2_t shz_vec2_dot2_sh4(shz_vec2_t l, shz_vec2_t r1, shz_v
 }
 
 SHZ_FORCE_INLINE shz_vec3_t shz_vec2_dot3_sh4(shz_vec2_t l, shz_vec2_t r1, shz_vec2_t r2, shz_vec2_t r3) SHZ_NOEXCEPT {
+    SHZ_ASSERT_FPSCR_PR_(0);
 #if 0
     shz_vec3_t res;
 
@@ -125,6 +129,7 @@ SHZ_FORCE_INLINE shz_vec3_t shz_vec2_dot3_sh4(shz_vec2_t l, shz_vec2_t r1, shz_v
 }
 
 SHZ_FORCE_INLINE shz_vec2_t shz_vec3_dot2_sh4(shz_vec3_t l, shz_vec3_t r1, shz_vec3_t r2) SHZ_NOEXCEPT {
+    SHZ_ASSERT_FPSCR_PR_(0);
 #if 1 // FINALLY FUCKING GODDAMN GAINZ!!!
     register float lx asm("fr5") = l.x;
     register float ly asm("fr4") = l.y;
@@ -159,6 +164,7 @@ SHZ_FORCE_INLINE shz_vec2_t shz_vec3_dot2_sh4(shz_vec3_t l, shz_vec3_t r1, shz_v
 }
 
 SHZ_FORCE_INLINE shz_vec2_t shz_vec4_dot2_sh4(shz_vec4_t l, shz_vec4_t r1, shz_vec4_t r2) SHZ_NOEXCEPT {
+    SHZ_ASSERT_FPSCR_PR_(0);
     register float lx asm("fr4") = l.x;
     register float ly asm("fr5") = l.y;
     register float lz asm("fr6") = l.z;
@@ -189,6 +195,7 @@ SHZ_FORCE_INLINE shz_vec2_t shz_vec4_dot2_sh4(shz_vec4_t l, shz_vec4_t r1, shz_v
 
 SHZ_COLD
 SHZ_FORCE_INLINE shz_vec3_t shz_vec4_dot3_sh4(shz_vec4_t l, shz_vec4_t r1, shz_vec4_t r2, shz_vec4_t r3) SHZ_NOEXCEPT {
+    SHZ_ASSERT_FPSCR_PR_(0);
 #if 1
     register float lx asm("fr4") = l.x;
     register float ly asm("fr5") = l.y;
@@ -248,6 +255,7 @@ SHZ_FORCE_INLINE shz_vec3_t shz_vec4_dot3_sh4(shz_vec4_t l, shz_vec4_t r1, shz_v
 }
 
 SHZ_FORCE_INLINE shz_vec3_t shz_vec3_dot3_sh4(shz_vec3_t l, shz_vec3_t r1, shz_vec3_t r2, shz_vec3_t r3) SHZ_NOEXCEPT {
+    SHZ_ASSERT_FPSCR_PR_(0);
 #if 1
     register float lx asm("fr5") = l.x;
     register float ly asm("fr4") = l.y;

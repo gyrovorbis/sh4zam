@@ -83,4 +83,13 @@ SHZ_FORCE_INLINE float shz_powif_sw(float x, int n) SHZ_NOEXCEPT {
     return result;
 }
 
+SHZ_FORCE_INLINE float shz_remquof_sw(float num, float denom, int* quot) SHZ_NOEXCEPT {
+    float       float_quot;
+    const float remainder = shz_fremquof(num, denom, &float_quot);
+
+    *quot = (int)shz_clampf(float_quot, -0x1p30f, 0x1p30f);
+
+    return remainder;
+}
+
 #endif

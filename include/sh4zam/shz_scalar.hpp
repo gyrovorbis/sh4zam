@@ -20,7 +20,29 @@
 #include "shz_scalar.h"
 
 namespace shz {
+    /*! \name  Constants
+        \brief Single-precision floating-point constants.
+        @{
+    */
+
     constexpr float fipr_max_error = 0.1f; // Not accurate yet. lol.
+
+    //! Floating-point constant approximation for Euler's number, e.
+    constexpr float e_f       = SHZ_F_E;
+    //! Floating-point constant approximation for ln(2).
+    constexpr float ln2_f     = SHZ_F_LN2;
+    //! Floating-point constant approximation for ln(10).
+    constexpr float ln10_f    = SHZ_F_LN10;
+    //! Floating-point constant approximation for log2(e).
+    constexpr float log2e_f   = SHZ_F_LOG2E;
+    //! Floating-point constant approximation for log10(e).
+    constexpr float log10e_f  = SHZ_F_LOG10E;
+    //! Floating-point constant approximation for log2(10).
+    constexpr float log2_10_f = SHZ_F_LOG2_10;
+    //! Floating-point constant approximation for log10(2).
+    constexpr float log10_2_f = SHZ_F_LOG10_2;
+
+    //! @}
 
     /*! \name  Comparisons
         \brief Routines for comparing and classifying floating-point values.
@@ -36,6 +58,22 @@ namespace shz {
     SHZ_FORCE_INLINE bool equalf_abs(float a, float b) noexcept { return shz_equalf_abs(a, b); }
     //! C++ wrapper around shz_equalf_rel().
     SHZ_FORCE_INLINE bool equalf_rel(float a, float b) noexcept { return shz_equalf_rel(a, b); }
+    //! C++ wrapper around shz_isnanf().
+    SHZ_NO_FAST_MATH SHZ_FORCE_INLINE int isnanf(float x) noexcept { return shz_isnanf(x); }
+    //! C++ wrapper around shz_isinff().
+    SHZ_NO_FAST_MATH SHZ_FORCE_INLINE int isinff(float x) noexcept { return shz_isinff(x); }
+    //! C++ wrapper around shz_isfinitef().
+    SHZ_NO_FAST_MATH SHZ_FORCE_INLINE int isfinitef(float x) noexcept { return shz_isfinitef(x); }
+    //! C++ wrapper around shz_fpclassifyf().
+    SHZ_NO_FAST_MATH SHZ_FORCE_INLINE int fpclassifyf(float x) noexcept { return shz_fpclassifyf(x); }
+    //! C++ wrapper around shz_isnormalf().
+    SHZ_NO_FAST_MATH SHZ_FORCE_INLINE int isnormalf(float x) noexcept { return shz_isnormalf(x); }
+    //! C++ wrapper around shz_issubnormalf().
+    SHZ_NO_FAST_MATH SHZ_FORCE_INLINE int issubnormalf(float x) noexcept { return shz_issubnormalf(x); }
+    //! C++ wrapper around shz_iszerof().
+    SHZ_FORCE_INLINE int iszerof(float x) noexcept { return shz_iszerof(x); }
+    //! C++ wrapper around shz_signbitf().
+    SHZ_FORCE_INLINE int signbitf(float x) noexcept { return shz_signbitf(x); }
     //! @}
 
     /*! \name  Rounding
@@ -55,7 +93,9 @@ namespace shz {
     //! C++ wrapper around shz_fmodf().
     SHZ_FORCE_INLINE float fmodf(float num, float denom) noexcept { return shz_fmodf(num, denom); }
     //! C++ wrapper around shz_remquof().
-    SHZ_FORCE_INLINE float remquof(float num, float denom, float* quot) noexcept { return shz_remquof(num, denom, quot); }
+    SHZ_FORCE_INLINE float remquof(float num, float denom, int* quot) noexcept { return shz_remquof(num, denom, quot); }
+    //! C++ wrapper around shz_fremquof().
+    SHZ_FORCE_INLINE float fremquof(float num, float denom, float* quot) noexcept { return shz_fremquof(num, denom, quot); }
     //! @}
 
     /*! \name  Mapping

@@ -6,10 +6,6 @@
  *  calculations using the SH4's "current" 4x4 matrix, which is held within
  *  a secondary back-bank of 16 single-precision floating-point registers.
  *
- *  \todo
- *      - shz_xmtrx_get_rotation_xyz/zyx/yxz/etc()
- *      - shz_xmtrx_init_rotation_quat() (within XMTRX)
- *
  *  \author 2025, 2026 Falco Girgis
  *  \author 2025 Twada
  *  \author 2026 TapamN
@@ -889,6 +885,193 @@ SHZ_INLINE void shz_xmtrx_rotate_dir_u16(uint16_t radians16, float x, float y, f
 
 //!@}
 
+/*! \name  Fused
+    \brief Translation, rotation and scale applied to or initialized into XMTRX as one transform.
+    @{
+*/
+
+/*! Applies translation, XYZ rotation and scale to the current XMTRX in one transform.
+
+    Post-multiplies XMTRX by `T(pos) * Rx(x) * Ry(y) * Rz(z) * S(scale)` as a single,
+    combined transform, which is more efficient than applying the transforms individually.
+
+    \param pos          Translation in the local coordinate system.
+    \param xRadians     Rotation about X, in radians.
+    \param yRadians     Rotation about Y, in radians.
+    \param zRadians     Rotation about Z, in radians.
+    \param scale        Scale along the local X, Y and Z axes.
+
+    \sa shz_xmtrx_trs_xyz_u16(), shz_xmtrx_translate(), shz_xmtrx_rotate_xyz(), shz_xmtrx_scale()
+*/
+SHZ_INLINE void shz_xmtrx_trs_xyz(const shz_vec3_t* pos, float xRadians, float yRadians, float zRadians, const shz_vec3_t* scale) SHZ_NOEXCEPT;
+
+//! Applies translation, ZYX rotation in radians and scale as in shz_xmtrx_trs_xyz().
+SHZ_INLINE void shz_xmtrx_trs_zyx(const shz_vec3_t* pos, float zRadians, float yRadians, float xRadians, const shz_vec3_t* scale) SHZ_NOEXCEPT;
+
+//! Applies translation, ZXY rotation in radians and scale as in shz_xmtrx_trs_xyz().
+SHZ_INLINE void shz_xmtrx_trs_zxy(const shz_vec3_t* pos, float zRadians, float xRadians, float yRadians, const shz_vec3_t* scale) SHZ_NOEXCEPT;
+
+//! Applies translation, YXZ rotation in radians and scale as in shz_xmtrx_trs_xyz().
+SHZ_INLINE void shz_xmtrx_trs_yxz(const shz_vec3_t* pos, float yRadians, float xRadians, float zRadians, const shz_vec3_t* scale) SHZ_NOEXCEPT;
+
+//! Applies translation, YZX rotation in radians and scale as in shz_xmtrx_trs_xyz().
+SHZ_INLINE void shz_xmtrx_trs_yzx(const shz_vec3_t* pos, float yRadians, float zRadians, float xRadians, const shz_vec3_t* scale) SHZ_NOEXCEPT;
+
+//! Equivalent to shz_xmtrx_trs_xyz(), with 16-bit binary angles (65536 per turn).
+SHZ_INLINE void shz_xmtrx_trs_xyz_u16(const shz_vec3_t* pos, uint16_t xAngle, uint16_t yAngle, uint16_t zAngle, const shz_vec3_t* scale) SHZ_NOEXCEPT;
+
+//! Equivalent to shz_xmtrx_trs_zyx(), with 16-bit binary angles (65536 per turn).
+SHZ_INLINE void shz_xmtrx_trs_zyx_u16(const shz_vec3_t* pos, uint16_t zAngle, uint16_t yAngle, uint16_t xAngle, const shz_vec3_t* scale) SHZ_NOEXCEPT;
+
+//! Equivalent to shz_xmtrx_trs_zxy(), with 16-bit binary angles (65536 per turn).
+SHZ_INLINE void shz_xmtrx_trs_zxy_u16(const shz_vec3_t* pos, uint16_t zAngle, uint16_t xAngle, uint16_t yAngle, const shz_vec3_t* scale) SHZ_NOEXCEPT;
+
+//! Equivalent to shz_xmtrx_trs_yxz(), with 16-bit binary angles (65536 per turn).
+SHZ_INLINE void shz_xmtrx_trs_yxz_u16(const shz_vec3_t* pos, uint16_t yAngle, uint16_t xAngle, uint16_t zAngle, const shz_vec3_t* scale) SHZ_NOEXCEPT;
+
+//! Equivalent to shz_xmtrx_trs_yzx(), with 16-bit binary angles (65536 per turn).
+SHZ_INLINE void shz_xmtrx_trs_yzx_u16(const shz_vec3_t* pos, uint16_t yAngle, uint16_t zAngle, uint16_t xAngle, const shz_vec3_t* scale) SHZ_NOEXCEPT;
+
+/*! Applies translation, angle-axis rotation and scale to the current XMTRX in one transform.
+
+    Post-multiplies XMTRX by `T(pos) * R(radians, axis) * S(scale)`.
+    On SH4 the four columns are transformed together with a single bank swap.
+    Scaling the rotation columns before multiplication can change the last few
+    bits compared with separate translate, rotate and scale calls.
+
+    The axis does not need to be normalized.
+
+    \param pos      Translation in the local coordinate system.
+    \param radians  Angle of rotation, in radians.
+    \param axis     Axis of rotation.
+    \param scale    Scale along the local X, Y and Z axes.
+
+    \sa shz_xmtrx_trs_dir(), shz_xmtrx_trs_quat(), shz_xmtrx_trs_xyz(), shz_xmtrx_translate(), shz_xmtrx_rotate(), shz_xmtrx_scale()
+*/
+SHZ_INLINE void shz_xmtrx_trs(const shz_vec3_t* pos, float radians, shz_vec3_t axis, const shz_vec3_t* scale) SHZ_NOEXCEPT;
+
+/*! Equivalent to shz_xmtrx_trs(), with a prenormalized axis.
+
+    \warning
+    \p dir must be normalized.
+
+    \param pos      Translation in the local coordinate system.
+    \param radians  Angle of rotation, in radians.
+    \param dir      Normalized axis of rotation.
+    \param scale    Scale along the local X, Y and Z axes.
+
+    \sa shz_xmtrx_trs(), shz_xmtrx_rotate_dir()
+*/
+SHZ_INLINE void shz_xmtrx_trs_dir(const shz_vec3_t* pos, float radians, shz_vec3_t dir, const shz_vec3_t* scale) SHZ_NOEXCEPT;
+
+/*! Applies translation, quaternion rotation and scale to the current XMTRX in one transform.
+
+    Post-multiplies XMTRX by `T(pos) * R(quat) * S(scale)`.
+    On SH4 the four columns are transformed together with a single bank swap.
+    Scaling the rotation columns before multiplication can change the last few
+    bits compared with separate translate, rotate and scale calls.
+
+    \warning
+    \p quat must be normalized.
+
+    \param pos      Translation in the local coordinate system.
+    \param quat     Unit quaternion rotation.
+    \param scale    Scale along the local X, Y and Z axes.
+
+    \sa shz_xmtrx_trs(), shz_xmtrx_trs_xyz(), shz_xmtrx_translate(), shz_xmtrx_rotate_quat(), shz_xmtrx_scale()
+*/
+SHZ_INLINE void shz_xmtrx_trs_quat(const shz_vec3_t* pos, shz_quat_t quat, const shz_vec3_t* scale) SHZ_NOEXCEPT;
+
+/*! Initializes XMTRX to a translation, XYZ rotation and scale in one transform.
+
+    Sets XMTRX to `T(pos) * Rx(x) * Ry(y) * Rz(z) * S(scale)`, discarding its previous contents.
+    This is the initializing form of shz_xmtrx_trs_xyz().
+
+    \param pos          Translation.
+    \param xRadians     Rotation about X, in radians.
+    \param yRadians     Rotation about Y, in radians.
+    \param zRadians     Rotation about Z, in radians.
+    \param scale        Scale along the X, Y and Z axes.
+
+    \sa shz_xmtrx_trs_xyz(), shz_xmtrx_init_trs_xyz_u16(), shz_xmtrx_init_rotation_xyz(), shz_xmtrx_init_translation()
+*/
+SHZ_INLINE void shz_xmtrx_init_trs_xyz(const shz_vec3_t* pos, float xRadians, float yRadians, float zRadians, const shz_vec3_t* scale) SHZ_NOEXCEPT;
+
+//! Initializes XMTRX to a translation, ZYX rotation in radians and scale as in shz_xmtrx_init_trs_xyz().
+SHZ_INLINE void shz_xmtrx_init_trs_zyx(const shz_vec3_t* pos, float zRadians, float yRadians, float xRadians, const shz_vec3_t* scale) SHZ_NOEXCEPT;
+
+//! Initializes XMTRX to a translation, ZXY rotation in radians and scale as in shz_xmtrx_init_trs_xyz().
+SHZ_INLINE void shz_xmtrx_init_trs_zxy(const shz_vec3_t* pos, float zRadians, float xRadians, float yRadians, const shz_vec3_t* scale) SHZ_NOEXCEPT;
+
+//! Initializes XMTRX to a translation, YXZ rotation in radians and scale as in shz_xmtrx_init_trs_xyz().
+SHZ_INLINE void shz_xmtrx_init_trs_yxz(const shz_vec3_t* pos, float yRadians, float xRadians, float zRadians, const shz_vec3_t* scale) SHZ_NOEXCEPT;
+
+//! Initializes XMTRX to a translation, YZX rotation in radians and scale as in shz_xmtrx_init_trs_xyz().
+SHZ_INLINE void shz_xmtrx_init_trs_yzx(const shz_vec3_t* pos, float yRadians, float zRadians, float xRadians, const shz_vec3_t* scale) SHZ_NOEXCEPT;
+
+//! Equivalent to shz_xmtrx_init_trs_xyz(), with 16-bit binary angles (65536 per turn).
+SHZ_INLINE void shz_xmtrx_init_trs_xyz_u16(const shz_vec3_t* pos, uint16_t xAngle, uint16_t yAngle, uint16_t zAngle, const shz_vec3_t* scale) SHZ_NOEXCEPT;
+
+//! Equivalent to shz_xmtrx_init_trs_zyx(), with 16-bit binary angles (65536 per turn).
+SHZ_INLINE void shz_xmtrx_init_trs_zyx_u16(const shz_vec3_t* pos, uint16_t zAngle, uint16_t yAngle, uint16_t xAngle, const shz_vec3_t* scale) SHZ_NOEXCEPT;
+
+//! Equivalent to shz_xmtrx_init_trs_zxy(), with 16-bit binary angles (65536 per turn).
+SHZ_INLINE void shz_xmtrx_init_trs_zxy_u16(const shz_vec3_t* pos, uint16_t zAngle, uint16_t xAngle, uint16_t yAngle, const shz_vec3_t* scale) SHZ_NOEXCEPT;
+
+//! Equivalent to shz_xmtrx_init_trs_yxz(), with 16-bit binary angles (65536 per turn).
+SHZ_INLINE void shz_xmtrx_init_trs_yxz_u16(const shz_vec3_t* pos, uint16_t yAngle, uint16_t xAngle, uint16_t zAngle, const shz_vec3_t* scale) SHZ_NOEXCEPT;
+
+//! Equivalent to shz_xmtrx_init_trs_yzx(), with 16-bit binary angles (65536 per turn).
+SHZ_INLINE void shz_xmtrx_init_trs_yzx_u16(const shz_vec3_t* pos, uint16_t yAngle, uint16_t zAngle, uint16_t xAngle, const shz_vec3_t* scale) SHZ_NOEXCEPT;
+
+/*! Initializes XMTRX to a translation, angle-axis rotation and scale in one transform.
+
+    Sets XMTRX to `T(pos) * R(radians, axis) * S(scale)`, discarding its previous contents.
+    This is the initializing form of shz_xmtrx_trs().
+
+    The axis does not need to be normalized.
+
+    \param pos      Translation.
+    \param radians  Angle of rotation, in radians.
+    \param axis     Axis of rotation.
+    \param scale    Scale along the X, Y and Z axes.
+
+    \sa shz_xmtrx_trs(), shz_xmtrx_init_trs_dir(), shz_xmtrx_init_rotation(), shz_xmtrx_init_translation()
+*/
+SHZ_INLINE void shz_xmtrx_init_trs(const shz_vec3_t* pos, float radians, shz_vec3_t axis, const shz_vec3_t* scale) SHZ_NOEXCEPT;
+
+/*! Equivalent to shz_xmtrx_init_trs(), with a prenormalized axis.
+
+    \warning
+    \p dir must be normalized.
+
+    \param pos      Translation.
+    \param radians  Angle of rotation, in radians.
+    \param dir      Normalized axis of rotation.
+    \param scale    Scale along the X, Y and Z axes.
+
+    \sa shz_xmtrx_init_trs(), shz_xmtrx_trs_dir(), shz_xmtrx_init_rotation_dir()
+*/
+SHZ_INLINE void shz_xmtrx_init_trs_dir(const shz_vec3_t* pos, float radians, shz_vec3_t dir, const shz_vec3_t* scale) SHZ_NOEXCEPT;
+
+/*! Initializes XMTRX to a translation, quaternion rotation and scale in one transform.
+
+    Sets XMTRX to `T(pos) * R(quat) * S(scale)`, discarding its previous contents.
+    This is the initializing form of shz_xmtrx_trs_quat().
+
+    \warning
+    \p quat must be normalized.
+
+    \param pos      Translation.
+    \param quat     Unit quaternion rotation.
+    \param scale    Scale along the X, Y and Z axes.
+
+    \sa shz_xmtrx_trs_quat(), shz_xmtrx_init_rotation_quat(), shz_xmtrx_init_translation()
+*/
+SHZ_INLINE void shz_xmtrx_init_trs_quat(const shz_vec3_t* pos, shz_quat_t quat, const shz_vec3_t* scale) SHZ_NOEXCEPT;
+
+//! @}
+
 /*! \name  Reverse GL Transformations
     \brief Pre-multiplication variants of OpenGL-style 4x4 matrix transforms.
     @{
@@ -1049,6 +1232,50 @@ SHZ_INLINE void shz_xmtrx_load_apply_store_3x4(shz_mat3x4_t* out,
 SHZ_INLINE void shz_xmtrx_load_apply_store_3x3(shz_mat3x3_t* out,
                                                const shz_mat3x3_t* matrix1,
                                                const shz_mat3x3_t* matrix2) SHZ_NOEXCEPT;
+
+//! @}
+
+/*! \name  Hamilton Products
+    \brief Hamilton products against a quaternion held within XMTRX.
+
+    XMTRX holds the 4x4 left-multiplication matrix of a quaternion \p q, so
+    that transforming a quaternion \p p against it yields the Hamilton product
+    `q * p`. Repeated transforms reuse the same \p q.
+
+    @{
+*/
+
+/*! Loads XMTRX with the left-multiplication matrix of \p q.
+
+    \sa shz_xmtrx_transform_quat(), shz_xmtrx_load_apply_store_quat()
+*/
+SHZ_INLINE void shz_xmtrx_load_quat(const shz_quat_t* q) SHZ_NOEXCEPT;
+
+/*! Returns the Hamilton product of the quaternion held within XMTRX and \p p.
+
+    XMTRX is left unmodified.
+
+    \sa shz_xmtrx_load_quat(), shz_quat_mult()
+*/
+SHZ_INLINE shz_quat_t shz_xmtrx_transform_quat(shz_quat_t p) SHZ_NOEXCEPT;
+
+/*! Stores the Hamilton product `q * p` into \p o.
+
+    This is the fastest way to multiply two quaternions, provided clobbering
+    XMTRX is acceptable.
+
+    This operation is equivalent to:
+        shz_xmtrx_load_quat(q);
+        *o = shz_xmtrx_transform_quat(*p);
+
+    \note
+    XMTRX is left holding the left-multiplication matrix of \p q.
+
+    \sa shz_xmtrx_load_quat(), shz_xmtrx_transform_quat(), shz_quat_mult()
+*/
+SHZ_INLINE void shz_xmtrx_load_apply_store_quat(      shz_quat_t* o,
+                                                const shz_quat_t* q,
+                                                const shz_quat_t* p) SHZ_NOEXCEPT;
 
 //! @}
 
@@ -1219,8 +1446,15 @@ SHZ_INLINE void shz_xmtrx_negate(void) SHZ_NOEXCEPT;
 //! Takes the absolute value of each element held within XMTRX.
 SHZ_INLINE void shz_xmtrx_abs(void) SHZ_NOEXCEPT;
 
-//! Constructs a quaternion from the 3D rotation matrix within XMTRX.
-SHZ_INLINE shz_quat_t shz_xmtrx_to_quat(void) SHZ_NOEXCEPT;
+/*! Extracts the rotational component of XMTRX as a quaternion.
+
+    XMTRX is left unmodified.
+
+    \warning The upper 3x3 must be a pure rotation, without scaling, shearing, or reflection.
+
+    \sa shz_mat4x4_get_rotation_quat()
+*/
+SHZ_INLINE shz_quat_t shz_xmtrx_get_rotation_quat(void) SHZ_NOEXCEPT;
 
 /*! Extracts the angle-axis rotational component from XMTRX.
 
@@ -1230,6 +1464,91 @@ SHZ_INLINE shz_quat_t shz_xmtrx_to_quat(void) SHZ_NOEXCEPT;
     \sa shz_mat4x4_get_rotation()
 */
 SHZ_INLINE void shz_xmtrx_get_rotation(float* radians, shz_vec3_t* axis) SHZ_NOEXCEPT;
+
+/*! Extracts the Tait-Bryan X-Y-Z angles, in radians, from the rotation held within XMTRX.
+
+    This is the inverse of shz_xmtrx_init_rotation_xyz(): each component of the returned vector holds the angle about that axis,
+    so passing them back as `shz_xmtrx_init_rotation_xyz(angles.x, angles.y, angles.z)` reproduces the rotation.
+
+    The Y angle is returned within [-pi/2, pi/2], and the other two within [-pi, pi].
+    At gimbal lock, where the Y angle is +/-pi/2, the Z angle is returned as 0
+    and the full remaining rotation is assigned to the X axis.
+
+    XMTRX is left unmodified.
+
+    \warning The upper 3x3 must be a pure rotation, without scaling, shearing, or reflection.
+
+    \sa shz_mat4x4_get_rotation_xyz(), shz_xmtrx_init_rotation_xyz()
+*/
+SHZ_INLINE shz_vec3_t shz_xmtrx_get_rotation_xyz(void) SHZ_NOEXCEPT;
+
+/*! Extracts the Tait-Bryan Z-Y-X angles, in radians, from the rotation held within XMTRX.
+
+    This is the inverse of shz_xmtrx_init_rotation_zyx(): each component of the returned vector holds the angle about that axis,
+    so passing them back as `shz_xmtrx_init_rotation_zyx(angles.z, angles.y, angles.x)` reproduces the rotation.
+
+    The Y angle is returned within [-pi/2, pi/2], and the other two within [-pi, pi].
+    At gimbal lock, where the Y angle is +/-pi/2, the X angle is returned as 0
+    and the full remaining rotation is assigned to the Z axis.
+
+    XMTRX is left unmodified.
+
+    \warning The upper 3x3 must be a pure rotation, without scaling, shearing, or reflection.
+
+    \sa shz_mat4x4_get_rotation_zyx(), shz_xmtrx_init_rotation_zyx()
+*/
+SHZ_INLINE shz_vec3_t shz_xmtrx_get_rotation_zyx(void) SHZ_NOEXCEPT;
+
+/*! Extracts the Tait-Bryan Z-X-Y angles, in radians, from the rotation held within XMTRX.
+
+    This is the inverse of shz_xmtrx_init_rotation_zxy(): each component of the returned vector holds the angle about that axis,
+    so passing them back as `shz_xmtrx_init_rotation_zxy(angles.z, angles.x, angles.y)` reproduces the rotation.
+
+    The X angle is returned within [-pi/2, pi/2], and the other two within [-pi, pi].
+    At gimbal lock, where the X angle is +/-pi/2, the Y angle is returned as 0
+    and the full remaining rotation is assigned to the Z axis.
+
+    XMTRX is left unmodified.
+
+    \warning The upper 3x3 must be a pure rotation, without scaling, shearing, or reflection.
+
+    \sa shz_mat4x4_get_rotation_zxy(), shz_xmtrx_init_rotation_zxy()
+*/
+SHZ_INLINE shz_vec3_t shz_xmtrx_get_rotation_zxy(void) SHZ_NOEXCEPT;
+
+/*! Extracts the Tait-Bryan Y-X-Z angles, in radians, from the rotation held within XMTRX.
+
+    This is the inverse of shz_xmtrx_init_rotation_yxz(): each component of the returned vector holds the angle about that axis,
+    so passing them back as `shz_xmtrx_init_rotation_yxz(angles.y, angles.x, angles.z)` reproduces the rotation.
+
+    The X angle is returned within [-pi/2, pi/2], and the other two within [-pi, pi].
+    At gimbal lock, where the X angle is +/-pi/2, the Z angle is returned as 0
+    and the full remaining rotation is assigned to the Y axis.
+
+    XMTRX is left unmodified.
+
+    \warning The upper 3x3 must be a pure rotation, without scaling, shearing, or reflection.
+
+    \sa shz_mat4x4_get_rotation_yxz(), shz_xmtrx_init_rotation_yxz()
+*/
+SHZ_INLINE shz_vec3_t shz_xmtrx_get_rotation_yxz(void) SHZ_NOEXCEPT;
+
+/*! Extracts the Tait-Bryan Y-Z-X angles, in radians, from the rotation held within XMTRX.
+
+    This is the inverse of shz_xmtrx_init_rotation_yzx(): each component of the returned vector holds the angle about that axis,
+    so passing them back as `shz_xmtrx_init_rotation_yzx(angles.y, angles.z, angles.x)` reproduces the rotation.
+
+    The Z angle is returned within [-pi/2, pi/2], and the other two within [-pi, pi].
+    At gimbal lock, where the Z angle is +/-pi/2, the X angle is returned as 0
+    and the full remaining rotation is assigned to the Y axis.
+
+    XMTRX is left unmodified.
+
+    \warning The upper 3x3 must be a pure rotation, without scaling, shearing, or reflection.
+
+    \sa shz_mat4x4_get_rotation_yzx(), shz_xmtrx_init_rotation_yzx()
+*/
+SHZ_INLINE shz_vec3_t shz_xmtrx_get_rotation_yzx(void) SHZ_NOEXCEPT;
 
 //! Returns the determinant of XMTRX.
 SHZ_INLINE float shz_xmtrx_determinant(void) SHZ_NOEXCEPT;
@@ -1540,6 +1859,16 @@ SHZ_INLINE void shz_xmtrx_apply_permutation_wzyx(void) SHZ_NOEXCEPT;
 */
 SHZ_DEPRECATED("Renamed to shz_xmtrx_blend_4x4().")
 SHZ_INLINE void shz_xmtrx_blend(const shz_mat4x4_t* matrix, float weight) SHZ_NOEXCEPT;
+
+/*! Deprecated way to extract the rotation of XMTRX as a quaternion.
+
+    \deprecated
+    This routine has been renamed to shz_xmtrx_get_rotation_quat(), which it now forwards to.
+
+    \sa shz_xmtrx_get_rotation_quat()
+*/
+SHZ_DEPRECATED("Renamed to shz_xmtrx_get_rotation_quat().")
+SHZ_INLINE shz_quat_t shz_xmtrx_to_quat(void) SHZ_NOEXCEPT;
 
 //! @}
 

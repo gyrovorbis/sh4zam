@@ -20,6 +20,8 @@
 #ifndef SHZ_MATRIX_HPP
 #define SHZ_MATRIX_HPP
 
+#include <algorithm>
+
 #include "shz_matrix.h"
 #include "shz_vector.hpp"
 #include "shz_quat.hpp"
@@ -59,7 +61,7 @@ namespace shz {
 
         //! Returns an iterator to the end of the matrix -- For STL support.
         SHZ_FORCE_INLINE auto end(this auto&& self) noexcept {
-            return &self[Rows * Cols];
+            return self.elem + Rows * Cols;
         }
 
         //! Overloaded space-ship operator, for generic lexicographical comparison of matrices.
@@ -391,6 +393,36 @@ namespace shz {
             std::pair<float, vec3> aa;
             shz_mat4x4_get_rotation(this, &std::get<0>(aa), &std::get<1>(aa));
             return aa;
+        }
+
+        //! C++ wrapper for shz_mat4x4_get_rotation_quat().
+        SHZ_FORCE_INLINE quat get_rotation_quat() const noexcept {
+            return shz_mat4x4_get_rotation_quat(this);
+        }
+
+        //! C++ wrapper for shz_mat4x4_get_rotation_xyz().
+        SHZ_FORCE_INLINE vec3 get_rotation_xyz() const noexcept {
+            return shz_mat4x4_get_rotation_xyz(this);
+        }
+
+        //! C++ wrapper for shz_mat4x4_get_rotation_zyx().
+        SHZ_FORCE_INLINE vec3 get_rotation_zyx() const noexcept {
+            return shz_mat4x4_get_rotation_zyx(this);
+        }
+
+        //! C++ wrapper for shz_mat4x4_get_rotation_zxy().
+        SHZ_FORCE_INLINE vec3 get_rotation_zxy() const noexcept {
+            return shz_mat4x4_get_rotation_zxy(this);
+        }
+
+        //! C++ wrapper for shz_mat4x4_get_rotation_yxz().
+        SHZ_FORCE_INLINE vec3 get_rotation_yxz() const noexcept {
+            return shz_mat4x4_get_rotation_yxz(this);
+        }
+
+        //! C++ wrapper for shz_mat4x4_get_rotation_yzx().
+        SHZ_FORCE_INLINE vec3 get_rotation_yzx() const noexcept {
+            return shz_mat4x4_get_rotation_yzx(this);
         }
 
         //! @}
@@ -868,10 +900,6 @@ namespace shz {
             shz_mat4x4_swap(&matA, &matB);
         }
 
-        SHZ_FORCE_INLINE quat to_quat() const noexcept {
-            return shz_mat4x4_to_quat(this);
-        }
-
         SHZ_FORCE_INLINE float determinant() const noexcept {
             return shz_mat4x4_determinant(this);
         }
@@ -922,6 +950,12 @@ namespace shz {
         SHZ_DEPRECATED("Operation is always safe now. Use default version.")
         SHZ_FORCE_INLINE void init_identity_safe() noexcept {
             shz_mat4x4_init_identity(this);
+        }
+
+        //! Deprecated C++ wrapper around shz_mat4x4_to_quat(). Renamed to get_rotation_quat().
+        SHZ_DEPRECATED("Renamed to shz::mat4x4::get_rotation_quat().")
+        SHZ_FORCE_INLINE quat to_quat() const noexcept {
+            return get_rotation_quat();
         }
 
         //! Deprecated C++ wrapper around shz_mat4x4_apply_scale(). Renamed to scale_3x3().

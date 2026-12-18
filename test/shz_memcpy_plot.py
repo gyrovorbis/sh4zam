@@ -108,7 +108,9 @@ cmap = LinearSegmentedColormap.from_list("div", ["#7a1c24", "#c93945", "#efefef"
 
 def heatmaps(ref, path, kind="runtime", data=large, sizes=None):
     sizes = sizes or [256, 1024, int(large.bytes.max())]
-    fig, axes = plt.subplots(2, 3, figsize=(15, 9.5), constrained_layout=True)
+    wide = len(sizes) > 3
+    fig, axes = plt.subplots(2, len(sizes), figsize=(3.4 * len(sizes), 7.4) if wide else (15, 9.5),
+                             constrained_layout=True, squeeze=False)
     rt = data[data.size_args == kind]
     piv = {}
     for metric in ["uncached", "cached"]:
@@ -126,7 +128,7 @@ def heatmaps(ref, path, kind="runtime", data=large, sizes=None):
             for i in range(len(ALIGNS)):
                 for j in range(len(ALIGNS)):
                     v = p.values[i, j]
-                    ax.text(j, i, f"{v:.2f}×", ha="center", va="center", fontsize=8,
+                    ax.text(j, i, f"{v:.2f}×", ha="center", va="center", fontsize=6 if wide else 8,
                             color="white" if abs(np.log2(v)) > lim * 0.6 else INK)
             ax.set_xticks(range(len(ALIGNS)), ALIGNS)
             ax.set_yticks(range(len(ALIGNS)), ALIGNS)
@@ -157,6 +159,15 @@ if len(smallalign):
         heatmaps("memcpy_fast", f"{out}/memcpy_small_alignment_vs_memcpy_fast.png", "runtime", smallalign, ssizes)
         heatmaps("memcpy_fast", f"{out}/memcpy_small_alignment_vs_memcpy_fast_const.png", "const", smallalign, ssizes)
 
+midalign = df[df.workload == "midalign"]
+if len(midalign):
+    msizes = sorted(int(b) for b in midalign.bytes.unique())
+    heatmaps("memcpy", f"{out}/memcpy_mid_alignment_vs_memcpy.png", "runtime", midalign, msizes)
+    heatmaps("memcpy", f"{out}/memcpy_mid_alignment_vs_memcpy_const.png", "const", midalign, msizes)
+    if (midalign.function == "memcpy_fast").any():
+        heatmaps("memcpy_fast", f"{out}/memcpy_mid_alignment_vs_memcpy_fast.png", "runtime", midalign, msizes)
+        heatmaps("memcpy_fast", f"{out}/memcpy_mid_alignment_vs_memcpy_fast_const.png", "const", midalign, msizes)
+
 print("done")
 
 typed = df[df.workload.str.startswith("typed")]
@@ -183,4 +194,59 @@ if not typed.empty:
     axes[0][0].legend(frameon=False, loc="upper left")
     fig.suptitle("memcpy with typed pointers, constant sizes 1–32 bytes (Dreamcast, cycles)", x=0.01, ha="left", fontsize=14, color=INK)
     fig.savefig(f"{out}/memcpy_typed.png", dpi=130)
+    plt.close(fig)
+
+lz = df[df.workload == "lz4"]
+if not lz.empty:
+    fns = [f for f in SERIES if (lz.function == f).any()]
+    ops = ["compress", "decompress"]
+    fig, axes = plt.subplots(1, 2, figsize=(14, 5.5), constrained_layout=True)
+    w = 0.8 / len(fns)
+    for c, metric in enumerate(["uncached", "cached"]):
+        ax = axes[c]
+        for i, fn in enumerate(fns):
+            for j, op in enumerate(ops):
+                v = lz[(lz.function == fn) & (lz.size_args == op)][metric]
+                if v.empty:
+                    continue
+                v = float(v.iloc[0])
+                ref = float(lz[(lz.function == "memcpy") & (lz.size_args == op)][metric].iloc[0])
+                x = j + (i - (len(fns) - 1) / 2) * w
+                ax.bar(x, v, w * 0.92, color=SERIES[fn], label=fn if j == 0 else None)
+                ax.text(x, v, f"{v / 1000:.0f}k\n{ref / v:.2f}×", ha="center", va="bottom", fontsize=8, color=INK)
+        ax.set_xticks(range(len(ops)), ops)
+        ax.set_ylabel("cycles")
+        ax.set_ylim(top=ax.get_ylim()[1] * 1.12)
+        ax.grid(axis="x", visible=False)
+        ax.set_title(f"{metric} (label: cycles, speedup vs memcpy)", loc="left", color=INK, fontsize=11)
+    axes[0].legend(frameon=False, loc="upper right")
+    fig.suptitle(f"LZ4 with each memcpy as LZ4_memcpy, {int(lz.bytes.iloc[0]) // 1024} KiB generated text (Dreamcast, cycles)",
+                 x=0.01, ha="left", fontsize=14, color=INK)
+    fig.savefig(f"{out}/memcpy_lz4.png", dpi=130)
+    plt.close(fig)
+
+a8 = df[df.workload == "typed_a8"]
+if not a8.empty:
+    u8 = df[df.workload == "typed_u32_8"]
+    fig, axes = plt.subplots(1, 2, figsize=(14, 5.5), constrained_layout=True)
+    for c, metric in enumerate(["uncached", "cached"]):
+        ax = axes[c]
+        series = [("shz_memcpy, alignas(8)", a8[a8.function == "shz_memcpy"], SERIES["shz_memcpy"], "-"),
+                  ("shz_memcpy, uint32_t*", u8[u8.function == "shz_memcpy"], INK2, "--"),
+                  ("memcpy_fast", a8[a8.function == "memcpy_fast"], SERIES["memcpy_fast"], "-"),
+                  ("memcpy", a8[a8.function == "memcpy"], SERIES["memcpy"], "-")]
+        for name, s, color, ls in series:
+            if s.empty:
+                continue
+            s = s.sort_values("bytes")
+            ax.plot(s.bytes, s[metric], color=color, linestyle=ls, linewidth=2, marker="o", markersize=4, label=name)
+            ax.annotate(name, (s.bytes.iloc[-1], s[metric].iloc[-1]), xytext=(6, 0),
+                        textcoords="offset points", va="center", fontsize=9, color=INK)
+        ax.set_title(f"const size · {metric}", loc="left", color=INK, fontsize=11)
+        ax.set_xlabel("bytes"); ax.set_ylabel("cycles"); ax.set_ylim(bottom=0); ax.margins(x=0.25)
+        ax.set_xticks(sorted(a8.bytes.unique()))
+    axes[0].legend(frameon=False, loc="upper left")
+    fig.suptitle("memcpy with 8-byte aligned typed pointers, constant sizes 8–64 bytes (Dreamcast, cycles)",
+                 x=0.01, ha="left", fontsize=14, color=INK)
+    fig.savefig(f"{out}/memcpy_typed_a8.png", dpi=130)
     plt.close(fig)

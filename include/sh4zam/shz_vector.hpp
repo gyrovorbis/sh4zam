@@ -27,6 +27,7 @@
 #include "shz_trig.hpp"
 
 #ifdef SHZ_CPP20
+#   include <algorithm>
 #   include <compare>
 #endif
 
@@ -112,18 +113,21 @@ struct vecN: C {
 #ifdef SHZ_CPP23
     //! Overloaded subscript operator -- allows for indexing vectors like an array.
     SHZ_FORCE_INLINE auto& operator[](this auto&& self, size_t index) noexcept {
-        using Elem = std::conditional_t<std::is_const_v<std::remove_reference_t<decltype(self)>>, const float, float>;
-        return reinterpret_cast<Elem*>(&self.e)[index];
+        return self.vecN::begin()[index];
     }
 
     //! Returns an iterator to the beginning of the vector -- For STL support.
     SHZ_FORCE_INLINE auto begin(this auto&& self) noexcept {
-        return &self[0];
+        // Deduce the element type from the C base since a derived class can hide x or e.
+        using Elem = std::remove_reference_t<decltype((self.C::e[0]))>;
+        // View vec4's SIMD storage as floats while preserving const and volatile.
+        return reinterpret_cast<Elem*>(&self.C::e);
     }
 
     //! Returns an iterator to the end of the vector -- For STL support.
     SHZ_FORCE_INLINE auto end(this auto&& self) noexcept {
-        return &self[Rows];
+        // Use the same base iterator as operator[] even if a derived class hides begin().
+        return self.vecN::begin() + Rows;
     }
 
     //! Overloaded space-ship operator, for generic lexicographical comparison of vectors.
@@ -131,10 +135,14 @@ struct vecN: C {
         return std::lexicographical_compare_three_way(lhs.begin(), lhs.end(), rhs.begin(), rhs.end());
     }
 
-    //! Generic overloaded operator for assigning a generic "this" type to volatile reference to base C type.
+    //! Assigns a C vector to a mutable or volatile vector.
     template<typename T>
+        requires (!std::is_const_v<std::remove_reference_t<T>>)
     SHZ_FORCE_INLINE auto&& operator=(this T&& self, CType other) noexcept {
-        const_cast<std::remove_cvref_t<T>&>(self) = CppType(other);
+        // Copy in storage order. A derived operator[] can reorder the components.
+        auto* dst = self.vecN::begin();
+        for(size_t i = 0; i < Rows; ++i)
+            dst[i] = other.e[i];
         return std::forward<T>(self);
     }
 #endif

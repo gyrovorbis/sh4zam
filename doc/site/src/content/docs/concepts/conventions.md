@@ -54,6 +54,8 @@ Every API takes and returns `float`. Use the `f` suffix on literals (`1.0f`, not
 
 `shz_equalf()` checks for equality based on either the absolute or the relative tolerance, using `SHZ_FLT_EPSILON`; `shz_equalf_abs()` and `shz_equalf_rel()` apply just one of the two. Vector, quaternion and matrix `equal` routines follow the same idea. In C++, `shz::fipr_max_error` is the tolerance constant for results that went through `FIPR`; upstream marks its current value (`0.1f`) as not accurate yet.
 
+`shz_isnanf()`, `shz_isinff()`, `shz_isfinitef()` and `shz_fpclassifyf()` replace the `<math.h>` classification macros. Like those macros, they are subject to `-ffast-math`: with `-ffinite-math-only` the compiler assumes NaN and infinity never occur and may fold the checks to constants. On SH4, KallistiOS runs the FPU with denormals flushed to zero, so `shz_fpclassifyf()` reports a subnormal as `FP_ZERO`.
+
 ## Related
 
 - [Types and Memory Layout](/concepts/types-and-layout/)

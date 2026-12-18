@@ -19,6 +19,7 @@
 #include "shz_cdefs_sh4.inl.h"
 
 SHZ_FORCE_INLINE shz_vec3_t shz_mat4x4_transform_vec3_sh4(const shz_mat4x4_t* mat, shz_vec3_t v) SHZ_NOEXCEPT {
+    SHZ_ASSERT_FPSCR_PR_(0);
     register float vx asm("fr4") = v.x;
     register float vy asm("fr5") = v.y;
     register float vz asm("fr6") = v.z;
@@ -63,6 +64,7 @@ SHZ_FORCE_INLINE shz_vec3_t shz_mat4x4_transform_vec3_sh4(const shz_mat4x4_t* ma
 }
 
 SHZ_FORCE_INLINE shz_vec4_t shz_mat4x4_transform_vec4_sh4(const shz_mat4x4_t* mat, shz_vec4_t in) SHZ_NOEXCEPT {
+    SHZ_ASSERT_FPSCR_PR_(0);
     register float vx asm("fr4") = in.x;
     register float vy asm("fr5") = in.y;
     register float vz asm("fr6") = in.z;
@@ -116,6 +118,7 @@ SHZ_FORCE_INLINE shz_vec4_t shz_mat4x4_transform_vec4_sh4(const shz_mat4x4_t* ma
 }
 
 SHZ_FORCE_INLINE shz_vec4_t shz_mat4x4_transform_vec4_transpose_sh4(const shz_mat4x4_t* mat, shz_vec4_t in) SHZ_NOEXCEPT {
+    SHZ_ASSERT_FPSCR_PR_(0);
     register float vx asm("fr4") = in.x;
     register float vy asm("fr5") = in.y;
     register float vz asm("fr6") = in.z;
@@ -163,6 +166,7 @@ SHZ_FORCE_INLINE shz_vec4_t shz_mat4x4_transform_vec4_transpose_sh4(const shz_ma
 }
 
 SHZ_FORCE_INLINE shz_vec3_t shz_mat4x4_transform_vec3_transpose_sh4(const shz_mat4x4_t* m, shz_vec3_t v) SHZ_NOEXCEPT {
+    SHZ_ASSERT_FPSCR_PR_(0);
     register float vx asm("fr4") = v.x;
     register float vy asm("fr5") = v.y;
     register float vz asm("fr6") = v.z;
@@ -203,6 +207,7 @@ SHZ_FORCE_INLINE shz_vec3_t shz_mat4x4_transform_vec3_transpose_sh4(const shz_ma
 }
 
 SHZ_INLINE void shz_mat4x4_copy_sh4(shz_mat4x4_t* dst, const shz_mat4x4_t* src) SHZ_NOEXCEPT {
+    SHZ_ASSERT_FPSCR_PR_(0);
     SHZ_ASSERT_FPSCR_SZ_(0);
     asm(R"(
         fschg
@@ -240,6 +245,7 @@ SHZ_INLINE void shz_mat4x4_copy_sh4(shz_mat4x4_t* dst, const shz_mat4x4_t* src) 
 }
 
 SHZ_INLINE void shz_mat4x4_swap_sh4(shz_mat4x4_t* matA, shz_mat4x4_t* matB) SHZ_NOEXCEPT {
+    SHZ_ASSERT_FPSCR_PR_(0);
     SHZ_ASSERT_FPSCR_SZ_(0);
     asm(R"(
         fschg
@@ -299,6 +305,7 @@ SHZ_INLINE void shz_mat4x4_swap_sh4(shz_mat4x4_t* matA, shz_mat4x4_t* matB) SHZ_
 }
 
 SHZ_INLINE shz_vec3_t shz_mat3x3_transform_vec3_sh4(const shz_mat3x3_t* mat, shz_vec3_t v) SHZ_NOEXCEPT {
+    SHZ_ASSERT_FPSCR_PR_(0);
     shz_vec3_t out;
 
     register float fr0 asm("fr0") = v.x;
@@ -356,6 +363,7 @@ SHZ_INLINE shz_vec3_t shz_mat3x3_transform_vec3_sh4(const shz_mat3x3_t* mat, shz
 }
 
 SHZ_INLINE shz_vec3_t shz_mat3x3_transform_vec3_transpose_sh4(const shz_mat3x3_t* mat, shz_vec3_t v) SHZ_NOEXCEPT {
+    SHZ_ASSERT_FPSCR_PR_(0);
     shz_vec3_t out;
 
     register float fr0 asm("fr0") = v.x;
@@ -413,6 +421,7 @@ SHZ_INLINE shz_vec3_t shz_mat3x3_transform_vec3_transpose_sh4(const shz_mat3x3_t
 }
 
 SHZ_INLINE shz_vec3_t shz_mat4x4_get_scale_sh4(const shz_mat4x4_t* mat) SHZ_NOEXCEPT {
+    SHZ_ASSERT_FPSCR_PR_(0);
     SHZ_ASSERT_FPSCR_SZ_(0);
     register float fr3  asm("fr3");
     register float fr6  asm("fr6");
@@ -462,6 +471,7 @@ SHZ_INLINE shz_vec3_t shz_mat4x4_get_scale_sh4(const shz_mat4x4_t* mat) SHZ_NOEX
 }
 
 SHZ_INLINE void shz_mat4x4_init_identity_sh4(shz_mat4x4_t* m) SHZ_NOEXCEPT {
+    SHZ_ASSERT_FPSCR_PR_(0);
     SHZ_ASSERT_FPSCR_SZ_(0);
     register float fr4 asm("fr4") = 0.0f;
     register float fr5 asm("fr5") = 0.0f;
@@ -497,6 +507,7 @@ SHZ_INLINE void shz_mat4x4_init_identity_sh4(shz_mat4x4_t* m) SHZ_NOEXCEPT {
 }
 
 SHZ_FORCE_INLINE void shz_mat4x4_init_fill_sh4(shz_mat4x4_t* m, float value) SHZ_NOEXCEPT {
+    SHZ_ASSERT_FPSCR_PR_(0);
     SHZ_ASSERT_FPSCR_SZ_(0);
     register float fr4 asm("fr4") = value;
     register float fr5 asm("fr5") = value;
@@ -524,6 +535,7 @@ SHZ_FORCE_INLINE void shz_mat4x4_init_fill_sh4(shz_mat4x4_t* m, float value) SHZ
 }
 
 SHZ_INLINE void shz_mat4x4_init_translation_sh4(shz_mat4x4_t* m, float x, float y, float z, float w) SHZ_NOEXCEPT {
+    SHZ_ASSERT_FPSCR_PR_(0);
     SHZ_ASSERT_FPSCR_SZ_(0);
     register float fr4 asm("fr4") = x;
     register float fr5 asm("fr5") = y;
@@ -559,6 +571,7 @@ SHZ_INLINE void shz_mat4x4_init_translation_sh4(shz_mat4x4_t* m, float x, float 
 }
 
 SHZ_INLINE void shz_mat4x4_init_diagonal_sh4(shz_mat4x4_t* m, float x, float y, float z, float w) SHZ_NOEXCEPT {
+    SHZ_ASSERT_FPSCR_PR_(0);
     SHZ_ASSERT_FPSCR_SZ_(0);
     register float fr4 asm("fr4") = x;
     register float fr5 asm("fr5") = y;
@@ -597,6 +610,7 @@ SHZ_INLINE void shz_mat4x4_init_diagonal_sh4(shz_mat4x4_t* m, float x, float y, 
 }
 
 SHZ_INLINE void shz_mat4x4_init_rotation_x_yz_sh4(shz_mat4x4_t* m, float y, float z) SHZ_NOEXCEPT {
+    SHZ_ASSERT_FPSCR_PR_(0);
     register float fr4 asm("fr4") = z;
     register float fr5 asm("fr5") = y;
     register float fr6 asm("fr6") = 0.0f;
@@ -634,6 +648,7 @@ SHZ_INLINE void shz_mat4x4_init_rotation_x_yz_sh4(shz_mat4x4_t* m, float y, floa
 }
 
 SHZ_INLINE void shz_mat4x4_init_rotation_y_xz_sh4(shz_mat4x4_t* m, float x, float z) SHZ_NOEXCEPT {
+    SHZ_ASSERT_FPSCR_PR_(0);
     register float fr4 asm("fr4") = z;
     register float fr5 asm("fr5") = x;
     register float fr6 asm("fr6") = 0.0f;
@@ -671,6 +686,7 @@ SHZ_INLINE void shz_mat4x4_init_rotation_y_xz_sh4(shz_mat4x4_t* m, float x, floa
 }
 
 SHZ_INLINE void shz_mat4x4_init_rotation_z_xy_sh4(shz_mat4x4_t* m, float x, float y) SHZ_NOEXCEPT {
+    SHZ_ASSERT_FPSCR_PR_(0);
     register float fr4 asm("fr4") = -y;
     register float fr5 asm("fr5") = x;
     register float fr6 asm("fr6") = 0.0f;

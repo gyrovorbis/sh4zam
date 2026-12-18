@@ -213,7 +213,7 @@ void* shz_memcpy_misaligned_sh4_(      void* SHZ_RESTRICT dst,
         if(!((uintptr_t)s & 0x2))
             shz_memcpy4_big_sh4_(d, s, copied);
         else
-            shz_memcpy4_offset2_big_sh4_(d, s, copied);
+            shz_memcpy_offset2_sh4_(d, s, copied);
     } else
         shz_memcpy4_offset13_big_sh4_(d, s, copied);
 
@@ -225,4 +225,72 @@ void* shz_memcpy_misaligned_sh4_(      void* SHZ_RESTRICT dst,
     }
 
     return dst;
+}
+
+void* shz_memcpy_offset2_sh4_(      void* SHZ_RESTRICT dst,
+                              const void* SHZ_RESTRICT src,
+                                   size_t              bytes) SHZ_NOEXCEPT {
+    const uint8_t* SHZ_RESTRICT s = (const uint8_t* SHZ_RESTRICT)src;
+          uint8_t* SHZ_RESTRICT d = (      uint8_t* SHZ_RESTRICT)dst;
+    size_t copied;
+
+    assert(((((uintptr_t)d ^ (uintptr_t)s) & 0x3) == 2));
+
+    if((copied = (-(uintptr_t)d) & 0x3)) {
+        if(copied > bytes)
+            copied = bytes;
+
+#pragma GCC unroll 1
+        for(size_t i = 0; i < copied; ++i) {
+            d[i] = s[i];
+            SHZ_INSTR_BARRIER();
+        }
+
+        bytes -= copied;
+        d     += copied;
+        s     += copied;
+    }
+
+    copied = bytes & ~0x3;
+    shz_memcpy4_offset2_big_sh4_(d, s, copied);
+
+    bytes -= copied;
+#pragma GCC unroll 1
+    for(size_t i = 0; i < bytes; ++i) {
+        d[copied + i] = s[copied + i];
+        SHZ_INSTR_BARRIER();
+    }
+
+    return dst;
+}
+
+SHZ_ALIGNAS(32)
+SHZ_NO_INLINE static void* shz_memcpy_large_aligned_sh4_(      void* SHZ_RESTRICT dst,
+                                                          const void* SHZ_RESTRICT src,
+                                                               size_t              bytes) SHZ_NOEXCEPT {
+    return shz_memcpy_large_inline_sh4_(__builtin_assume_aligned(dst, 4),
+                                        __builtin_assume_aligned(src, 4),
+                                        bytes);
+}
+
+SHZ_ALIGNAS(32)
+void* shz_memcpy_large_sh4_(      void* SHZ_RESTRICT dst,
+                            const void* SHZ_RESTRICT src,
+                                 size_t              bytes) SHZ_NOEXCEPT {
+    if(!(((uintptr_t)dst | (uintptr_t)src) & 0x3))
+        return shz_memcpy_large_aligned_sh4_(dst, src, bytes);
+
+    if(bytes <= 16) {
+        if(SHZ_LIKELY(bytes))
+            shz_memcpy1_sh4_(dst, src, bytes);
+        return dst;
+    }
+
+    if(bytes < 128)
+        return shz_memcpy_misaligned_small_sh4_(dst, src, bytes);
+
+    if((((uintptr_t)dst ^ (uintptr_t)src) & 0x3) == 2)
+        return shz_memcpy_offset2_sh4_(dst, src, bytes);
+
+    return shz_memcpy_misaligned_sh4_(dst, src, bytes);
 }

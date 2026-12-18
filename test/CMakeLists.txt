@@ -26,7 +26,17 @@ set(SHZ_MEMCPY_PLOT_SOURCES
     shz_memcpy_plot_small_1.cpp
     shz_memcpy_plot_small_2.cpp
     shz_memcpy_plot_small_3.cpp
-    shz_memcpy_plot_large.cpp)
+    shz_memcpy_plot_large.cpp
+    shz_memcpy_plot_lz4.cpp
+    shz_memcpy_lz4.h
+    shz_memcpy_lz4_shz.c
+    shz_memcpy_lz4_libc.c)
+
+if(PLATFORM_DREAMCAST)
+    list(APPEND SHZ_MEMCPY_PLOT_SOURCES shz_memcpy_lz4_fast.c)
+endif()
+
+set(SHZ_LZ4_INCLUDE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/libgimbal/lib/lib/lz4/lib)
 
 add_executable(Sh4zamTests
     ${SHZ_MEMCPY_PLOT_SOURCES}
@@ -44,7 +54,7 @@ add_executable(Sh4zamTests
     shz_mem_test_suite.cpp)
 
 target_include_directories(Sh4zamTests
-    PRIVATE ..)
+    PRIVATE .. ${SHZ_LZ4_INCLUDE_DIR})
 
 set(LIBS libGimbal sh4zam cglm)
 
@@ -59,12 +69,12 @@ endif()
 target_link_libraries(Sh4zamTests PRIVATE ${LIBS})
 
 add_executable(Sh4zamMemcpyPlot
-    shz_memcpy_plot_pad.cpp
     ${SHZ_MEMCPY_PLOT_SOURCES}
-    shz_memcpy_plot_main.cpp)
+    shz_memcpy_plot_main.cpp
+    shz_memcpy_plot_pad.cpp)
 
 target_include_directories(Sh4zamMemcpyPlot
-    PRIVATE .. ${CMAKE_CURRENT_BINARY_DIR})
+    PRIVATE .. ${CMAKE_CURRENT_BINARY_DIR} ${SHZ_LZ4_INCLUDE_DIR})
 
 target_link_libraries(Sh4zamMemcpyPlot PRIVATE ${LIBS})
 

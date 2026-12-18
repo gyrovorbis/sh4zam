@@ -61,6 +61,43 @@ namespace {
         return result;
     }
 
+    const shz::quat hamilton_quats[] = {
+        shz::quat::identity(),
+        shz::quat(0.0f, 1.0f, 0.0f, 0.0f),
+        shz::quat(0.0f, 0.0f, 1.0f, 0.0f),
+        shz::quat(0.0f, 0.0f, 0.0f, 1.0f),
+        shz::quat::from_rotation_xyz(0.4f, -0.8f, 1.2f),
+        shz::quat::from_rotation_zyx(1.1f, 1.3f, -2.2f),
+        shz::quat(0.5f, -1.5f, 2.0f, -0.25f),
+        shz::quat(-1.25f, 0.75f, -0.5f, 1.0f)
+    };
+
+    shz::quat glm_quat_mul_(const shz::quat& q, const shz::quat& p) {
+        versor a = { q.x, q.y, q.z, q.w }, b = { p.x, p.y, p.z, p.w }, d;
+        glm_quat_mul(a, b, d);
+        return shz::quat(d[3], d[0], d[1], d[2]);
+    }
+
+    shz::quat glm_quat_inv_(const shz::quat& q) {
+        versor v = { q.x, q.y, q.z, q.w }, d;
+        glm_quat_inv(v, d);
+        return shz::quat(d[3], d[0], d[1], d[2]);
+    }
+
+    shz::quat glm_quat_lerp_(const shz::quat& q, const shz::quat& p, float t) {
+        versor a = { q.x, q.y, q.z, q.w }, b = { p.x, p.y, p.z, p.w }, d;
+        if(glm_quat_dot(a, b) < 0.0f)
+            glm_vec4_negate(b);
+        glm_quat_lerpc(a, b, t, d);
+        return shz::quat(d[3], d[0], d[1], d[2]);
+    }
+
+    shz::quat glm_quat_slerp_(const shz::quat& q, const shz::quat& p, float t) {
+        versor a = { q.x, q.y, q.z, q.w }, b = { p.x, p.y, p.z, p.w }, d;
+        glm_quat_slerp(a, b, t, d);
+        return shz::quat(d[3], d[0], d[1], d[2]);
+    }
+
     // q and -q represent the same rotation.
     bool same_rotation(const shz::quat& q, const shz::quat& p) {
         return q == p || q == -p;
@@ -266,6 +303,18 @@ namespace {
         return r.shz;
     }
 }
+
+GBL_TEST_CASE(op_subscript)
+    const shz::quat q(1.0f, 2.0f, 3.0f, 4.0f);
+    volatile shz::quat dst{};
+    auto& assigned = (dst = q);
+
+    GBL_TEST_VERIFY(q.end() - q.begin() == 4);
+    GBL_TEST_VERIFY((q <=> shz::quat(1.0f, 2.0f, 3.0f, 5.0f)) < 0);
+    GBL_TEST_VERIFY(&assigned == &dst);
+    for(unsigned i = 0; i < 4; ++i)
+        GBL_TEST_VERIFY(shz::equalf(dst[i], q[i]));
+GBL_TEST_CASE_END
 
 GBL_TEST_CASE(identity)
     const auto q = shz::quat::identity();
@@ -1052,6 +1101,357 @@ GBL_TEST_CASE(invert)
     GBL_TEST_VERIFY(q2 == shz::quat(0.04f, -0.08f, -0.08f, -0.16f));
 GBL_TEST_CASE_END
 
+GBL_TEST_CASE(mult)
+    for(const shz::quat& q : hamilton_quats)
+        for(const shz::quat& p : hamilton_quats) {
+            const shz::quat ref = glm_quat_mul_(q, p);
+
+            GBL_TEST_VERIFY(q.mult(p) == ref);
+            GBL_TEST_VERIFY(q * p == ref);
+
+            shz::quat r = q;
+            r *= p;
+            GBL_TEST_VERIFY(r == ref);
+        }
+
+    GBL_TEST_VERIFY(hamilton_quats[1] * hamilton_quats[2] ==  hamilton_quats[3]);
+    GBL_TEST_VERIFY(hamilton_quats[2] * hamilton_quats[1] == -hamilton_quats[3]);
+
+    (benchmark_cmp<shz::quat>)("shz::quat::mult",
+                               [](const shz::quat& q, const shz::quat& p) { return q.mult(p); },
+                               "glm_quat_mul",
+                               [](const shz::quat& q, const shz::quat& p) { return glm_quat_mul_(q, p); },
+                               hamilton_quats[4], hamilton_quats[5]);
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(div)
+    for(const shz::quat& q : hamilton_quats)
+        for(const shz::quat& p : hamilton_quats) {
+            const shz::quat ref = glm_quat_mul_(q, glm_quat_inv_(p));
+
+            GBL_TEST_VERIFY(q.div(p) == ref);
+            GBL_TEST_VERIFY(q / p == ref);
+
+            shz::quat r = q;
+            r /= p;
+            GBL_TEST_VERIFY(r == ref);
+
+            GBL_TEST_VERIFY(q.mult(p).div(p) == q);
+        }
+
+    (benchmark_cmp<shz::quat>)("shz::quat::div",
+                               [](const shz::quat& q, const shz::quat& p) { return q.div(p); },
+                               "glm_quat_inv + glm_quat_mul",
+                               [](const shz::quat& q, const shz::quat& p) { return glm_quat_mul_(q, glm_quat_inv_(p)); },
+                               hamilton_quats[4], hamilton_quats[5]);
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(lerp)
+    for(const shz::quat& q : hamilton_quats)
+        for(const shz::quat& p : hamilton_quats)
+            for(float t : { 0.0f, 0.25f, 0.5f, 1.0f })
+                GBL_TEST_VERIFY(shz::quat::lerp(q, p, t) == glm_quat_lerp_(q, p, t));
+
+    (benchmark_cmp<shz::quat>)("shz::quat::lerp",
+                               [](const shz::quat& q, const shz::quat& p, float t) { return shz::quat::lerp(q, p, t); },
+                               "glm_quat_lerpc",
+                               [](const shz::quat& q, const shz::quat& p, float t) { return glm_quat_lerp_(q, p, t); },
+                               hamilton_quats[4], hamilton_quats[5], 0.3f);
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(add)
+    for(const shz::quat& q : hamilton_quats)
+        for(const shz::quat& p : hamilton_quats) {
+            const shz::quat ref(q.w + p.w, q.x + p.x, q.y + p.y, q.z + p.z);
+
+            GBL_TEST_VERIFY(q.add(p) == ref);
+            GBL_TEST_VERIFY(q + p == ref);
+
+            shz::quat r = q;
+            r += p;
+            GBL_TEST_VERIFY(r == ref);
+        }
+
+    (benchmark_cmp<shz::quat>)("shz::quat::add",
+                               [](const shz::quat& q, const shz::quat& p) { return q.add(p); },
+                               "glm_quat_add",
+                               [](const shz::quat& q, const shz::quat& p) {
+                                   versor a = { q.x, q.y, q.z, q.w }, b = { p.x, p.y, p.z, p.w }, d;
+                                   glm_quat_add(a, b, d);
+                                   return shz::quat(d[3], d[0], d[1], d[2]);
+                               },
+                               hamilton_quats[4], hamilton_quats[5]);
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(sub)
+    for(const shz::quat& q : hamilton_quats)
+        for(const shz::quat& p : hamilton_quats) {
+            const shz::quat ref(q.w - p.w, q.x - p.x, q.y - p.y, q.z - p.z);
+
+            GBL_TEST_VERIFY(q.sub(p) == ref);
+            GBL_TEST_VERIFY(q - p == ref);
+
+            shz::quat r = q;
+            r -= p;
+            GBL_TEST_VERIFY(r == ref);
+        }
+
+    (benchmark_cmp<shz::quat>)("shz::quat::sub",
+                               [](const shz::quat& q, const shz::quat& p) { return q.sub(p); },
+                               "glm_quat_sub",
+                               [](const shz::quat& q, const shz::quat& p) {
+                                   versor a = { q.x, q.y, q.z, q.w }, b = { p.x, p.y, p.z, p.w }, d;
+                                   glm_quat_sub(a, b, d);
+                                   return shz::quat(d[3], d[0], d[1], d[2]);
+                               },
+                               hamilton_quats[4], hamilton_quats[5]);
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(scaled)
+    for(const shz::quat& q : hamilton_quats)
+        for(float s : { 0.0f, 0.5f, -2.0f, 3.25f }) {
+            const shz::quat ref(q.w * s, q.x * s, q.y * s, q.z * s);
+
+            GBL_TEST_VERIFY(q.scaled(s) == ref);
+            GBL_TEST_VERIFY(q * s == ref);
+            GBL_TEST_VERIFY(s * q == ref);
+
+            shz::quat r = q;
+            r.scale(s);
+            GBL_TEST_VERIFY(r == ref);
+
+            r = q;
+            r *= s;
+            GBL_TEST_VERIFY(r == ref);
+
+            if(s != 0.0f) {
+                const shz::quat div(q.w / s, q.x / s, q.y / s, q.z / s);
+
+                GBL_TEST_VERIFY(q / s == div);
+
+                r = q;
+                r /= s;
+                GBL_TEST_VERIFY(r == div);
+            }
+        }
+
+    (benchmark_cmp<shz::quat>)("shz::quat::scaled",
+                               [](const shz::quat& q, float s) { return q.scaled(s); },
+                               "glm_vec4_scale",
+                               [](const shz::quat& q, float s) {
+                                   versor v = { q.x, q.y, q.z, q.w }, d;
+                                   glm_vec4_scale(v, s, d);
+                                   return shz::quat(d[3], d[0], d[1], d[2]);
+                               },
+                               hamilton_quats[6], 3.25f);
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(conjugated)
+    for(const shz::quat& q : hamilton_quats) {
+        versor v = { q.x, q.y, q.z, q.w }, d;
+        glm_quat_conjugate(v, d);
+        const shz::quat ref(d[3], d[0], d[1], d[2]);
+
+        GBL_TEST_VERIFY(q.conjugated() == ref);
+
+        shz::quat r = q;
+        r.conjugate();
+        GBL_TEST_VERIFY(r == ref);
+    }
+
+    (benchmark_cmp<shz::quat>)("shz::quat::conjugated",
+                               [](const shz::quat& q) { return q.conjugated(); },
+                               "glm_quat_conjugate",
+                               [](const shz::quat& q) {
+                                   versor v = { q.x, q.y, q.z, q.w }, d;
+                                   glm_quat_conjugate(v, d);
+                                   return shz::quat(d[3], d[0], d[1], d[2]);
+                               },
+                               hamilton_quats[6]);
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(magnitude_sqr)
+    for(const shz::quat& q : hamilton_quats) {
+        versor v = { q.x, q.y, q.z, q.w };
+        GBL_TEST_VERIFY(shz::equalf(q.magnitude_sqr(), glm_vec4_norm2(v)));
+    }
+
+    (benchmark_cmp<float>)("shz::quat::magnitude_sqr",
+                           [](const shz::quat& q) { return q.magnitude_sqr(); },
+                           "glm_vec4_norm2",
+                           [](const shz::quat& q) {
+                               versor v = { q.x, q.y, q.z, q.w };
+                               return glm_vec4_norm2(v);
+                           },
+                           hamilton_quats[6]);
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(to_axis_angle)
+    const shz::vec3 axes[] = {
+        { 1.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f }, { 0.0f, 0.0f, 1.0f },
+        shz::vec3(1.0f, 2.0f, -3.0f).direction(), shz::vec3(-0.5f, 0.25f, 1.0f).direction()
+    };
+
+    for(const shz::vec3& axis : axes)
+        for(float angle : { 0.3f, 1.5f, 2.9f, 4.0f }) {
+            const shz::quat q = shz::quat::from_axis_angle(axis, angle);
+
+            shz_vec3_t a;
+            float      r;
+            q.to_axis_angle(&a, &r);
+            GBL_TEST_VERIFY(shz::vec3(a) == axis);
+            GBL_TEST_VERIFY(shz::equalf(r, angle));
+
+            const auto [a2, r2] = q.to_axis_angle();
+            GBL_TEST_VERIFY(a2 == axis);
+            GBL_TEST_VERIFY(shz::equalf(r2, angle));
+
+            versor v = { q.x, q.y, q.z, q.w };
+            vec3   ga;
+            glm_quat_axis(v, ga);
+            GBL_TEST_VERIFY(a2 == shz::vec3(ga[0], ga[1], ga[2]));
+            GBL_TEST_VERIFY(shz::equalf(r2, glm_quat_angle(v)));
+        }
+
+    shz_vec3_t a;
+    float      r;
+    shz::quat::identity().to_axis_angle(&a, &r);
+    GBL_TEST_VERIFY(r == 0.0f);
+    GBL_TEST_VERIFY(shz::vec3(a) == shz::vec3(1.0f, 0.0f, 0.0f));
+
+    (benchmark_cmp<shz::quat>)("shz::quat::to_axis_angle",
+                               [](const shz::quat& q) {
+                                   const auto [axis, angle] = q.to_axis_angle();
+                                   return shz::quat(angle, axis.x, axis.y, axis.z);
+                               },
+                               "glm_quat_axis + glm_quat_angle",
+                               [](const shz::quat& q) {
+                                   versor v = { q.x, q.y, q.z, q.w };
+                                   vec3   axis;
+                                   glm_quat_axis(v, axis);
+                                   return shz::quat(glm_quat_angle(v), axis[0], axis[1], axis[2]);
+                               },
+                               shz::quat::from_axis_angle(axes[3], 1.5f));
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(from_look_axis)
+    const shz::vec3 forwards[] = {
+        { 0.0f, 0.0f, 1.0f }, { 1.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, -1.0f },
+        { 3.0f, -1.0f, 2.0f }, { -0.5f, 0.25f, -4.0f }
+    };
+    const shz::vec3 ups[] = { { 0.0f, 1.0f, 0.0f }, { 0.2f, 1.0f, -0.1f } };
+
+    for(const shz::vec3& forward : forwards)
+        for(const shz::vec3& up : ups) {
+            const shz::quat q     = shz::quat::from_look_axis(forward, up);
+            const shz::vec3 fwd   = forward.direction();
+            const shz::vec3 left  = up.cross(fwd).direction();
+            const shz::vec3 upOut = fwd.cross(left).direction();
+
+            GBL_TEST_VERIFY(q * shz::vec3(0.0f, 0.0f, 1.0f) == fwd);
+            GBL_TEST_VERIFY(q * shz::vec3(1.0f, 0.0f, 0.0f) == left);
+            GBL_TEST_VERIFY(q * shz::vec3(0.0f, 1.0f, 0.0f) == upOut);
+        }
+
+    (benchmark_cmp<shz::quat>)("shz::quat::from_look_axis",
+                               [](const shz::vec3& f, const shz::vec3& u) { return shz::quat::from_look_axis(f, u); },
+                               "glm_quat_for",
+                               [](const shz::vec3& f, const shz::vec3& u) {
+                                   vec3   d  = { f.x, f.y, f.z }, up = { u.x, u.y, u.z };
+                                   versor q;
+                                   glm_vec3_normalize(d);
+                                   glm_quat_for(d, up, q);
+                                   return shz::quat(q[3], q[0], q[1], q[2]);
+                               },
+                               forwards[3], ups[1]);
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(from_rotated_axis)
+    const shz::vec3 vecs[] = {
+        { 1.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f }, { 0.0f, 0.0f, 2.0f },
+        { 3.0f, -1.0f, 2.0f }, { -0.5f, 0.25f, -4.0f }
+    };
+
+    for(const shz::vec3& v1 : vecs)
+        for(const shz::vec3& v2 : vecs) {
+            const shz::vec3 n1 = v1.direction(), n2 = v2.direction();
+
+            if(n1.dot(n2) < -0.99f)
+                continue;
+
+            const shz::quat q = shz::quat::from_rotated_axis(v1, v2);
+            GBL_TEST_VERIFY(q * n1 == n2);
+
+            vec3   a = { n1.x, n1.y, n1.z }, b = { n2.x, n2.y, n2.z };
+            versor d;
+            glm_quat_from_vecs(a, b, d);
+            GBL_TEST_VERIFY(same_rotation(q, shz::quat(d[3], d[0], d[1], d[2])));
+        }
+
+    (benchmark_cmp<shz::quat>)("shz::quat::from_rotated_axis",
+                               [](const shz::vec3& v1, const shz::vec3& v2) { return shz::quat::from_rotated_axis(v1, v2); },
+                               "glm_quat_from_vecs",
+                               [](const shz::vec3& v1, const shz::vec3& v2) {
+                                   vec3   a = { v1.x, v1.y, v1.z }, b = { v2.x, v2.y, v2.z };
+                                   versor d;
+                                   glm_vec3_normalize(a);
+                                   glm_vec3_normalize(b);
+                                   glm_quat_from_vecs(a, b, d);
+                                   return shz::quat(d[3], d[0], d[1], d[2]);
+                               },
+                               vecs[3], vecs[4]);
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(rotate_towards)
+    const shz::quat from = shz::quat::from_rotation_xyz(0.4f, -0.8f, 1.2f);
+    const shz::quat to   = shz::quat::from_rotation_zyx(1.1f, 1.3f, -2.2f);
+    const float     dist = from.angle_between(to);
+
+    for(float max : { 0.0f, 0.25f * dist, 0.5f * dist, 0.9f * dist }) {
+        const shz::quat r = from.rotate_towards(to, max);
+
+        GBL_TEST_VERIFY(r == glm_quat_slerp_(from, to, max / dist));
+        GBL_TEST_VERIFY(shz::equalf(from.angle_between(r), max));
+    }
+
+    for(float max : { dist, 1.5f * dist, 10.0f })
+        GBL_TEST_VERIFY(from.rotate_towards(to, max) == to);
+
+    (benchmark_cmp<shz::quat>)("shz::quat::rotate_towards",
+                               [](const shz::quat& f, const shz::quat& t, float max) { return f.rotate_towards(t, max); },
+                               "glm_quat_dot + acosf + glm_quat_slerp",
+                               [](const shz::quat& f, const shz::quat& t, float max) {
+                                   versor a = { f.x, f.y, f.z, f.w }, b = { t.x, t.y, t.z, t.w };
+                                   const float angle = 2.0f * acosf(fminf(fabsf(glm_quat_dot(a, b)), 1.0f));
+                                   return (angle <= max)? t : glm_quat_slerp_(f, t, max / angle);
+                               },
+                               from, to, 0.5f * dist);
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(squad)
+    const shz::quat q1 = shz::quat::from_rotation_xyz(0.4f, -0.8f, 1.2f);
+    const shz::quat q2 = shz::quat::from_rotation_zyx(1.1f, 1.3f, -2.2f);
+    const shz::quat s1 = shz::quat::from_rotation_yxz(-0.3f, 0.9f, 0.2f);
+    const shz::quat s2 = shz::quat::from_rotation_zxy(0.7f, -1.4f, 0.5f);
+
+    auto glm_squad = [](const shz::quat& q1, const shz::quat& q2, const shz::quat& s1, const shz::quat& s2, float t) {
+        return glm_quat_slerp_(glm_quat_slerp_(q1, q2, t), glm_quat_slerp_(s1, s2, t), 2.0f * t * (1.0f - t));
+    };
+
+    GBL_TEST_VERIFY(same_rotation(shz::quat::squad(q1, q2, s1, s2, 0.0f), q1));
+    GBL_TEST_VERIFY(same_rotation(shz::quat::squad(q1, q2, s1, s2, 1.0f), q2));
+
+    for(float t : { 0.1f, 0.25f, 0.5f, 0.75f, 0.9f })
+        GBL_TEST_VERIFY(same_rotation(shz::quat::squad(q1, q2, s1, s2, t), glm_squad(q1, q2, s1, s2, t)));
+
+    (benchmark_cmp<shz::quat>)("shz::quat::squad",
+                               [](const shz::quat& q1, const shz::quat& q2, const shz::quat& s1, const shz::quat& s2, float t) {
+                                   return shz::quat::squad(q1, q2, s1, s2, t);
+                               },
+                               "glm_quat_slerp x3", glm_squad,
+                               q1, q2, s1, s2, 0.3f);
+GBL_TEST_CASE_END
+
 GBL_TEST_CASE(load_wxyz)
     volatile float comp = 4.0f;
 
@@ -1103,6 +1503,7 @@ GBL_TEST_CASE(store_xyzw)
 GBL_TEST_CASE_END
 
 GBL_TEST_REGISTER(identity,
+                  op_subscript,
                   from_axis_angle,
                   from_rotation_xyz,
                   from_rotation_zyx,
@@ -1128,6 +1529,19 @@ GBL_TEST_REGISTER(identity,
                   normalize_safe,
                   inverse,
                   invert,
+                  mult,
+                  div,
+                  lerp,
+                  add,
+                  sub,
+                  scaled,
+                  conjugated,
+                  magnitude_sqr,
+                  to_axis_angle,
+                  from_look_axis,
+                  from_rotated_axis,
+                  rotate_towards,
+                  squad,
                   to_angles_xyz,
                   to_angles_zyx,
                   to_angles_zxy,

@@ -20,6 +20,13 @@ GBL_TEST_FINAL_NONE
 
 #define SHZ_FSCA_ERROR_APPROX 0.0052f
 
+GBL_TEST_CASE(constants)
+    GBL_TEST_VERIFY(shz::pi_f   == std::numbers::pi_v<float>);
+    GBL_TEST_VERIFY(shz::tau_f  == std::numbers::pi_v<float> * 2.0f);
+    GBL_TEST_VERIFY(shz::pi_f_2 == std::numbers::pi_v<float> * 0.5f);
+    GBL_TEST_VERIFY(shz::pi_f_4 == std::numbers::pi_v<float> * 0.25f);
+GBL_TEST_CASE_END
+
 GBL_TEST_CASE(sincos_from_radians)
     auto test = [&](float radians_) {
         volatile float radians = radians_;
@@ -458,7 +465,8 @@ GBL_TEST_CASE(tgammaf)
     GBL_TEST_VERIFY((benchmark_cmp<float>)("shz::tgammaf (x < 0)", bench_fn(shz::tgammaf), "tgammaf", bench_fn(tgammaf), -2.5f));
 GBL_TEST_CASE_END
 
-GBL_TEST_REGISTER(sincos_from_radians,
+GBL_TEST_REGISTER(constants,
+                  sincos_from_radians,
                   sincos_from_degrees,
                   sincos_from_u16,
                   sinf,

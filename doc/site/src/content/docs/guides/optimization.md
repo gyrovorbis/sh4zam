@@ -56,9 +56,9 @@ Beware of binary arithmetic between a `float` and a `uint32_t`: the SH4's intege
 
 ## Non-debug builds
 
-KallistiOS, SH4ZAM, and many other libraries use `assert()` to add extra validation and sanity checks, so that potential bugs are caught immediately in debug builds for the price of a little performance. When profiling and releasing, build everything with `-DNDEBUG` to disable those checks.
+KallistiOS, SH4ZAM, and many other libraries use `assert()` to add extra validation and sanity checks, so that potential bugs are caught immediately in debug builds for the price of a little performance. When profiling, benchmarking and releasing, build everything with `-DNDEBUG` to disable those checks; timings from a build without it don't reflect SH4ZAM's real performance.
 
-SH4ZAM's checks cover pointer alignment, size multiples, row and column indices, singular matrices passed to inverses, and the FPU's FPSCR.SZ state. Stock KallistiOS leaves `NDEBUG` undefined (it is commented out in `environ.sh.sample`), so they are on unless you enable it in your `environ.sh`; with CMake, `-DCMAKE_BUILD_TYPE=Release` also defines it. Most of these checks live in SH4ZAM's inline headers, so `NDEBUG` has to be defined when compiling your own code, not only when building `libsh4zam.a`. A failed check means a call broke a routine's documented precondition: fix the call, not the check.
+SH4ZAM's checks cover pointer alignment, size multiples, row and column indices, singular matrices passed to inverses, and the FPU's FPSCR.SZ and FPSCR.PR state. The FPSCR checks run on entry to almost every SH4 routine, not just the memory ones, so each call pays for a register read and a branch. Stock KallistiOS leaves `NDEBUG` undefined (it is commented out in `environ.sh.sample`), so they are on unless you enable it in your `environ.sh`; with CMake, `-DCMAKE_BUILD_TYPE=Release` also defines it. Most of these checks live in SH4ZAM's inline headers, so `NDEBUG` has to be defined when compiling your own code, not only when building `libsh4zam.a`. A failed check means a call broke a routine's documented precondition: fix the call, not the check.
 
 If you run into issues and need help debugging, rebuild a debug binary with `assert()` enabled to see if it catches anything bad.
 
