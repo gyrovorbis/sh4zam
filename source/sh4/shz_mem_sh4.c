@@ -294,3 +294,10 @@ void* shz_memcpy_large_sh4_(      void* SHZ_RESTRICT dst,
 
     return shz_memcpy_misaligned_sh4_(dst, src, bytes);
 }
+
+SHZ_ALIGNAS(32)
+void* shz_memcpy_fmov_lines_sh4_(      void* SHZ_RESTRICT dst,
+                                 const void* SHZ_RESTRICT src,
+                                      size_t              bytes) SHZ_NOEXCEPT {
+    return shz_memcpy_fmov_lines_inline_sh4_(dst, src, bytes);
+}

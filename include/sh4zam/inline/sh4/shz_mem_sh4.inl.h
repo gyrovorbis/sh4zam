@@ -28,6 +28,7 @@ extern void* shz_memcpy_misaligned_sh4_   (void* SHZ_RESTRICT dst, const void* S
 extern void* shz_memcpy_offset2_sh4_     (void* SHZ_RESTRICT dst, const void* SHZ_RESTRICT src, size_t bytes) SHZ_NOEXCEPT;
 extern void* shz_memcpy_misaligned_small_sh4_(void* SHZ_RESTRICT dst, const void* SHZ_RESTRICT src, size_t bytes) SHZ_NOEXCEPT;
 extern void* shz_memcpy_large_sh4_          (void* SHZ_RESTRICT dst, const void* SHZ_RESTRICT src, size_t bytes) SHZ_NOEXCEPT;
+extern void* shz_memcpy_fmov_lines_sh4_     (void* SHZ_RESTRICT dst, const void* SHZ_RESTRICT src, size_t bytes) SHZ_NOEXCEPT;
 
 SHZ_FORCE_INLINE void shz_dcache_alloc_line_sh4(void* src) SHZ_NOEXCEPT {
     asm volatile(
@@ -901,6 +902,93 @@ SHZ_FORCE_INLINE void shz_memcpy8_fmov_sh4_(      void* SHZ_RESTRICT dst,
                          bytes & 0x7);
 }
 
+SHZ_FORCE_INLINE void* shz_memcpy_fmov_lines_inline_sh4_(      void* SHZ_RESTRICT dst,
+                                                       const void* SHZ_RESTRICT src,
+                                                            size_t              bytes) SHZ_NOEXCEPT {
+    size_t    n  = bytes;
+    uintptr_t sp = (uintptr_t)src;
+    uintptr_t dp = (uintptr_t)dst;
+    uintptr_t t;
+    uint32_t  z;
+
+    SHZ_ASSERT_FPSCR_PR_(0);
+    SHZ_ASSERT_FPSCR_SZ_(0);
+
+    asm("pref @%0" : : "r" (sp));
+
+    t = (-dp) & 31;
+    if(t) {
+        n -= t;
+        t >>= 2;
+
+        asm(R"(
+        1:
+            mov.l   @%[sp]+, %[z]
+            dt      %[t]
+            mov.l   %[z], @%[dp]
+            bf.s    1b
+            add     #4, %[dp]
+        )"
+        : [sp] "+&r" (sp), [dp] "+&r" (dp), [t] "+&r" (t), [z] "=&r" (z),
+          "=m" (*((uint8_t (*)[])dst))
+        : "m" (*((const uint8_t (*)[])src))
+        : "t");
+    }
+
+    asm(R"(
+        add     #-32, %[n]
+        fschg
+    3:
+        fmov.d  @%[sp]+, dr4
+        fmov.d  @%[sp]+, dr6
+        fmov.d  @%[sp]+, dr8
+        add     #-32, %[n]
+        fmov.d  @%[sp]+, dr10
+        movca.l %[z], @%[dp]
+        add     #32, %[dp]
+        cmp/pz  %[n]
+        fmov.d  dr10, @-%[dp]
+        fmov.d  dr8, @-%[dp]
+        fmov.d  dr6, @-%[dp]
+        fmov.d  dr4, @-%[dp]
+        pref    @%[sp]
+        bt.s    3b
+        add     #32, %[dp]
+        fschg
+
+        add     #32, %[n]
+        mov     %[n], %[t]
+        shlr2   %[t]
+        tst     %[t], %[t]
+        bt      5f
+    4:
+        mov.l   @%[sp]+, %[z]
+        dt      %[t]
+        mov.l   %[z], @%[dp]
+        bf.s    4b
+        add     #4, %[dp]
+    5:
+        mov     %[n], %[z]
+        and     #3, %[z]
+        tst     %[z], %[z]
+        bt.s    7f
+        mov     %[z], %[t]
+    6:
+        mov.b   @%[sp]+, %[z]
+        dt      %[t]
+        mov.b   %[z], @%[dp]
+        bf.s    6b
+        add     #1, %[dp]
+    7:
+    )"
+    : [n] "+&r" (n), [sp] "+&r" (sp), [dp] "+&r" (dp), [t] "=&r" (t), [z] "=&z" (z),
+      "=m" (*((uint8_t (*)[])dst))
+    : "m" (*((const uint8_t (*)[])src))
+    : "t", "fr4", "fr5", "fr6", "fr7", "fr8", "fr9", "fr10", "fr11");
+
+    return dst;
+}
+
 SHZ_FORCE_INLINE void* shz_memcpy_sh4(      void* SHZ_RESTRICT dst,
                                       const void* SHZ_RESTRICT src,
                                           size_t               bytes,
@@ -955,112 +1043,92 @@ SHZ_FORCE_INLINE void* shz_memcpy_sh4(      void* SHZ_RESTRICT dst,
         }
     }
 
-    if(!__builtin_constant_p(bytes) && SHZ_LIKELY(bytes <= 32)) {
+    if(!__builtin_constant_p(bytes) && bytes < 128) {
         size_t   idx = bytes;
         uint32_t a, b;
 
         asm("pref @%0" : : "r" (src));
 
         if(SHZ_LIKELY(!(((uintptr_t)dst | (uintptr_t)src) & 0x3))) {
-            if(bytes <= 16) {
-                asm(R"(
-                    tst     #3, r0
-                    bt      21f
-                22:
-                    add     #-1, r0
-                    tst     #3, r0
-                    mov.b   @(r0, %[s]), %[a]
-                    bf.s    22b
-                    mov.b   %[a], @(r0, %[d])
-                21:
-                    tst     #24, r0
-                    bt      25f
-                    tst     #16, r0
-                    bt      24f
-                    mov.l   @(12, %[s]), %[a]
-                    mov.l   @(8, %[s]), %[b]
-                    mov.l   %[a], @(12, %[d])
-                    mov.l   %[b], @(8, %[d])
-                24:
-                    mov.l   @(4, %[s]), %[a]
-                    mov.l   @%[s], %[b]
-                    mov.l   %[a], @(4, %[d])
-                    mov.l   %[b], @%[d]
-                25:
-                    tst     #4, r0
-                    bt      3f
-                    add     #-4, r0
-                    mov.l   @(r0, %[s]), %[a]
-                    mov.l   %[a], @(r0, %[d])
-                3:
-                )"
-                : "+z" (idx), [a] "=&r" (a), [b] "=&r" (b), "=m" (*((uint8_t (*)[])dst))
-                : [d] "r" (dst), [s] "r" (src), "m" (*((const uint8_t (*)[])src))
-                : "t");
-            } else {
-                uint32_t c, o;
+            uint32_t c, o;
 
-                asm(R"(
-                    tst     #0x60, r0
-                    bf      6f
+            asm(R"(
+                tst     #3, r0
+                bt      1f
+            2:
+                add     #-1, r0
+                tst     #3, r0
+                mov.b   @(r0, %[s]), %[a]
+                bf.s    2b
+                mov.b   %[a], @(r0, %[d])
+            1:
+                tst     #4, r0
+                bt      3f
+                add     #-4, r0
+                mov.l   @(r0, %[s]), %[a]
+                mov.l   %[a], @(r0, %[d])
+            3:
+                tst     #0x60, r0
+                bf      7f
+                tst     #0x38, r0
+                bt      10f
+                tst     #0x30, r0
+                bt      9f
+                tst     #8, r0
+                bt      8f
+                mov.l   @(20, %[s]), %[a]
+                mov.l   @(16, %[s]), %[b]
+                mov.l   %[a], @(20, %[d])
+                bra     8f
+                mov.l   %[b], @(16, %[d])
+            7:
+                cmp/eq  #32, r0
+                bt.s    6f
+                mov     %[s], %[c]
+                mov     %[d], %[o]
+                add     #4, %[c]
+                add     #4, %[o]
+            4:
+                add     #-8, r0
+                mov.l   @(r0, %[s]), %[a]
+                mov.l   @(r0, %[c]), %[b]
+                cmp/eq  #32, r0
+                mov.l   %[a], @(r0, %[d])
+                bf.s    4b
+                mov.l   %[b], @(r0, %[o])
+            6:
+                mov.l   @(28, %[s]), %[a]
+                mov.l   @(24, %[s]), %[b]
+                mov.l   @(20, %[s]), %[c]
+                mov.l   @(16, %[s]), %[o]
+                mov.l   %[a], @(28, %[d])
+                mov.l   %[b], @(24, %[d])
+                mov.l   %[c], @(20, %[d])
+                mov.l   %[o], @(16, %[d])
+            8:
+                mov.l   @(12, %[s]), %[a]
+                mov.l   @(8, %[s]), %[b]
+                mov.l   %[a], @(12, %[d])
+                mov.l   %[b], @(8, %[d])
+            9:
+                mov.l   @(4, %[s]), %[a]
+                mov.l   @%[s], %[b]
+                mov.l   %[a], @(4, %[d])
+                mov.l   %[b], @%[d]
+            10:
+            )"
+            : "+z" (idx), [a] "=&r" (a), [b] "=&r" (b), [c] "=&r" (c), [o] "=&r" (o),
+              "=m" (*((uint8_t (*)[])dst))
+            : [d] "r" (dst), [s] "r" (src), "m" (*((const uint8_t (*)[])src))
+            : "t");
 
-                    tst     #3, r0
-                    bt      1f
+            return dst;
+        }
 
-                    add     #-1, r0
-                    tst     #3, r0
-                    mov.b   @(r0, %[s]), %[a]
-                    bt.s    1f
-                    mov.b   %[a], @(r0, %[d])
+        if(bytes > 32)
+            goto large;
 
-                    add     #-1, r0
-                    mov.b   @(r0, %[s]), %[a]
-                    tst     #3, r0
-                    bt.s    1f
-                    mov.b   %[a], @(r0, %[d])
-
-                    add     #-1, r0
-                    mov.b   @(r0, %[s]), %[a]
-                    mov.b   %[a], @(r0, %[d])
-                1:
-                    tst     #4, r0
-                    bt      2f
-                    add     #-4, r0
-                    mov.l   @(r0, %[s]), %[a]
-                    mov.l   %[a], @(r0, %[d])
-                2:
-                    tst     #8, r0
-                    bt      8f
-                    mov.l   @(20, %[s]), %[a]
-                    mov.l   @(16, %[s]), %[b]
-                    mov.l   %[a], @(20, %[d])
-                    bra     8f
-                    mov.l   %[b], @(16, %[d])
-                6:
-                    mov.l   @(28, %[s]), %[a]
-                    mov.l   @(24, %[s]), %[b]
-                    mov.l   @(20, %[s]), %[c]
-                    mov.l   @(16, %[s]), %[o]
-                    mov.l   %[a], @(28, %[d])
-                    mov.l   %[b], @(24, %[d])
-                    mov.l   %[c], @(20, %[d])
-                    mov.l   %[o], @(16, %[d])
-                8:
-                    mov.l   @(12, %[s]), %[a]
-                    mov.l   @(8, %[s]), %[b]
-                    mov.l   @(4, %[s]), %[c]
-                    mov.l   @%[s], %[o]
-                    mov.l   %[a], @(12, %[d])
-                    mov.l   %[b], @(8, %[d])
-                    mov.l   %[c], @(4, %[d])
-                    mov.l   %[o], @%[d]
-                )"
-                : "+z" (idx), [a] "=&r" (a), [b] "=&r" (b), [c] "=&r" (c), [o] "=&r" (o),
-                  "=m" (*((uint8_t (*)[])dst))
-                : [d] "r" (dst), [s] "r" (src), "m" (*((const uint8_t (*)[])src))
-                : "t");
-            }
-        } else {
+        {
             uintptr_t o1, o2;
             uint32_t  c;
 
@@ -1097,157 +1165,9 @@ SHZ_FORCE_INLINE void* shz_memcpy_sh4(      void* SHZ_RESTRICT dst,
         return dst;
     }
 
-    if(!__builtin_constant_p(bytes) && bytes < 128) {
-        size_t    idx = bytes;
-        uintptr_t sp, dp;
-        uint32_t  a, b;
-
-        asm("pref @%0" : : "r" (src));
-
-        if(((uintptr_t)dst | (uintptr_t)src) & 0x3)
-            goto large;
-
-        asm(R"(
-            tst     #3, r0
-            bt      7f
-        8:
-            add     #-1, r0
-            mov.b   @(r0, %[s]), %[a]
-            tst     #3, r0
-            bf.s    8b
-            mov.b   %[a], @(r0, %[d])
-        7:
-            tst     #4, r0
-            bt      9f
-            add     #-4, r0
-            mov.l   @(r0, %[s]), %[a]
-            mov.l   %[a], @(r0, %[d])
-        9:
-            cmp/eq  #32, r0
-            bt      6f
-            mov     %[s], %[sp]
-            mov     %[d], %[dp]
-            add     #4, %[sp]
-            add     #4, %[dp]
-        4:
-            add     #-8, r0
-            mov.l   @(r0, %[s]), %[a]
-            mov.l   @(r0, %[sp]), %[b]
-            cmp/eq  #32, r0
-            mov.l   %[a], @(r0, %[d])
-            bf.s    4b
-            mov.l   %[b], @(r0, %[dp])
-        6:
-            mov.l   @(28, %[s]), %[a]
-            mov.l   @(24, %[s]), %[b]
-            mov.l   @(20, %[s]), %[sp]
-            mov.l   @(16, %[s]), %[dp]
-            mov.l   %[a], @(28, %[d])
-            mov.l   %[b], @(24, %[d])
-            mov.l   %[sp], @(20, %[d])
-            mov.l   %[dp], @(16, %[d])
-
-            mov.l   @(12, %[s]), %[a]
-            mov.l   @(8, %[s]), %[b]
-            mov.l   @(4, %[s]), %[sp]
-            mov.l   @%[s], %[dp]
-            mov.l   %[a], @(12, %[d])
-            mov.l   %[b], @(8, %[d])
-            mov.l   %[sp], @(4, %[d])
-            mov.l   %[dp], @%[d]
-        )"
-        : "+z" (idx), [sp] "=&r" (sp), [dp] "=&r" (dp), [a] "=&r" (a), [b] "=&r" (b),
-          "=m" (*((uint8_t (*)[])dst))
-        : [d] "r" (dst), [s] "r" (src), "m" (*((const uint8_t (*)[])src))
-        : "t");
-
-        return dst;
-    }
-
     if(!__builtin_constant_p(bytes) && bytes < 1536 &&
        !(((uintptr_t)dst | (uintptr_t)src) & 0x3) && !(((uintptr_t)dst ^ (uintptr_t)src) & 0x7)) {
-        size_t    n  = bytes;
-        uintptr_t sp = (uintptr_t)src;
-        uintptr_t dp = (uintptr_t)dst;
-        uintptr_t t;
-        uint32_t  z;
-
-        SHZ_ASSERT_FPSCR_PR_(0);
-        SHZ_ASSERT_FPSCR_SZ_(0);
-
-        asm("pref @%0" : : "r" (sp));
-
-        t = (-dp) & 31;
-        if(t) {
-            n -= t;
-            t >>= 2;
-
-            asm(R"(
-            1:
-                mov.l   @%[sp]+, %[z]
-                dt      %[t]
-                mov.l   %[z], @%[dp]
-                bf.s    1b
-                add     #4, %[dp]
-            )"
-            : [sp] "+&r" (sp), [dp] "+&r" (dp), [t] "+&r" (t), [z] "=&r" (z),
-              "=m" (*((uint8_t (*)[])dst))
-            : "m" (*((const uint8_t (*)[])src))
-            : "t");
-        }
-
-        asm(R"(
-            add     #-32, %[n]
-            fschg
-        3:
-            fmov.d  @%[sp]+, dr4
-            fmov.d  @%[sp]+, dr6
-            fmov.d  @%[sp]+, dr8
-            add     #-32, %[n]
-            fmov.d  @%[sp]+, dr10
-            movca.l %[z], @%[dp]
-            add     #32, %[dp]
-            cmp/pz  %[n]
-            fmov.d  dr10, @-%[dp]
-            fmov.d  dr8, @-%[dp]
-            fmov.d  dr6, @-%[dp]
-            fmov.d  dr4, @-%[dp]
-            pref    @%[sp]
-            bt.s    3b
-            add     #32, %[dp]
-            fschg
-
-            add     #32, %[n]
-            mov     %[n], %[t]
-            shlr2   %[t]
-            tst     %[t], %[t]
-            bt      5f
-        4:
-            mov.l   @%[sp]+, %[z]
-            dt      %[t]
-            mov.l   %[z], @%[dp]
-            bf.s    4b
-            add     #4, %[dp]
-        5:
-            mov     %[n], %[z]
-            and     #3, %[z]
-            tst     %[z], %[z]
-            bt.s    7f
-            mov     %[z], %[t]
-        6:
-            mov.b   @%[sp]+, %[z]
-            dt      %[t]
-            mov.b   %[z], @%[dp]
-            bf.s    6b
-            add     #1, %[dp]
-        7:
-        )"
-        : [n] "+&r" (n), [sp] "+&r" (sp), [dp] "+&r" (dp), [t] "=&r" (t), [z] "=&z" (z),
-          "=m" (*((uint8_t (*)[])dst))
-        : "m" (*((const uint8_t (*)[])src))
-        : "t", "fr4", "fr5", "fr6", "fr7", "fr8", "fr9", "fr10", "fr11");
-
-        return dst;
+        return shz_memcpy_fmov_lines_sh4_(dst, src, bytes);
     }
 
 large:
