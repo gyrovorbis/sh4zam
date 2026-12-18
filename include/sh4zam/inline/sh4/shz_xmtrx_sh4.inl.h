@@ -7014,8 +7014,9 @@ SHZ_INLINE shz_vec3_t shz_xmtrx_get_rotation_xyz_sh4(void) SHZ_NOEXCEPT {
             :
             : "fpul");
 
+            const float zy = -fr10, zx = fr11;
             angles.x = shz_atan2f(-fr9, fr6);
-            angles.z = shz_atan2f(-fr10, fr11);
+            angles.z = shz_atan2f(zy, zx);
         } else {
             asm volatile(R"(
                 fschg
@@ -7062,8 +7063,9 @@ SHZ_INLINE shz_vec3_t shz_xmtrx_get_rotation_zyx_sh4(void) SHZ_NOEXCEPT {
             :
             : "fpul");
 
+            const float zy = fr9, zx = fr8;
             angles.x = shz_atan2f(fr11, fr10);
-            angles.z = shz_atan2f(fr9, fr8);
+            angles.z = shz_atan2f(zy, zx);
         } else {
             asm volatile(R"(
                 fschg
@@ -7109,8 +7111,9 @@ SHZ_INLINE shz_vec3_t shz_xmtrx_get_rotation_zxy_sh4(void) SHZ_NOEXCEPT {
             :
             : "fpul");
 
+            const float zy = -fr8, zx = fr9;
             angles.y = shz_atan2f(-fr10, fr11);
-            angles.z = shz_atan2f(-fr8, fr9);
+            angles.z = shz_atan2f(zy, zx);
         } else {
             asm volatile(R"(
                 fschg
@@ -7159,8 +7162,9 @@ SHZ_INLINE shz_vec3_t shz_xmtrx_get_rotation_yxz_sh4(void) SHZ_NOEXCEPT {
             :
             : "fpul");
 
+            const float zy = fr11, zx = fr7;
             angles.y = shz_atan2f(fr8, fr10);
-            angles.z = shz_atan2f(fr11, fr7);
+            angles.z = shz_atan2f(zy, zx);
         } else {
             asm volatile(R"(
                 fschg
@@ -7210,8 +7214,9 @@ SHZ_INLINE shz_vec3_t shz_xmtrx_get_rotation_yzx_sh4(void) SHZ_NOEXCEPT {
             :
             : "fpul");
 
+            const float yy = -fr10, yx = fr6;
             angles.x = shz_atan2f(-fr9, fr11);
-            angles.y = shz_atan2f(-fr10, fr6);
+            angles.y = shz_atan2f(yy, yx);
         } else {
             asm volatile(R"(
                 fschg

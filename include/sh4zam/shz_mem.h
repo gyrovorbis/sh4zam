@@ -47,9 +47,26 @@
  //! Used to prepopulate the cache line mapping to the given address, before it is used.
  #define SHZ_PREFETCH(ptr)  SHZ_PREFETCH_(ptr)
 
- //! Top-level generic memcpy() routine which dispatches into actual function, automatically passing alignments.
- #define shz_memcpy(dst, src, bytes) \
-    (shz_memcpy)((dst), (src), (bytes), SHZ_ALIGNOF_DEREF(dst), SHZ_ALIGNOF_DEREF(src))
+/*! \def    SHZ_MEMCPY_SMALL
+    \brief  Optimizes shz_memcpy() for size, rather than performance.
+
+    Defaults to 0. Define it to 1 to move the SH4 back-end's inline handling
+    of misaligned, runtime-sized copies of 32 bytes or less out of line, into
+    the same routine that already handles larger misaligned copies.
+
+    This removes about 24 instructions from every runtime-sized shz_memcpy()
+    call site whose pointer types aren't proven 4-byte aligned. Misaligned
+    copies of 1 to 32 bytes become roughly 30-50% slower. Aligned copies and
+    constant-sized copies are unaffected.
+
+    It only affects translation units compiled with it, so only define it for
+    translation units in the cold paths, which you'd typically use `-Os` with.
+
+    \sa shz_memcpy()
+*/
+#ifndef SHZ_MEMCPY_SMALL
+#   define SHZ_MEMCPY_SMALL 0
+#endif
 
 SHZ_DECLS_BEGIN
 
@@ -58,20 +75,19 @@ SHZ_DECLS_BEGIN
     @{
 */
 
-/*! Generic drop-in fast memcpy() replacement.
+/*! Generic, drop-in faster memcpy() replacement.
 
     Copies \p bytes from \p src to \p dst, determining the most efficient
     specialization to call into at run-time, returning \p dst.
 
     There are no alignment or size requirements for this routine, but it is
     specifically optimized for 2-, 4-, 8-, and 32-byte alignments, with
-    bigger alignments bringing bigger gainz.
+    bigger alignments bringing bigger gainz, with 8-byte aligned sources
+    and 32-byte aligned destinations being the maximum for performance.
 
     \note
-    When you know of and can control the \p src and \p dst alignments and
-    batch sizes, you can micro-optimize by calling into the most specific
-    memcpy() specialization for your given scenario, over just using this
-    generic implementation, which must choose which one to use at run-time.
+    This is implemented as a macro so that certain back-ends may opt to forward
+    it directly to the compiler, allowing it to emit its own builtin calls.
 
     \warning
     \p dst and \p src buffers should not be overlapping.
@@ -79,20 +95,13 @@ SHZ_DECLS_BEGIN
     \param  dst         Destination buffer to copy into.
     \param  src         Source buffer to copy from.
     \param  bytes       Total number of bytes to copy.
-    \param  dstalign    Destination buffer alignment in bytes.
-    \param  srcalign    Source buffer alignment in bytes.
 
     \returns        \p dst buffer pointer.
 
     \sa shz_memcpy1(), shz_memcpy2(), shz_memcpy4(), shz_memcpy8(), shz_memcpy32(),
     shz_memcpy64(), shz_memcpy128()
 */
-SHZ_ACCESS(write_only, 1, 3) SHZ_ACCESS(read_only, 2, 3)
-SHZ_INLINE void* (shz_memcpy)(      void* SHZ_RESTRICT dst,
-                              const void* SHZ_RESTRICT src,
-                                   size_t              bytes,
-                                   size_t              dstalign,
-                                   size_t              srcalign) SHZ_NOEXCEPT;
+ #define shz_memcpy(dst, src, bytes)    shz_memcpy_(dst, src, bytes)
 
 /*! Generic drop-in fast memmove() replacement.
 

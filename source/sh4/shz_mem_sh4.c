@@ -20,9 +20,10 @@
 
 #include <assert.h>
 
+SHZ_ALIGNAS(32)
 void* shz_memcpy4_offset13_big_sh4_(      void* SHZ_RESTRICT dst,
-                      const void* SHZ_RESTRICT src,
-                           size_t              bytes) SHZ_NOEXCEPT {
+                                    const void* SHZ_RESTRICT src,
+                                         size_t              bytes) SHZ_NOEXCEPT {
     const uint8_t* SHZ_RESTRICT s = (const uint8_t* SHZ_RESTRICT)src;
           uint8_t* SHZ_RESTRICT d = (      uint8_t* SHZ_RESTRICT)dst;
     const bool offset1 = (((uintptr_t)src & 0x3) == 1);
@@ -135,6 +136,7 @@ void* shz_memcpy4_offset13_big_sh4_(      void* SHZ_RESTRICT dst,
     return dst;
 }
 
+SHZ_ALIGNAS(32)
 void* shz_memcpy_misaligned_small_sh4_(      void* SHZ_RESTRICT dst,
                                        const void* SHZ_RESTRICT src,
                                             size_t              bytes) SHZ_NOEXCEPT {
@@ -185,6 +187,7 @@ void* shz_memcpy_misaligned_small_sh4_(      void* SHZ_RESTRICT dst,
     return dst;
 }
 
+SHZ_ALIGNAS(32)
 void* shz_memcpy_misaligned_sh4_(      void* SHZ_RESTRICT dst,
                                  const void* SHZ_RESTRICT src,
                                       size_t              bytes) SHZ_NOEXCEPT {
@@ -227,6 +230,7 @@ void* shz_memcpy_misaligned_sh4_(      void* SHZ_RESTRICT dst,
     return dst;
 }
 
+SHZ_ALIGNAS(32)
 void* shz_memcpy_offset2_sh4_(      void* SHZ_RESTRICT dst,
                               const void* SHZ_RESTRICT src,
                                    size_t              bytes) SHZ_NOEXCEPT {
@@ -266,8 +270,8 @@ void* shz_memcpy_offset2_sh4_(      void* SHZ_RESTRICT dst,
 
 SHZ_ALIGNAS(32)
 SHZ_NO_INLINE static void* shz_memcpy_large_aligned_sh4_(      void* SHZ_RESTRICT dst,
-                                                          const void* SHZ_RESTRICT src,
-                                                               size_t              bytes) SHZ_NOEXCEPT {
+                                                         const void* SHZ_RESTRICT src,
+                                                              size_t              bytes) SHZ_NOEXCEPT {
     return shz_memcpy_large_inline_sh4_(__builtin_assume_aligned(dst, 4),
                                         __builtin_assume_aligned(src, 4),
                                         bytes);

@@ -28,6 +28,8 @@
 #   define SHZ_PREFETCH_(ptr)
 #endif
 
+ #define shz_memcpy_(dst, src, bytes)   (memcpy)((dst), (src), (bytes))
+
 SHZ_FORCE_INLINE void shz_dcache_alloc_line_sw(void* src) SHZ_NOEXCEPT { (void)src; }
 
 SHZ_FORCE_INLINE void* shz_memcpy_sw(      void* SHZ_RESTRICT dst,

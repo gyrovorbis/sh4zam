@@ -21,6 +21,9 @@
 #include <string.h>
 #include "shz_cdefs_sh4.inl.h"
 
+ #define shz_memcpy_(dst, src, bytes) \
+    (shz_memcpy_sh4)((dst), (src), (bytes), SHZ_ALIGNOF_DEREF(dst), SHZ_ALIGNOF_DEREF(src))
+
 extern void* shz_memcpy128_sh4_           (void* SHZ_RESTRICT dst, const void* SHZ_RESTRICT src, size_t bytes) SHZ_NOEXCEPT;
 extern void* shz_sq_memcpy32_sh4_         (void* SHZ_RESTRICT dst, const void* SHZ_RESTRICT src, size_t bytes) SHZ_NOEXCEPT;
 extern void* shz_memcpy4_offset13_big_sh4_(void* SHZ_RESTRICT dst, const void* SHZ_RESTRICT src, size_t bytes) SHZ_NOEXCEPT;
@@ -80,6 +83,7 @@ SHZ_FORCE_INLINE void* shz_memcpy1_sh4(      void* SHZ_RESTRICT dst,
 
         for(size_t i = 0; i < bytes; ++i) {
             uint8_t tmp = s[i];
+            
             asm("" : "+r"(tmp));
             d[i] = tmp;
         }
@@ -768,8 +772,8 @@ SHZ_FORCE_INLINE void* shz_memcpy4_offset3_sh4_(      void* SHZ_RESTRICT dst,
 }
 
 SHZ_FORCE_INLINE void* shz_memcpy_large_inline_sh4_(      void* SHZ_RESTRICT dst,
-                                                  const void* SHZ_RESTRICT src,
-                                                       size_t              bytes) SHZ_NOEXCEPT {
+                                                    const void* SHZ_RESTRICT src,
+                                                         size_t              bytes) SHZ_NOEXCEPT {
     const uint8_t* SHZ_RESTRICT s = (const uint8_t* SHZ_RESTRICT)src;
           uint8_t* SHZ_RESTRICT d = (      uint8_t* SHZ_RESTRICT)dst;
     size_t align, copied;
@@ -1093,6 +1097,7 @@ SHZ_FORCE_INLINE void* shz_memcpy_sh4(      void* SHZ_RESTRICT dst,
             return dst;
         }
 
+#if !SHZ_MEMCPY_SMALL
         if(bytes > 32)
             goto large;
         else
@@ -1131,6 +1136,7 @@ SHZ_FORCE_INLINE void* shz_memcpy_sh4(      void* SHZ_RESTRICT dst,
         }
 
         return dst;
+#endif
     }
 
 large:

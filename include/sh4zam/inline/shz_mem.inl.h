@@ -29,18 +29,6 @@ SHZ_FORCE_INLINE void shz_dcache_alloc_line(void* src) SHZ_NOEXCEPT {
 #endif
 }
 
-SHZ_FORCE_INLINE void* (shz_memcpy)(      void* SHZ_RESTRICT dst,
-                                    const void* SHZ_RESTRICT src,
-                                         size_t              bytes,
-                                         size_t              dstalign,
-                                         size_t              srcalign) SHZ_NOEXCEPT {
-#if SHZ_BACKEND == SHZ_SH4
-    return shz_memcpy_sh4(dst, src, bytes, dstalign, srcalign);
-#else
-    return shz_memcpy_sw(dst, src, bytes, dstalign, srcalign);
-#endif
-}
-
 SHZ_FORCE_INLINE void* shz_memmove(void* dst, const void* src, size_t bytes) SHZ_NOEXCEPT {
 #if SHZ_BACKEND == SHZ_SH4
     return shz_memmove_sh4(dst, src, bytes);
@@ -91,7 +79,7 @@ SHZ_FORCE_INLINE void* shz_memcpy8(      void* SHZ_RESTRICT dst,
 
 SHZ_FORCE_INLINE void* shz_memcpy32(      void* SHZ_RESTRICT dst,
                                     const void* SHZ_RESTRICT src,
-                                    size_t              bytes) SHZ_NOEXCEPT {
+                                         size_t              bytes) SHZ_NOEXCEPT {
 #if SHZ_BACKEND == SHZ_SH4
     return shz_memcpy32_sh4(dst, src, bytes);
 #else
