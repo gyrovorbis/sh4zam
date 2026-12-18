@@ -29,6 +29,7 @@ extern void* shz_memcpy_offset2_sh4_     (void* SHZ_RESTRICT dst, const void* SH
 extern void* shz_memcpy_misaligned_small_sh4_(void* SHZ_RESTRICT dst, const void* SHZ_RESTRICT src, size_t bytes) SHZ_NOEXCEPT;
 extern void* shz_memcpy_large_sh4_          (void* SHZ_RESTRICT dst, const void* SHZ_RESTRICT src, size_t bytes) SHZ_NOEXCEPT;
 extern void* shz_memcpy_fmov_lines_sh4_     (void* SHZ_RESTRICT dst, const void* SHZ_RESTRICT src, size_t bytes) SHZ_NOEXCEPT;
+extern void* shz_memmove_sh4_               (void* dst, const void* src, size_t bytes) SHZ_NOEXCEPT;
 
 SHZ_FORCE_INLINE void shz_dcache_alloc_line_sh4(void* src) SHZ_NOEXCEPT {
     asm volatile(
@@ -1068,22 +1069,8 @@ SHZ_FORCE_INLINE void* shz_memcpy_sh4(      void* SHZ_RESTRICT dst,
                 mov.l   @(r0, %[s]), %[a]
                 mov.l   %[a], @(r0, %[d])
             3:
-                tst     #0x60, r0
-                bf      7f
-                tst     #0x38, r0
+                tst     #0x78, r0
                 bt      10f
-                tst     #0x30, r0
-                bt      9f
-                tst     #8, r0
-                bt      8f
-                mov.l   @(20, %[s]), %[a]
-                mov.l   @(16, %[s]), %[b]
-                mov.l   %[a], @(20, %[d])
-                bra     8f
-                mov.l   %[b], @(16, %[d])
-            7:
-                cmp/eq  #32, r0
-                bt.s    6f
                 mov     %[s], %[c]
                 mov     %[d], %[o]
                 add     #4, %[c]
@@ -1092,29 +1079,10 @@ SHZ_FORCE_INLINE void* shz_memcpy_sh4(      void* SHZ_RESTRICT dst,
                 add     #-8, r0
                 mov.l   @(r0, %[s]), %[a]
                 mov.l   @(r0, %[c]), %[b]
-                cmp/eq  #32, r0
+                tst     #0x78, r0
                 mov.l   %[a], @(r0, %[d])
                 bf.s    4b
                 mov.l   %[b], @(r0, %[o])
-            6:
-                mov.l   @(28, %[s]), %[a]
-                mov.l   @(24, %[s]), %[b]
-                mov.l   @(20, %[s]), %[c]
-                mov.l   @(16, %[s]), %[o]
-                mov.l   %[a], @(28, %[d])
-                mov.l   %[b], @(24, %[d])
-                mov.l   %[c], @(20, %[d])
-                mov.l   %[o], @(16, %[d])
-            8:
-                mov.l   @(12, %[s]), %[a]
-                mov.l   @(8, %[s]), %[b]
-                mov.l   %[a], @(12, %[d])
-                mov.l   %[b], @(8, %[d])
-            9:
-                mov.l   @(4, %[s]), %[a]
-                mov.l   @%[s], %[b]
-                mov.l   %[a], @(4, %[d])
-                mov.l   %[b], @%[d]
             10:
             )"
             : "+z" (idx), [a] "=&r" (a), [b] "=&r" (b), [c] "=&r" (c), [o] "=&r" (o),
@@ -1127,7 +1095,7 @@ SHZ_FORCE_INLINE void* shz_memcpy_sh4(      void* SHZ_RESTRICT dst,
 
         if(bytes > 32)
             goto large;
-
+        else
         {
             uintptr_t o1, o2;
             uint32_t  c;
@@ -1165,11 +1133,6 @@ SHZ_FORCE_INLINE void* shz_memcpy_sh4(      void* SHZ_RESTRICT dst,
         return dst;
     }
 
-    if(!__builtin_constant_p(bytes) && bytes < 1536 &&
-       !(((uintptr_t)dst | (uintptr_t)src) & 0x3) && !(((uintptr_t)dst ^ (uintptr_t)src) & 0x7)) {
-        return shz_memcpy_fmov_lines_sh4_(dst, src, bytes);
-    }
-
 large:
     if(!__builtin_constant_p(bytes))
         return shz_memcpy_large_sh4_(dst, src, bytes);
@@ -1178,6 +1141,9 @@ large:
 }
 
 SHZ_FORCE_INLINE void* shz_memmove_sh4(void* dst, const void* src, size_t bytes) SHZ_NOEXCEPT {
+    if(!__builtin_constant_p(bytes))
+        return shz_memmove_sh4_(dst, src, bytes);
+
     if((uintptr_t)dst + bytes <= (uintptr_t)src || (uintptr_t)src + bytes <= (uintptr_t)dst)
         return shz_memcpy(dst, src, bytes);
     else

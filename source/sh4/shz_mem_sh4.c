@@ -277,8 +277,12 @@ SHZ_ALIGNAS(32)
 void* shz_memcpy_large_sh4_(      void* SHZ_RESTRICT dst,
                             const void* SHZ_RESTRICT src,
                                  size_t              bytes) SHZ_NOEXCEPT {
-    if(!(((uintptr_t)dst | (uintptr_t)src) & 0x3))
+    if(!(((uintptr_t)dst | (uintptr_t)src) & 0x3)) {
+        if(bytes < 1536 && !(((uintptr_t)dst ^ (uintptr_t)src) & 0x7))
+            return shz_memcpy_fmov_lines_sh4_(dst, src, bytes);
+
         return shz_memcpy_large_aligned_sh4_(dst, src, bytes);
+    }
 
     if(bytes <= 16) {
         if(SHZ_LIKELY(bytes))
@@ -300,4 +304,12 @@ void* shz_memcpy_fmov_lines_sh4_(      void* SHZ_RESTRICT dst,
                                  const void* SHZ_RESTRICT src,
                                       size_t              bytes) SHZ_NOEXCEPT {
     return shz_memcpy_fmov_lines_inline_sh4_(dst, src, bytes);
+}
+
+SHZ_ALIGNAS(32)
+void* shz_memmove_sh4_(void* dst, const void* src, size_t bytes) SHZ_NOEXCEPT {
+    if((uintptr_t)dst + bytes <= (uintptr_t)src || (uintptr_t)src + bytes <= (uintptr_t)dst)
+        return shz_memcpy_sh4(dst, src, bytes, 1, 1);
+    else
+        return memmove(dst, src, bytes);
 }

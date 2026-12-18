@@ -175,6 +175,32 @@ GBL_TEST_CASE(memcpy)
     GBL_TEST_VERIFY((memcpy_bench <BUFFER_SIZE, 8, 32, PADDING>)(shz_memcpy_));
 GBL_TEST_CASE_END
 
+GBL_TEST_CASE(memmove)
+    alignas(32) static uint8_t expected[4096];
+    alignas(32) static uint8_t actual[4096];
+    bool ok = true;
+
+    for(size_t n : { 0u, 1u, 3u, 16u, 31u, 33u, 127u, 128u, 255u, 1024u })
+        for(int shift : { -37, -8, -2, -1, 0, 1, 2, 8, 37, 1100 })
+            for(size_t off : { 0u, 1u, 2u, 4u }) {
+                const size_t src = 1536 + off;
+                const size_t dst = src + shift;
+
+                gblRandBuffer(expected, sizeof(expected));
+                ::memcpy(actual, expected, sizeof(actual));
+
+                ::memmove(expected + dst, expected + src, n);
+                shz::memmove(actual + dst, actual + src, n);
+
+                if(::memcmp(expected, actual, sizeof(actual))) {
+                    std::println("FAIL memmove n={} shift={} off={}", n, shift, off);
+                    ok = false;
+                }
+            }
+
+    GBL_TEST_VERIFY(ok);
+GBL_TEST_CASE_END
+
 GBL_TEST_CASE(memcpy_fast)
 #if !(SHZ_BACKEND == SHZ_SH4)
     GBL_TEST_SKIP("Skipping libfastmem test, SH4 only!");
@@ -445,6 +471,7 @@ GBL_TEST_REGISTER(memcpy1,
                   memcpy64,
                   memcpy128,
                   memcpy,
+                  memmove,
                   memcpy_fast,
                   memcpy_sq_32,
                   memcpy_sq_32_xmtrx,
