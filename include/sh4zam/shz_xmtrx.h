@@ -1235,6 +1235,50 @@ SHZ_INLINE void shz_xmtrx_load_apply_store_3x3(shz_mat3x3_t* out,
 
 //! @}
 
+/*! \name  Hamilton Products
+    \brief Hamilton products against a quaternion held within XMTRX.
+
+    XMTRX holds the 4x4 left-multiplication matrix of a quaternion \p q, so
+    that transforming a quaternion \p p against it yields the Hamilton product
+    `q * p`. Repeated transforms reuse the same \p q.
+
+    @{
+*/
+
+/*! Loads XMTRX with the left-multiplication matrix of \p q.
+
+    \sa shz_xmtrx_transform_quat(), shz_xmtrx_load_apply_store_quat()
+*/
+SHZ_INLINE void shz_xmtrx_load_quat(const shz_quat_t* q) SHZ_NOEXCEPT;
+
+/*! Returns the Hamilton product of the quaternion held within XMTRX and \p p.
+
+    XMTRX is left unmodified.
+
+    \sa shz_xmtrx_load_quat(), shz_quat_mult()
+*/
+SHZ_INLINE shz_quat_t shz_xmtrx_transform_quat(shz_quat_t p) SHZ_NOEXCEPT;
+
+/*! Stores the Hamilton product `q * p` into \p o.
+
+    This is the fastest way to multiply two quaternions, provided clobbering
+    XMTRX is acceptable.
+
+    This operation is equivalent to:
+        shz_xmtrx_load_quat(q);
+        *o = shz_xmtrx_transform_quat(*p);
+
+    \note
+    XMTRX is left holding the left-multiplication matrix of \p q.
+
+    \sa shz_xmtrx_load_quat(), shz_xmtrx_transform_quat(), shz_quat_mult()
+*/
+SHZ_INLINE void shz_xmtrx_load_apply_store_quat(      shz_quat_t* o,
+                                                const shz_quat_t* q,
+                                                const shz_quat_t* p) SHZ_NOEXCEPT;
+
+//! @}
+
 /*! \name  Transformations
     \brief Transforming vectors and points against XMTRX.
     @{

@@ -297,6 +297,41 @@ SHZ_INLINE void shz_xmtrx_load_4x4_sh4(const shz_mat4x4_t* matrix) SHZ_NOEXCEPT 
     : "m" (*matrix));
 }
 
+SHZ_FORCE_INLINE void shz_xmtrx_load_quat_sh4(const shz_quat_t* q) SHZ_NOEXCEPT {
+    register float w asm("fr4") = q->w;
+    register float x asm("fr5") = q->x;
+    register float y asm("fr6") = q->y;
+    register float z asm("fr7") = q->z;
+
+    SHZ_ASSERT_FPSCR_SZ_(0);
+
+    asm volatile(R"(
+        fschg
+        fmov    dr4, xd0
+        frchg
+        fmov    xd6, dr2
+        fmov    dr0, dr10
+        fmov    dr2, dr8
+        fschg
+        fmov    fr0, fr5
+        fmov    fr1, fr4
+        fmov    fr2, fr7
+        fmov    fr3, fr6
+        fneg    fr4
+        fschg
+        fmov    dr4, dr14
+        fmov    dr6, dr12
+        fschg
+        fneg    fr7
+        fneg    fr8
+        fneg    fr9
+        fneg    fr12
+        frchg
+    )"
+    :
+    : "f" (w), "f" (x), "f" (y), "f" (z));
+}
+
 SHZ_INLINE void shz_xmtrx_load_wxyz_4x4_sh4(const shz_mat4x4_t* matrix) SHZ_NOEXCEPT {
     SHZ_ASSERT_FPSCR_SZ_(0);
     asm volatile(R"(

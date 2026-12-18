@@ -3971,6 +3971,96 @@ GBL_TEST_CASE(load_apply_store_3x3)
             GBL_TEST_VERIFY(shz_equalf(shzRes.shz.elem2D[i][j], glmRes.shz.elem2D[i][j]));
 GBL_TEST_CASE_END
 
+static const shz::quat hamilton_quats_[] = {
+    shz::quat::identity(),
+    shz::quat::from_rotation_xyz(0.4f, -0.8f, 1.2f),
+    shz::quat::from_rotation_xyz(-2.9f, 0.7f, -0.4f),
+    shz::quat::from_rotation_zyx(1.1f, 1.3f, -2.2f),
+    shz::quat(0.5f, -1.5f, 2.0f, -0.25f),
+    shz::quat(-1.25f, 0.75f, -0.5f, 1.0f)
+};
+
+static shz::quat glm_hamilton_(const shz::quat& q, const shz::quat& p) {
+    versor a = { q.x, q.y, q.z, q.w }, b = { p.x, p.y, p.z, p.w }, d;
+    glm_quat_mul(a, b, d);
+    return shz::quat(d[3], d[0], d[1], d[2]);
+}
+
+static bool hamilton_matches_(const shz::quat& res, const shz::quat& ref) {
+    const float tol = 1e-3f * shz::fmaxf(1.0f, ref.magnitude());
+    return shz::fabsf(res.w - ref.w) <= tol && shz::fabsf(res.x - ref.x) <= tol &&
+           shz::fabsf(res.y - ref.y) <= tol && shz::fabsf(res.z - ref.z) <= tol;
+}
+
+static bool xmtrx_holds_quat_(const shz::quat& q) {
+    const shz::vec4 c = shz::xmtrx::read_col(0);
+    return hamilton_matches_(shz::quat(c.x, c.y, c.z, c.w), q);
+}
+
+template<typename F>
+static void bench_xmtrx_hamilton_(const char* name, F&& fn, const shz::quat& q, const shz::quat& p) {
+    (benchmark_cmp<shz::quat>)(
+        name, fn,
+        "shz::quat::mult", [](const shz::quat& q, const shz::quat& p) { return q.mult(p); },
+        q, p);
+    (benchmark_cmp<shz::quat>)(
+        name, fn,
+        "glm_quat_mul", [](const shz::quat& q, const shz::quat& p) { return glm_hamilton_(q, p); },
+        q, p);
+}
+
+GBL_TEST_CASE(load_quat)
+    for(const shz::quat& q : hamilton_quats_) {
+        randomize_xmtrx_();
+        shz::xmtrx::load(q);
+
+        alignas(32) shz::mat4x4 m;
+        shz::xmtrx::store(&m);
+
+        for(unsigned c = 0; c < 4; ++c) {
+            shz::quat e(c == 0, c == 1, c == 2, c == 3);
+            const shz::quat ref = glm_hamilton_(q, e);
+            const shz::vec4 col = m.col(c);
+            GBL_TEST_VERIFY(hamilton_matches_(shz::quat(col.x, col.y, col.z, col.w), ref));
+        }
+    }
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(transform_quat)
+    for(const shz::quat& q : hamilton_quats_)
+        for(const shz::quat& p : hamilton_quats_) {
+            randomize_xmtrx_();
+            shz::xmtrx::load(q);
+            GBL_TEST_VERIFY(hamilton_matches_(shz::xmtrx::transform(p), glm_hamilton_(q, p)));
+            GBL_TEST_VERIFY(xmtrx_holds_quat_(q));
+        }
+
+    shz::xmtrx::load(hamilton_quats_[1]);
+    bench_xmtrx_hamilton_("shz::xmtrx::transform(quat) [preloaded]",
+        [](const shz::quat&, const shz::quat& p) { return shz::xmtrx::transform(p); },
+        hamilton_quats_[1], hamilton_quats_[2]);
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(load_apply_store_quat)
+    for(const shz::quat& q : hamilton_quats_)
+        for(const shz::quat& p : hamilton_quats_) {
+            randomize_xmtrx_();
+
+            shz::quat o;
+            shz::xmtrx::load_apply_store(&o, q, p);
+            GBL_TEST_VERIFY(hamilton_matches_(o, glm_hamilton_(q, p)));
+            GBL_TEST_VERIFY(xmtrx_holds_quat_(q));
+        }
+
+    bench_xmtrx_hamilton_("shz::xmtrx::load_apply_store(quat)",
+        [](const shz::quat& q, const shz::quat& p) {
+            shz::quat o;
+            shz::xmtrx::load_apply_store(&o, q, p);
+            return o;
+        },
+        hamilton_quats_[1], hamilton_quats_[2]);
+GBL_TEST_CASE_END
+
 GBL_TEST_CASE(blend_4x4)
     // Blend a single joint matrix onto a known starting matrix.
     // Expectation: XMTRX[i] = XMTRX_old[i] + joint[i] * weight, for all 16
@@ -6014,6 +6104,9 @@ GBL_TEST_REGISTER(read_write_registers,
                   apply_3x3,
                   apply_transpose_3x3,
                   load_apply_store_3x3,
+                  load_quat,
+                  transform_quat,
+                  load_apply_store_quat,
                   blend_4x4,
                   blend_3x4,
                   blend_4x3,

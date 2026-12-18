@@ -1746,6 +1746,29 @@ SHZ_FORCE_INLINE void shz_xmtrx_invert(void) SHZ_NOEXCEPT {
 #endif
 }
 
+/* ========== Hamilton Products ========== */
+
+SHZ_FORCE_INLINE void shz_xmtrx_load_quat(const shz_quat_t* q) SHZ_NOEXCEPT {
+#if SHZ_BACKEND == SHZ_SH4
+    shz_xmtrx_load_quat_sh4(q);
+#else
+    shz_xmtrx_load_quat_sw(q);
+#endif
+}
+
+SHZ_FORCE_INLINE shz_quat_t shz_xmtrx_transform_quat(shz_quat_t p) SHZ_NOEXCEPT {
+    const shz_vec4_t o = shz_xmtrx_transform_vec4(shz_vec4_init(p.w, p.x, p.y, p.z));
+
+    return shz_quat_init(o.x, o.y, o.z, o.w);
+}
+
+SHZ_FORCE_INLINE void shz_xmtrx_load_apply_store_quat(      shz_quat_t* o,
+                                                      const shz_quat_t* q,
+                                                      const shz_quat_t* p) SHZ_NOEXCEPT {
+    shz_xmtrx_load_quat(q);
+    *o = shz_xmtrx_transform_quat(*p);
+}
+
 /* ========== Transformations ========== */
 
 SHZ_FORCE_INLINE shz_vec4_t shz_xmtrx_transform_vec4(shz_vec4_t vec) SHZ_NOEXCEPT {

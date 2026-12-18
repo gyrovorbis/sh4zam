@@ -1336,6 +1336,28 @@ struct xmtrx {
 
 //! @}
 
+/*! \name  Hamilton Products
+    \brief Hamilton products against a quaternion held within XMTRX.
+    @{
+*/
+
+    //! C++ wrapper around shz_xmtrx_load_quat().
+    SHZ_FORCE_INLINE static void load(const shz_quat_t& q) noexcept {
+        shz_xmtrx_load_quat(&q);
+    }
+
+    //! C++ wrapper around shz_xmtrx_transform_quat().
+    SHZ_FORCE_INLINE static quat transform(const shz_quat_t& p) noexcept {
+        return shz_xmtrx_transform_quat(p);
+    }
+
+    //! C++ wrapper around shz_xmtrx_load_apply_store_quat().
+    SHZ_FORCE_INLINE static void load_apply_store(shz_quat_t* o, const shz_quat_t& q, const shz_quat_t& p) noexcept {
+        shz_xmtrx_load_apply_store_quat(o, &q, &p);
+    }
+
+//! @}
+
 /*! \name  Transformations
     \brief Transforming vectors and points against XMTRX.
     @{

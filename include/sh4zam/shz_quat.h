@@ -44,6 +44,7 @@ typedef struct shz_quat {
                 shz_vec3_t axis; //!< 3D vector representing axis of rotation
             };
         };
+        shz_vec4_t vec;          //!< 4D vector API compatibility
         float e[4];              //!< Array-indexed components.
     };
 } shz_quat_t;
@@ -403,7 +404,21 @@ SHZ_INLINE shz_quat_t shz_quat_sub(shz_quat_t q, shz_quat_t p) SHZ_NOEXCEPT;
 //! Scales the components of the given quaternion by the given factor.
 SHZ_INLINE shz_quat_t shz_quat_scale(shz_quat_t q, float f) SHZ_NOEXCEPT;
 
-//! Multiplies the two quaternions, returning the result as a new quaternion.
+/*! Multiplies the two quaternions, returning the result as a new quaternion.
+
+    Fastest way to do a one-off multiplication between two quaternions without
+    clobbering XMTRX.
+
+    \note If multiplying a batch of quaternions against a single \p q1, OR if
+          clobbering XMTRX is acceptable, favor shz_xmtrx_load_apply_store_quat().
+
+    \param  q1  The first quaternion to multiply, on the left
+    \param  q2  The second quaternion to multiply, on the right.
+
+    \returns    The resulting quaternion from multiplying \p q1 by \p q2.
+
+    \sa shz_xmtrx_load_apply_store_quat()
+*/
 SHZ_INLINE shz_quat_t shz_quat_mult(shz_quat_t q1, shz_quat_t q2) SHZ_NOEXCEPT;
 
 //! Divides quaternion \p p by quaternion \p q (multiplying by its inverse), returning the resulting quaternion.

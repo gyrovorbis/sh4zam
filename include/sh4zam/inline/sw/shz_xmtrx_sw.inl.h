@@ -164,6 +164,14 @@ SHZ_FORCE_INLINE void shz_xmtrx_load_4x4_sw(const shz_mat4x4_t* matrix) SHZ_NOEX
     xmtrx_state_->col[3] = cols[3];
 }
 
+SHZ_FORCE_INLINE void shz_xmtrx_load_quat_sw(const shz_quat_t* q) SHZ_NOEXCEPT {
+    shz_mat4x4_t* xmtrx_state_ = shz_xmtrx_state_();
+    xmtrx_state_->col[0] = shz_vec4_init( q->w,  q->x,  q->y,  q->z);
+    xmtrx_state_->col[1] = shz_vec4_init(-q->x,  q->w,  q->z, -q->y);
+    xmtrx_state_->col[2] = shz_vec4_init(-q->y, -q->z,  q->w,  q->x);
+    xmtrx_state_->col[3] = shz_vec4_init(-q->z,  q->y, -q->x,  q->w);
+}
+
 SHZ_FORCE_INLINE void shz_xmtrx_load_wxyz_4x4_sw(const shz_mat4x4_t* matrix) SHZ_NOEXCEPT {
     shz_mat4x4_t* xmtrx_state_ = shz_xmtrx_state_();
     const shz_vec4_t* cols = matrix->col;
