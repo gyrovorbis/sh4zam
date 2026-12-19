@@ -46,7 +46,7 @@ There is a trap with `-m4-single` when doing low-level programming with inline a
 
 The golden rule when mixing `-m4-single`, `double` variables and inline asm: NEVER let `double` precision variables get anywhere near your inline SH4 assembly routines which do FP calculations, ensuring the SH4 is always in single-precision mode when entering such routines.
 
-Upstream's tips describe `assert()` checks of the FP precision mode around the inline asm routines. The debug asserts in the SH4 routines cover alignment, sizes and indices, not the FPU mode, so don't count on a debug build to catch a stray `double`.
+Debug builds help here: SH4ZAM's SH4 routines that switch to paired moves `assert()` that FPSCR.SZ is clear on entry, so a debug build catches a stray `double` that left the FPU in the wrong mode at the call site that hit it.
 
 ### Double promotion
 
@@ -56,7 +56,11 @@ Beware of binary arithmetic between a `float` and a `uint32_t`: the SH4's intege
 
 ## Non-debug builds
 
-KallistiOS, SH4ZAM, and many other libraries use `assert()` to add extra validation and sanity checks, so that potential bugs are caught immediately in debug builds for the price of a little performance. SH4ZAM's checks cover almost every SH4 routine, not just the memory ones: each asserts on entry that the FPU is in single-precision mode, which costs a register read and a branch per call. When profiling, benchmarking and releasing, build everything with `-DNDEBUG` to disable those checks; timings from a build without it don't reflect SH4ZAM's real performance. If you run into issues and need help debugging, rebuild a debug binary with `assert()` enabled to see if it catches anything bad.
+KallistiOS, SH4ZAM, and many other libraries use `assert()` to add extra validation and sanity checks, so that potential bugs are caught immediately in debug builds for the price of a little performance. When profiling, benchmarking and releasing, build everything with `-DNDEBUG` to disable those checks; timings from a build without it don't reflect SH4ZAM's real performance.
+
+SH4ZAM's checks cover pointer alignment, size multiples, row and column indices, singular matrices passed to inverses, and the FPU's FPSCR.SZ and FPSCR.PR state. The FPSCR checks run on entry to almost every SH4 routine, not just the memory ones, so each call pays for a register read and a branch. Stock KallistiOS leaves `NDEBUG` undefined (it is commented out in `environ.sh.sample`), so they are on unless you enable it in your `environ.sh`; with CMake, `-DCMAKE_BUILD_TYPE=Release` also defines it. Most of these checks live in SH4ZAM's inline headers, so `NDEBUG` has to be defined when compiling your own code, not only when building `libsh4zam.a`. A failed check means a call broke a routine's documented precondition: fix the call, not the check.
+
+If you run into issues and need help debugging, rebuild a debug binary with `assert()` enabled to see if it catches anything bad.
 
 ## Fast division and inversion
 

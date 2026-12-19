@@ -37,7 +37,7 @@ struct vec2;
 struct vec3;
 struct vec4;
 
-/*! Common C++ base structure inherited by all vector types. 
+/*! Common C++ base structure inherited by all vector types.
 
     This struct template serves as the base class for all
     concrete vector types, providing:

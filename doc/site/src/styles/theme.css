@@ -225,6 +225,15 @@ nav.sidebar .group-label .large {
 	white-space: normal;
 }
 
+.shz-bench-grid th:nth-child(n + 2),
+.shz-bench-grid td:nth-child(n + 2) {
+	white-space: nowrap;
+	text-align: end;
+}
+.shz-bench-grid tbody tr:last-child td {
+	border-top: 1px solid var(--shz-border-3);
+}
+
 /* Code blocks (Expressive Code frames) */
 .expressive-code .frame {
 	box-shadow: none !important;

@@ -28,6 +28,13 @@
 #define BENCHMARK_ITERATION_MATCHES     3
 #define BENCHMARK_CMP_ROUNDS            4
 
+#ifndef BENCHMARK_LINE_PHASE
+#   define BENCHMARK_LINE_PHASE         0
+#endif
+
+#define BENCHMARK_STR__(x) #x
+#define BENCHMARK_STR_(x)  BENCHMARK_STR__(x)
+
 #ifndef BENCHMARK_PC2_UNCACHED_MODE
 #   define BENCHMARK_PC2_UNCACHED_MODE  PMCR_PIPELINE_FREEZE_BY_DCACHE_MISS_MODE
 #endif
@@ -268,6 +275,9 @@ benchmark_stats benchmark_measure(auto res, auto&& function, Args&&... args) noe
         // Align the functin-under-test to an icache line boundary on SH4 for fairness.
         asm volatile(R"(
             .balign 32;;;;;;;;;;;;;;;
+            .rept   ()" BENCHMARK_STR_(BENCHMARK_LINE_PHASE) R"( / 2)
+            nop
+            .endr;;;;;;;;;;;;
             mov.w   %[s1], @%[p1]
             mov.w   %[s2], @%[p2]
         )"

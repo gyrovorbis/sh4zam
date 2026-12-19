@@ -74,6 +74,14 @@ Use the API that matches the project's language:
 - **C++ projects use the C++ API** (`#include <sh4zam/shz_sh4zam.hpp>`, namespace `shz::`): the types (`shz::vec3`, `shz::mat4x4`, `shz::quat`, ...) with member functions and operators, and the free-function wrappers (`shz::sqrtf()`, `shz::sinf()`, ...). The wrappers are force-inlined and cost nothing over the C calls. Only fall back to the C API from C++ for a routine that has no C++ wrapper.
 - **C projects use the C API** (`#include <sh4zam/shz_sh4zam.h>`, prefix `shz_`).
 
+## Debug builds check preconditions at run time; release builds need `NDEBUG`
+
+Unless `NDEBUG` is defined, SH4ZAM checks its preconditions at run time with `assert()`: pointer alignment, size multiples, row and column indices, singular matrices passed to inverses, and the SH4 FPU state (FPSCR.SZ must be clear when entering routines that switch to paired moves). These checks cost cycles on every call. Stock KallistiOS leaves `NDEBUG` undefined (it is commented out in `environ.sh.sample`), so they are on by default.
+
+- For release builds and for every benchmark, define `NDEBUG`: add `export KOS_CFLAGS="${KOS_CFLAGS} -DNDEBUG"` to `environ.sh`, or configure CMake with `-DCMAKE_BUILD_TYPE=Release`. Most of the checks live in inline headers, so `NDEBUG` must be defined when compiling *your* code, not only when building `libsh4zam.a`.
+- A failed assertion means the caller broke a documented precondition, such as a misaligned pointer or `double`-precision code leaving FPSCR.SZ set. Fix the call site. Do not remove the check, define `NDEBUG` to silence it, or replace the SH4ZAM routine to make it go away.
+- Keep the checks enabled while developing. They catch these bugs where they happen, instead of as silently corrupted data later.
+
 ## Survey the API before writing math code
 
 SH4ZAM covers far more than vectors and matrices: scalar `<math.h>` replacements, trig, vectors, matrices, quaternions, the XMTRX register-bank API, complex numbers and FFT, and memory/store-queue/cache routines. Before writing or keeping any math in a project that uses SH4ZAM, check whether SH4ZAM already provides it, and use the SH4ZAM routine if it does.
@@ -148,7 +156,7 @@ Any claim that a hand-rolled implementation is faster than a SH4ZAM routine must
 - benchmarks from builds without `-DNDEBUG` (see [Debug vs. release builds](#debug-vs-release-builds));
 - general claims about what "should" be faster.
 
-Report both uncached and cached timings, since the two often disagree. SH4ZAM's own harness (`benchmark_cmp()` in `test/shz_test.hpp`) measures both with the hardware counters and can be reused for this.
+Build every benchmark with `NDEBUG` defined, since debug builds add SH4ZAM's run-time checks to the SH4ZAM side of the comparison. Report both uncached and cached timings, since the two often disagree. SH4ZAM's own harness (`benchmark_cmp()` in `test/shz_test.hpp`) measures both with the hardware counters and can be reused for this.
 
 If a hardware benchmark does show a faster approach, do not keep it privately. Submit it upstream as described in the next section.
 

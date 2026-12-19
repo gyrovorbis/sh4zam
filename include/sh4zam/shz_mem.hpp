@@ -28,7 +28,8 @@ namespace shz {
         }
 
         //! C++ wrapper around shz_memcpy().
-        SHZ_FORCE_INLINE void* memcpy(void* SHZ_RESTRICT dst, const void* SHZ_RESTRICT src, size_t bytes) noexcept {
+        template<typename D, typename S>
+        SHZ_FORCE_INLINE void* memcpy(D* SHZ_RESTRICT dst, const S* SHZ_RESTRICT src, size_t bytes) noexcept {
             return shz_memcpy(dst, src, bytes);
         }
     }

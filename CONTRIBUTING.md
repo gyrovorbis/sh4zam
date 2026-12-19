@@ -3,7 +3,7 @@
 So you want to contribute in some way to SH4ZAM? Sweet. We're pretty casual and easy-going. Nothing super formal is really required. Just a bunch of nerds trying to give the Dreamcast and SH4 communities some fast math is all. :)
 
 ## Desired Contributions
-Pretty much anything that could be seen as adding value to the library, examples, documentation, or anything tangentially related to it is something we'll happily accept. We don't care how large or small it is. 
+Pretty much anything that could be seen as adding value to the library, examples, documentation, or anything tangentially related to it is something we'll happily accept. We don't care how large or small it is.
 Don't be shy!
 
 This is not an exhaustive list, but here are some examples of useful contributions:

@@ -35,7 +35,7 @@ SHZ_INLINE shz_vec3_t shz_quat_transform_vec3_sw(shz_quat_t q, shz_vec3_t v) SHZ
 
     shz_vec3_t cross_qv = shz_vec3_cross(q.axis, v);
 
-    return shz_vec3_dot3(shz_vec3_init(2.0f * dot_qqv.y, 
+    return shz_vec3_dot3(shz_vec3_init(2.0f * dot_qqv.y,
                                       (q.w * q.w) - dot_qqv.x,
                                       2.0f * q.w),
                          shz_vec3_init(q.x, v.x, cross_qv.x),

@@ -2122,8 +2122,8 @@ GBL_TEST_CASE(vec2Smoothstep)
     GBL_TEST_VERIFY(shz::vec2::smoothstep_safe(shz::vec2(0.5f, 0.5f), 1.0f, 0.0f).y  > shz::vec2::smoothstep_safe(shz::vec2(0.75f, 0.75f), 1.0f, 0.0f).y);
 
     // Per component test
-    GBL_TEST_VERIFY(shz::vec2::smoothstep_safe(shz::vec2(1.5f, 0.5f), 
-                                               shz::vec2(1.0f, 0.0f), 
+    GBL_TEST_VERIFY(shz::vec2::smoothstep_safe(shz::vec2(1.5f, 0.5f),
+                                               shz::vec2(1.0f, 0.0f),
                                                shz::vec2(2.0f, 1.0f)) == shz::vec2(0.5f, 0.5f));
 
     // Conversion case, sideffect of vector constructor
@@ -2200,7 +2200,7 @@ GBL_TEST_CASE(vec4InvSqrtf)
         std::println("{} vs {}", shzv, ceev);
 #endif
         if(isnan(shzv.x) && isnan(ceev)) return true;
-        return shz::equalf(shzv.x, ceev) 
+        return shz::equalf(shzv.x, ceev)
                 && shz::equalf(shzv.y, ceev)
                 && shz::equalf(shzv.z, ceev)
                 && shz::equalf(shzv.w, ceev);

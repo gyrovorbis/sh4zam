@@ -367,7 +367,7 @@ SHZ_FORCE_INLINE shz_vec2_t shz_vec2_inv(shz_vec2_t vec) SHZ_NOEXCEPT {
 
 SHZ_FORCE_INLINE shz_vec3_t shz_vec3_inv(shz_vec3_t vec) SHZ_NOEXCEPT {
     return shz_vec3_init(1.0f / vec.x, 1.0f / vec.y, 1.0f / vec.z);
-}   
+}
 
 SHZ_FORCE_INLINE shz_vec4_t shz_vec4_inv(shz_vec4_t vec) SHZ_NOEXCEPT {
 #if SHZ_BACKEND == SHZ_SPU
@@ -1291,4 +1291,4 @@ SHZ_FORCE_INLINE shz_vec4_t shz_vec4_half_angle(shz_vec4_t a, shz_vec4_t b) SHZ_
 }
 
  //! \endcond
- 
+

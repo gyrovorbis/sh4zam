@@ -41,14 +41,18 @@ rerun: clean run
 flycast: tests
 	flycast $(CMAKE_BUILD_DIR)/test/Sh4zamTests.elf
 
+# Builds, runs, and plots the memcpy benchmarks on a Dreamcast.
+memcpy-bench:
+	./test/memcpy/shz_memcpy_bench.sh
+
 # Installs the static library as a KOS port.
 install: lib
-	ln -sf $(CURDIR)/$(CMAKE_BUILD_DIR)/libsh4zam.a $(KOS_PORTS)/lib/libsh4zam.a
+	-ln -sf $(CURDIR)/$(CMAKE_BUILD_DIR)/libsh4zam.a $(KOS_PORTS)/lib/libsh4zam.a
 	rm -rf $(KOS_PORTS)/include/sh4zam
-	ln -sf $(CURDIR)/include/sh4zam $(KOS_PORTS)/include/sh4zam
-	ln -sf $(CURDIR)/$(CMAKE_BUILD_DIR)/libsh4zam.a $(KOS_BASE)/sysroot/dreamcast/lib/libsh4zam.a
+	-ln -sf $(CURDIR)/include/sh4zam $(KOS_PORTS)/include/sh4zam
+	-ln -sf $(CURDIR)/$(CMAKE_BUILD_DIR)/libsh4zam.a $(KOS_BASE)/sysroot/dreamcast/lib/libsh4zam.a
 	rm -rf $(KOS_BASE)/sysroot/dreamcast/include/sh4zam
-	ln -sf $(CURDIR)/include/sh4zam $(KOS_BASE)/sysroot/dreamcast/include/sh4zam
+	-ln -sf $(CURDIR)/include/sh4zam $(KOS_BASE)/sysroot/dreamcast/include/sh4zam
 
 # Uninstalls the static library from KOS addons.
 uninstall:
@@ -87,6 +91,11 @@ docs:
 # Regenerates the GitHub pages website and opens in the browser.
 site:
 	./doc/site/run.sh --build
+
+# Measures every benchmark on a Dreamcast and updates the website with the results.
+# Run for each release: make site-benchmarks VERSION=v1.2.3
+site-benchmarks:
+	./doc/site/update-benchmarks.sh $(VERSION)
 
 # Updates the git repository to the latest.
 update:

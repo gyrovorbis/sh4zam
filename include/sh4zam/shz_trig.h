@@ -95,13 +95,13 @@
 
 SHZ_DECLS_BEGIN
 
-/*! Pair representing the sine and cosine of a given angle. 
- *  
+/*! Pair representing the sine and cosine of a given angle.
+ *
  *  The SH4 provides a single instruction, `FSCA`, for retrieving fast
  *  approximations of \b both the sine and cosine of a given angle. As such,
  *  when you need both values, it's most efficient to grab them both at once as
- *  a pair using this structure than it is to retrieve them separately. 
- * 
+ *  a pair using this structure than it is to retrieve them separately.
+ *
  *  \sa shz_sincosf(), shz_sincosf_deg()
  */
 typedef struct shz_sincos {

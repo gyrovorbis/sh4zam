@@ -71,7 +71,7 @@ namespace shz {
         SHZ_FORCE_INLINE static quat identity() noexcept {
             return shz_quat_identity();
         }
-        
+
         //! C++ convenience wrapper for shz_quat_from_rotation_xyz().
         SHZ_FORCE_INLINE static quat from_rotation_xyz(float x, float y, float z) noexcept {
             return shz_quat_from_rotation_xyz(x, y, z);

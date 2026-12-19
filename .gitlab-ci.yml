@@ -1,6 +1,6 @@
 include:
   - remote: https://raw.githubusercontent.com/gyrovorbis/libgimbal/master/util/pipeline-template.yml
- 
+
 variables:
   BINARY_PATH: test
   BINARY_NAME: Sh4zamTests

@@ -291,14 +291,14 @@ static void shz_fft_bit_reverse(shz_complex_t* s, size_t size) {
     SHZ_FSCHG();
     for(size_t i = 1; i < (size - 1); i++) {
         k = size >> 1;
-        
+
         while(k <= j) {
             j -= k;
             k >>= 1;
         }
-        
+
         j += k;
-        
+
         if(i < j) {
             asm(R"(
                 fmov.d @%[i], xd0

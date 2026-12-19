@@ -78,7 +78,7 @@ namespace shz {
         SHZ_FORCE_INLINE float cotf() const noexcept { return shz_sincos_cotf(*this); }
 
         // Conversion operator to a std::pair<> of two floats, for sine and cosine values.
-        SHZ_FORCE_INLINE operator std::pair<float, float>() const noexcept { 
+        SHZ_FORCE_INLINE operator std::pair<float, float>() const noexcept {
             return std::pair(sinf(), cosf());
         }
     };
