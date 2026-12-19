@@ -63,4 +63,6 @@ if(SHZ_DISABLE_BENCHMARKS)
     target_compile_definitions(Sh4zamTests PRIVATE SHZ_DISABLE_BENCHMARKS)
 endif(SHZ_DISABLE_BENCHMARKS)
 
-add_subdirectory(memcpy)
+if(PLATFORM_DREAMCAST)
+    add_subdirectory(memcpy)
+endif()
