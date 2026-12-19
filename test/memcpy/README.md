@@ -4,6 +4,8 @@ Measures `shz_memcpy()` on a real Dreamcast against newlib's `memcpy()` and libf
 
 This is separate from the regular unit tests because it takes several minutes. `make run` only runs a short `shz_memcpy()` check.
 
+It only builds for the Dreamcast, and only when asked for: default builds, including CI, skip it. The commands below build it for you. To build it yourself, use the `Sh4zamMemcpyPlot` CMake target.
+
 ## Requirements
 
 - KallistiOS, with libfastmem installed from kos-ports

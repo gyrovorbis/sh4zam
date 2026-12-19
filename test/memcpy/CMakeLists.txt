@@ -4,7 +4,7 @@ if(PLATFORM_DREAMCAST)
     set(SHZ_LZ4_FAST_SOURCE shz_memcpy_lz4_fast.c)
 endif()
 
-add_executable(Sh4zamMemcpyPlot
+add_executable(Sh4zamMemcpyPlot EXCLUDE_FROM_ALL
     shz_memcpy_plot.hpp
     shz_memcpy_plot_typed.cpp
     shz_memcpy_plot_small_0.cpp
