@@ -1,11 +1,13 @@
 // @ts-check
 import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import sitemap from '@astrojs/sitemap';
 import { lastmodMap } from './src/lib/lastmod.mjs';
 import { docsEditUrl } from './src/lib/repo.mjs';
 import rehypeBaseLinks from './src/plugins/rehype-base-links.mjs';
+import rehypeChartImages from './src/plugins/rehype-chart-images.mjs';
 
 // SITE_URL may include a path (GitHub Pages preview: https://<user>.github.io/sh4zam).
 const siteUrl = new URL(process.env.SITE_URL || 'https://sh4zam.com');
@@ -26,7 +28,7 @@ export default defineConfig({
 	markdown: {
 		// Keep `--` and quotes exactly as written in the upstream headers.
 		smartypants: false,
-		rehypePlugins: [[rehypeBaseLinks, { base }]],
+		rehypePlugins: [[rehypeChartImages, { publicDir: fileURLToPath(new URL('./public', import.meta.url)) }], [rehypeBaseLinks, { base }]],
 	},
 	integrations: [
 		sitemap({
@@ -112,7 +114,7 @@ export default defineConfig({
 				},
 				{
 					label: 'More',
-					items: ['benchmarks', 'showcase', 'resources', 'community', 'contributing', 'changelog', 'for-agents'],
+					items: [{ label: 'Benchmarks', items: [{ label: 'All routines', slug: 'benchmarks' }, { label: 'memcpy', slug: 'benchmarks/memcpy' }] }, 'showcase', 'resources', 'community', 'contributing', 'changelog', 'for-agents'],
 				},
 			],
 		}),

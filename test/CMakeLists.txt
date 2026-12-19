@@ -19,27 +19,7 @@ set(CGLM_SHARED OFF)
 set(CGLM_STATIC ON)
 add_subdirectory(cglm)
 
-set(SHZ_MEMCPY_PLOT_SOURCES
-    shz_memcpy_plot.hpp
-    shz_memcpy_plot_typed.cpp
-    shz_memcpy_plot_small_0.cpp
-    shz_memcpy_plot_small_1.cpp
-    shz_memcpy_plot_small_2.cpp
-    shz_memcpy_plot_small_3.cpp
-    shz_memcpy_plot_large.cpp
-    shz_memcpy_plot_lz4.cpp
-    shz_memcpy_lz4.h
-    shz_memcpy_lz4_shz.c
-    shz_memcpy_lz4_libc.c)
-
-if(PLATFORM_DREAMCAST)
-    list(APPEND SHZ_MEMCPY_PLOT_SOURCES shz_memcpy_lz4_fast.c)
-endif()
-
-set(SHZ_LZ4_INCLUDE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/libgimbal/lib/lib/lz4/lib)
-
 add_executable(Sh4zamTests
-    ${SHZ_MEMCPY_PLOT_SOURCES}
     shz_test.c
     shz_test_scenario.c
     shz_test_scenario.h
@@ -54,7 +34,7 @@ add_executable(Sh4zamTests
     shz_mem_test_suite.cpp)
 
 target_include_directories(Sh4zamTests
-    PRIVATE .. ${SHZ_LZ4_INCLUDE_DIR})
+    PRIVATE ..)
 
 set(LIBS libGimbal sh4zam cglm)
 
@@ -68,20 +48,9 @@ endif()
 
 target_link_libraries(Sh4zamTests PRIVATE ${LIBS})
 
-add_executable(Sh4zamMemcpyPlot
-    ${SHZ_MEMCPY_PLOT_SOURCES}
-    shz_memcpy_plot_main.cpp
-    shz_memcpy_plot_pad.cpp)
-
-target_include_directories(Sh4zamMemcpyPlot
-    PRIVATE .. ${CMAKE_CURRENT_BINARY_DIR} ${SHZ_LZ4_INCLUDE_DIR})
-
-target_link_libraries(Sh4zamMemcpyPlot PRIVATE ${LIBS})
-
 if(PLATFORM_DREAMCAST)
     include(kallistios REQUIRED)
     kos_run_target(Sh4zamTests run-sh4zam-tests)
-    kos_run_target(Sh4zamMemcpyPlot run-sh4zam-memcpy-plot)
     file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/lto-cache)
     target_link_options(Sh4zamTests PRIVATE -flto-incremental=${CMAKE_CURRENT_BINARY_DIR}/lto-cache)
 endif()
@@ -92,6 +61,6 @@ option(SHZ_DISABLE_BENCHMARKS "Disable SH4ZAM test benchmarks" OFF)
 
 if(SHZ_DISABLE_BENCHMARKS)
     target_compile_definitions(Sh4zamTests PRIVATE SHZ_DISABLE_BENCHMARKS)
-    target_compile_definitions(Sh4zamMemcpyPlot PRIVATE SHZ_DISABLE_BENCHMARKS)
 endif(SHZ_DISABLE_BENCHMARKS)
 
+add_subdirectory(memcpy)

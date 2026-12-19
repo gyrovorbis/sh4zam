@@ -1,0 +1,1479 @@
+{
+	"version": "development build after v0.11.0",
+	"toolchain": "GCC 17.0.0 20261118 (experimental)",
+	"flags": "-O3 -mlra -fipa-pta -ffast-math -ffp-contract=fast -fomit-frame-pointer -m4-single -ml -mfsrra -mfsca",
+	"points": [
+		{
+			"size": "runtime",
+			"bytes": 8,
+			"align": "a32",
+			"shz_memcpy": {
+				"cached": 36,
+				"uncached": 158
+			},
+			"memcpy": {
+				"cached": 61,
+				"uncached": 231
+			},
+			"memcpy_fast": {
+				"cached": 37,
+				"uncached": 197
+			}
+		},
+		{
+			"size": "runtime",
+			"bytes": 8,
+			"align": "a8",
+			"shz_memcpy": {
+				"cached": 36,
+				"uncached": 158
+			},
+			"memcpy": {
+				"cached": 61,
+				"uncached": 231
+			},
+			"memcpy_fast": {
+				"cached": 37,
+				"uncached": 197
+			}
+		},
+		{
+			"size": "runtime",
+			"bytes": 8,
+			"align": "a4",
+			"shz_memcpy": {
+				"cached": 36,
+				"uncached": 158
+			},
+			"memcpy": {
+				"cached": 61,
+				"uncached": 231
+			},
+			"memcpy_fast": {
+				"cached": 37,
+				"uncached": 197
+			}
+		},
+		{
+			"size": "runtime",
+			"bytes": 8,
+			"align": "same",
+			"shz_memcpy": {
+				"cached": 48,
+				"uncached": 247.5
+			},
+			"memcpy": {
+				"cached": 61,
+				"uncached": 231
+			},
+			"memcpy_fast": {
+				"cached": 49,
+				"uncached": 189
+			}
+		},
+		{
+			"size": "runtime",
+			"bytes": 8,
+			"align": "off2",
+			"shz_memcpy": {
+				"cached": 48,
+				"uncached": 247.5
+			},
+			"memcpy": {
+				"cached": 61,
+				"uncached": 231
+			},
+			"memcpy_fast": {
+				"cached": 49,
+				"uncached": 189
+			}
+		},
+		{
+			"size": "runtime",
+			"bytes": 8,
+			"align": "odd",
+			"shz_memcpy": {
+				"cached": 48,
+				"uncached": 247.5
+			},
+			"memcpy": {
+				"cached": 61,
+				"uncached": 231
+			},
+			"memcpy_fast": {
+				"cached": 49,
+				"uncached": 189
+			}
+		},
+		{
+			"size": "runtime",
+			"bytes": 32,
+			"align": "a32",
+			"shz_memcpy": {
+				"cached": 51,
+				"uncached": 175.5
+			},
+			"memcpy": {
+				"cached": 74,
+				"uncached": 290
+			},
+			"memcpy_fast": {
+				"cached": 49,
+				"uncached": 211
+			}
+		},
+		{
+			"size": "runtime",
+			"bytes": 32,
+			"align": "a8",
+			"shz_memcpy": {
+				"cached": 51,
+				"uncached": 212.37
+			},
+			"memcpy": {
+				"cached": 74,
+				"uncached": 326.35
+			},
+			"memcpy_fast": {
+				"cached": 49,
+				"uncached": 253.54
+			}
+		},
+		{
+			"size": "runtime",
+			"bytes": 32,
+			"align": "a4",
+			"shz_memcpy": {
+				"cached": 51,
+				"uncached": 215.92
+			},
+			"memcpy": {
+				"cached": 74,
+				"uncached": 328.55
+			},
+			"memcpy_fast": {
+				"cached": 49,
+				"uncached": 249.59
+			}
+		},
+		{
+			"size": "runtime",
+			"bytes": 32,
+			"align": "same",
+			"shz_memcpy": {
+				"cached": 96,
+				"uncached": 346.99
+			},
+			"memcpy": {
+				"cached": 74.99,
+				"uncached": 332.95
+			},
+			"memcpy_fast": {
+				"cached": 71,
+				"uncached": 351.46
+			}
+		},
+		{
+			"size": "runtime",
+			"bytes": 32,
+			"align": "off2",
+			"shz_memcpy": {
+				"cached": 96,
+				"uncached": 342.53
+			},
+			"memcpy": {
+				"cached": 85.25,
+				"uncached": 341.23
+			},
+			"memcpy_fast": {
+				"cached": 86.99,
+				"uncached": 407.61
+			}
+		},
+		{
+			"size": "runtime",
+			"bytes": 32,
+			"align": "odd",
+			"shz_memcpy": {
+				"cached": 96,
+				"uncached": 341.4
+			},
+			"memcpy": {
+				"cached": 87.2,
+				"uncached": 319.51
+			},
+			"memcpy_fast": {
+				"cached": 104.69,
+				"uncached": 345.54
+			}
+		},
+		{
+			"size": "runtime",
+			"bytes": 64,
+			"align": "a32",
+			"shz_memcpy": {
+				"cached": 71,
+				"uncached": 245.5
+			},
+			"memcpy": {
+				"cached": 106,
+				"uncached": 380
+			},
+			"memcpy_fast": {
+				"cached": 77,
+				"uncached": 368
+			}
+		},
+		{
+			"size": "runtime",
+			"bytes": 64,
+			"align": "a8",
+			"shz_memcpy": {
+				"cached": 71,
+				"uncached": 291.32
+			},
+			"memcpy": {
+				"cached": 106,
+				"uncached": 416.43
+			},
+			"memcpy_fast": {
+				"cached": 89.07,
+				"uncached": 489.83
+			}
+		},
+		{
+			"size": "runtime",
+			"bytes": 64,
+			"align": "a4",
+			"shz_memcpy": {
+				"cached": 71,
+				"uncached": 281.34
+			},
+			"memcpy": {
+				"cached": 106,
+				"uncached": 416.83
+			},
+			"memcpy_fast": {
+				"cached": 138.49,
+				"uncached": 536.25
+			}
+		},
+		{
+			"size": "runtime",
+			"bytes": 64,
+			"align": "same",
+			"shz_memcpy": {
+				"cached": 125,
+				"uncached": 635.5
+			},
+			"memcpy": {
+				"cached": 107,
+				"uncached": 428
+			},
+			"memcpy_fast": {
+				"cached": 87,
+				"uncached": 427.48
+			}
+		},
+		{
+			"size": "runtime",
+			"bytes": 64,
+			"align": "off2",
+			"shz_memcpy": {
+				"cached": 150.9,
+				"uncached": 646.02
+			},
+			"memcpy": {
+				"cached": 121.33,
+				"uncached": 436.24
+			},
+			"memcpy_fast": {
+				"cached": 120.64,
+				"uncached": 494.19
+			}
+		},
+		{
+			"size": "runtime",
+			"bytes": 64,
+			"align": "odd",
+			"shz_memcpy": {
+				"cached": 166.71,
+				"uncached": 646.32
+			},
+			"memcpy": {
+				"cached": 135.2,
+				"uncached": 427.42
+			},
+			"memcpy_fast": {
+				"cached": 160.69,
+				"uncached": 454.4
+			}
+		},
+		{
+			"size": "runtime",
+			"bytes": 128,
+			"align": "a32",
+			"shz_memcpy": {
+				"cached": 104,
+				"uncached": 487.5
+			},
+			"memcpy": {
+				"cached": 170.5,
+				"uncached": 560
+			},
+			"memcpy_fast": {
+				"cached": 101,
+				"uncached": 436
+			}
+		},
+		{
+			"size": "runtime",
+			"bytes": 128,
+			"align": "a8",
+			"shz_memcpy": {
+				"cached": 117.95,
+				"uncached": 562.78
+			},
+			"memcpy": {
+				"cached": 170.5,
+				"uncached": 596.53
+			},
+			"memcpy_fast": {
+				"cached": 113.14,
+				"uncached": 573.77
+			}
+		},
+		{
+			"size": "runtime",
+			"bytes": 128,
+			"align": "a4",
+			"shz_memcpy": {
+				"cached": 178,
+				"uncached": 659.41
+			},
+			"memcpy": {
+				"cached": 170.5,
+				"uncached": 593.36
+			},
+			"memcpy_fast": {
+				"cached": 178.09,
+				"uncached": 635.5
+			}
+		},
+		{
+			"size": "runtime",
+			"bytes": 128,
+			"align": "same",
+			"shz_memcpy": {
+				"cached": 206.5,
+				"uncached": 815.46
+			},
+			"memcpy": {
+				"cached": 171.5,
+				"uncached": 608
+			},
+			"memcpy_fast": {
+				"cached": 219.5,
+				"uncached": 735.99
+			}
+		},
+		{
+			"size": "runtime",
+			"bytes": 128,
+			"align": "off2",
+			"shz_memcpy": {
+				"cached": 250.41,
+				"uncached": 894.02
+			},
+			"memcpy": {
+				"cached": 193.89,
+				"uncached": 620.59
+			},
+			"memcpy_fast": {
+				"cached": 161.22,
+				"uncached": 590.62
+			}
+		},
+		{
+			"size": "runtime",
+			"bytes": 128,
+			"align": "odd",
+			"shz_memcpy": {
+				"cached": 260.81,
+				"uncached": 858.79
+			},
+			"memcpy": {
+				"cached": 231.7,
+				"uncached": 640.97
+			},
+			"memcpy_fast": {
+				"cached": 272.7,
+				"uncached": 672.06
+			}
+		},
+		{
+			"size": "runtime",
+			"bytes": 256,
+			"align": "a32",
+			"shz_memcpy": {
+				"cached": 155,
+				"uncached": 607.5
+			},
+			"memcpy": {
+				"cached": 298.5,
+				"uncached": 920
+			},
+			"memcpy_fast": {
+				"cached": 157,
+				"uncached": 742.5
+			}
+		},
+		{
+			"size": "runtime",
+			"bytes": 256,
+			"align": "a8",
+			"shz_memcpy": {
+				"cached": 169.04,
+				"uncached": 695.23
+			},
+			"memcpy": {
+				"cached": 298.5,
+				"uncached": 956.61
+			},
+			"memcpy_fast": {
+				"cached": 163.33,
+				"uncached": 750.01
+			}
+		},
+		{
+			"size": "runtime",
+			"bytes": 256,
+			"align": "a4",
+			"shz_memcpy": {
+				"cached": 249.84,
+				"uncached": 787.85
+			},
+			"memcpy": {
+				"cached": 298.5,
+				"uncached": 947.23
+			},
+			"memcpy_fast": {
+				"cached": 255.67,
+				"uncached": 798.92
+			}
+		},
+		{
+			"size": "runtime",
+			"bytes": 256,
+			"align": "same",
+			"shz_memcpy": {
+				"cached": 268.5,
+				"uncached": 941.97
+			},
+			"memcpy": {
+				"cached": 299.5,
+				"uncached": 969
+			},
+			"memcpy_fast": {
+				"cached": 267.5,
+				"uncached": 873.99
+			}
+		},
+		{
+			"size": "runtime",
+			"bytes": 256,
+			"align": "off2",
+			"shz_memcpy": {
+				"cached": 341.61,
+				"uncached": 1035.09
+			},
+			"memcpy": {
+				"cached": 337.94,
+				"uncached": 989.27
+			},
+			"memcpy_fast": {
+				"cached": 229.43,
+				"uncached": 742.98
+			}
+		},
+		{
+			"size": "runtime",
+			"bytes": 256,
+			"align": "odd",
+			"shz_memcpy": {
+				"cached": 480.89,
+				"uncached": 1285.64
+			},
+			"memcpy": {
+				"cached": 423.7,
+				"uncached": 1067.62
+			},
+			"memcpy_fast": {
+				"cached": 496.7,
+				"uncached": 1107.29
+			}
+		},
+		{
+			"size": "runtime",
+			"bytes": 1024,
+			"align": "a32",
+			"shz_memcpy": {
+				"cached": 432.5,
+				"uncached": 1327.5
+			},
+			"memcpy": {
+				"cached": 1085,
+				"uncached": 3081
+			},
+			"memcpy_fast": {
+				"cached": 436,
+				"uncached": 1354
+			}
+		},
+		{
+			"size": "runtime",
+			"bytes": 1024,
+			"align": "a8",
+			"shz_memcpy": {
+				"cached": 447.04,
+				"uncached": 1487.5
+			},
+			"memcpy": {
+				"cached": 1085,
+				"uncached": 3117.08
+			},
+			"memcpy_fast": {
+				"cached": 449.43,
+				"uncached": 1454.81
+			}
+		},
+		{
+			"size": "runtime",
+			"bytes": 1024,
+			"align": "a4",
+			"shz_memcpy": {
+				"cached": 686.78,
+				"uncached": 1549.17
+			},
+			"memcpy": {
+				"cached": 1085,
+				"uncached": 3064.06
+			},
+			"memcpy_fast": {
+				"cached": 708.25,
+				"uncached": 1752.26
+			}
+		},
+		{
+			"size": "runtime",
+			"bytes": 1024,
+			"align": "same",
+			"shz_memcpy": {
+				"cached": 538.5,
+				"uncached": 1662.24
+			},
+			"memcpy": {
+				"cached": 1085.5,
+				"uncached": 3128.75
+			},
+			"memcpy_fast": {
+				"cached": 556,
+				"uncached": 1595.99
+			}
+		},
+		{
+			"size": "runtime",
+			"bytes": 1024,
+			"align": "off2",
+			"shz_memcpy": {
+				"cached": 774.3,
+				"uncached": 1852.63
+			},
+			"memcpy": {
+				"cached": 1220.05,
+				"uncached": 3203.81
+			},
+			"memcpy_fast": {
+				"cached": 637.73,
+				"uncached": 1656.58
+			}
+		},
+		{
+			"size": "runtime",
+			"bytes": 1024,
+			"align": "odd",
+			"shz_memcpy": {
+				"cached": 1282.38,
+				"uncached": 2606.03
+			},
+			"memcpy": {
+				"cached": 1595.5,
+				"uncached": 3629.87
+			},
+			"memcpy_fast": {
+				"cached": 1840.7,
+				"uncached": 3718.16
+			}
+		},
+		{
+			"size": "runtime",
+			"bytes": 3968,
+			"align": "a32",
+			"shz_memcpy": {
+				"cached": 1552.5,
+				"uncached": 3624.5
+			},
+			"memcpy": {
+				"cached": 4050,
+				"uncached": 11361
+			},
+			"memcpy_fast": {
+				"cached": 1523,
+				"uncached": 3710
+			}
+		},
+		{
+			"size": "runtime",
+			"bytes": 3968,
+			"align": "a8",
+			"shz_memcpy": {
+				"cached": 1580.38,
+				"uncached": 4089.87
+			},
+			"memcpy": {
+				"cached": 4050,
+				"uncached": 11394.86
+			},
+			"memcpy_fast": {
+				"cached": 1536.48,
+				"uncached": 3816.31
+			}
+		},
+		{
+			"size": "runtime",
+			"bytes": 3968,
+			"align": "a4",
+			"shz_memcpy": {
+				"cached": 2362.27,
+				"uncached": 4424.1
+			},
+			"memcpy": {
+				"cached": 4050,
+				"uncached": 11181.42
+			},
+			"memcpy_fast": {
+				"cached": 2437.07,
+				"uncached": 5333.04
+			}
+		},
+		{
+			"size": "runtime",
+			"bytes": 3968,
+			"align": "same",
+			"shz_memcpy": {
+				"cached": 1616,
+				"uncached": 3866.99
+			},
+			"memcpy": {
+				"cached": 4051,
+				"uncached": 11408.75
+			},
+			"memcpy_fast": {
+				"cached": 1642.75,
+				"uncached": 3956
+			}
+		},
+		{
+			"size": "runtime",
+			"bytes": 3968,
+			"align": "off2",
+			"shz_memcpy": {
+				"cached": 2527.91,
+				"uncached": 5007.75
+			},
+			"memcpy": {
+				"cached": 4552.87,
+				"uncached": 11688.99
+			},
+			"memcpy_fast": {
+				"cached": 2226.65,
+				"uncached": 5173.52
+			}
+		},
+		{
+			"size": "runtime",
+			"bytes": 3968,
+			"align": "odd",
+			"shz_memcpy": {
+				"cached": 4378.71,
+				"uncached": 7674.81
+			},
+			"memcpy": {
+				"cached": 6034.7,
+				"uncached": 13449.04
+			},
+			"memcpy_fast": {
+				"cached": 7024.85,
+				"uncached": 13728.13
+			}
+		},
+		{
+			"size": "const",
+			"bytes": 8,
+			"align": "a32",
+			"shz_memcpy": {
+				"cached": 34,
+				"uncached": 161
+			},
+			"memcpy": {
+				"cached": 60,
+				"uncached": 229
+			},
+			"memcpy_fast": {
+				"cached": 36,
+				"uncached": 195
+			}
+		},
+		{
+			"size": "const",
+			"bytes": 8,
+			"align": "a8",
+			"shz_memcpy": {
+				"cached": 34,
+				"uncached": 161
+			},
+			"memcpy": {
+				"cached": 60,
+				"uncached": 229
+			},
+			"memcpy_fast": {
+				"cached": 36,
+				"uncached": 195
+			}
+		},
+		{
+			"size": "const",
+			"bytes": 8,
+			"align": "a4",
+			"shz_memcpy": {
+				"cached": 34,
+				"uncached": 161
+			},
+			"memcpy": {
+				"cached": 60,
+				"uncached": 229
+			},
+			"memcpy_fast": {
+				"cached": 36,
+				"uncached": 195
+			}
+		},
+		{
+			"size": "const",
+			"bytes": 8,
+			"align": "same",
+			"shz_memcpy": {
+				"cached": 45,
+				"uncached": 213
+			},
+			"memcpy": {
+				"cached": 60,
+				"uncached": 229
+			},
+			"memcpy_fast": {
+				"cached": 48,
+				"uncached": 187
+			}
+		},
+		{
+			"size": "const",
+			"bytes": 8,
+			"align": "off2",
+			"shz_memcpy": {
+				"cached": 45,
+				"uncached": 212.5
+			},
+			"memcpy": {
+				"cached": 60,
+				"uncached": 229
+			},
+			"memcpy_fast": {
+				"cached": 48,
+				"uncached": 187
+			}
+		},
+		{
+			"size": "const",
+			"bytes": 8,
+			"align": "odd",
+			"shz_memcpy": {
+				"cached": 45,
+				"uncached": 213
+			},
+			"memcpy": {
+				"cached": 60,
+				"uncached": 229
+			},
+			"memcpy_fast": {
+				"cached": 48,
+				"uncached": 187
+			}
+		},
+		{
+			"size": "const",
+			"bytes": 32,
+			"align": "a32",
+			"shz_memcpy": {
+				"cached": 43,
+				"uncached": 167
+			},
+			"memcpy": {
+				"cached": 73.5,
+				"uncached": 288
+			},
+			"memcpy_fast": {
+				"cached": 48,
+				"uncached": 209
+			}
+		},
+		{
+			"size": "const",
+			"bytes": 32,
+			"align": "a8",
+			"shz_memcpy": {
+				"cached": 43,
+				"uncached": 209.42
+			},
+			"memcpy": {
+				"cached": 73.5,
+				"uncached": 324.34
+			},
+			"memcpy_fast": {
+				"cached": 48,
+				"uncached": 251.54
+			}
+		},
+		{
+			"size": "const",
+			"bytes": 32,
+			"align": "a4",
+			"shz_memcpy": {
+				"cached": 43,
+				"uncached": 204.75
+			},
+			"memcpy": {
+				"cached": 73.5,
+				"uncached": 326.55
+			},
+			"memcpy_fast": {
+				"cached": 48,
+				"uncached": 247.58
+			}
+		},
+		{
+			"size": "const",
+			"bytes": 32,
+			"align": "same",
+			"shz_memcpy": {
+				"cached": 91.99,
+				"uncached": 440.97
+			},
+			"memcpy": {
+				"cached": 74.49,
+				"uncached": 330.95
+			},
+			"memcpy_fast": {
+				"cached": 70,
+				"uncached": 348.47
+			}
+		},
+		{
+			"size": "const",
+			"bytes": 32,
+			"align": "off2",
+			"shz_memcpy": {
+				"cached": 97.57,
+				"uncached": 433.32
+			},
+			"memcpy": {
+				"cached": 84.75,
+				"uncached": 339.23
+			},
+			"memcpy_fast": {
+				"cached": 85.99,
+				"uncached": 405.61
+			}
+		},
+		{
+			"size": "const",
+			"bytes": 32,
+			"align": "odd",
+			"shz_memcpy": {
+				"cached": 105.26,
+				"uncached": 413.77
+			},
+			"memcpy": {
+				"cached": 86.7,
+				"uncached": 317.51
+			},
+			"memcpy_fast": {
+				"cached": 103.69,
+				"uncached": 343.53
+			}
+		},
+		{
+			"size": "const",
+			"bytes": 64,
+			"align": "a32",
+			"shz_memcpy": {
+				"cached": 59,
+				"uncached": 245
+			},
+			"memcpy": {
+				"cached": 105,
+				"uncached": 378
+			},
+			"memcpy_fast": {
+				"cached": 76,
+				"uncached": 366
+			}
+		},
+		{
+			"size": "const",
+			"bytes": 64,
+			"align": "a8",
+			"shz_memcpy": {
+				"cached": 59,
+				"uncached": 287.61
+			},
+			"memcpy": {
+				"cached": 105,
+				"uncached": 414.43
+			},
+			"memcpy_fast": {
+				"cached": 88.07,
+				"uncached": 487.82
+			}
+		},
+		{
+			"size": "const",
+			"bytes": 64,
+			"align": "a4",
+			"shz_memcpy": {
+				"cached": 59,
+				"uncached": 281.2
+			},
+			"memcpy": {
+				"cached": 105,
+				"uncached": 414.83
+			},
+			"memcpy_fast": {
+				"cached": 137.44,
+				"uncached": 534.24
+			}
+		},
+		{
+			"size": "const",
+			"bytes": 64,
+			"align": "same",
+			"shz_memcpy": {
+				"cached": 108,
+				"uncached": 526
+			},
+			"memcpy": {
+				"cached": 106,
+				"uncached": 426
+			},
+			"memcpy_fast": {
+				"cached": 86,
+				"uncached": 425.48
+			}
+		},
+		{
+			"size": "const",
+			"bytes": 64,
+			"align": "off2",
+			"shz_memcpy": {
+				"cached": 133.82,
+				"uncached": 539.46
+			},
+			"memcpy": {
+				"cached": 120.32,
+				"uncached": 434.06
+			},
+			"memcpy_fast": {
+				"cached": 119.64,
+				"uncached": 491.92
+			}
+		},
+		{
+			"size": "const",
+			"bytes": 64,
+			"align": "odd",
+			"shz_memcpy": {
+				"cached": 157.41,
+				"uncached": 533.39
+			},
+			"memcpy": {
+				"cached": 134.2,
+				"uncached": 425.42
+			},
+			"memcpy_fast": {
+				"cached": 159.69,
+				"uncached": 452.35
+			}
+		},
+		{
+			"size": "const",
+			"bytes": 128,
+			"align": "a32",
+			"shz_memcpy": {
+				"cached": 90,
+				"uncached": 451
+			},
+			"memcpy": {
+				"cached": 170,
+				"uncached": 577
+			},
+			"memcpy_fast": {
+				"cached": 101,
+				"uncached": 443
+			}
+		},
+		{
+			"size": "const",
+			"bytes": 128,
+			"align": "a8",
+			"shz_memcpy": {
+				"cached": 110.27,
+				"uncached": 499.3
+			},
+			"memcpy": {
+				"cached": 170,
+				"uncached": 613.54
+			},
+			"memcpy_fast": {
+				"cached": 113.14,
+				"uncached": 580.81
+			}
+		},
+		{
+			"size": "const",
+			"bytes": 128,
+			"align": "a4",
+			"shz_memcpy": {
+				"cached": 133.65,
+				"uncached": 489.33
+			},
+			"memcpy": {
+				"cached": 170,
+				"uncached": 610.37
+			},
+			"memcpy_fast": {
+				"cached": 179.54,
+				"uncached": 643.42
+			}
+		},
+		{
+			"size": "const",
+			"bytes": 128,
+			"align": "same",
+			"shz_memcpy": {
+				"cached": 190,
+				"uncached": 734.95
+			},
+			"memcpy": {
+				"cached": 171,
+				"uncached": 625
+			},
+			"memcpy_fast": {
+				"cached": 219.5,
+				"uncached": 742.99
+			}
+		},
+		{
+			"size": "const",
+			"bytes": 128,
+			"align": "off2",
+			"shz_memcpy": {
+				"cached": 228.79,
+				"uncached": 788.49
+			},
+			"memcpy": {
+				"cached": 193.39,
+				"uncached": 637.59
+			},
+			"memcpy_fast": {
+				"cached": 161.22,
+				"uncached": 600.15
+			}
+		},
+		{
+			"size": "const",
+			"bytes": 128,
+			"align": "odd",
+			"shz_memcpy": {
+				"cached": 251.81,
+				"uncached": 688.67
+			},
+			"memcpy": {
+				"cached": 231.2,
+				"uncached": 657.98
+			},
+			"memcpy_fast": {
+				"cached": 272.7,
+				"uncached": 680.97
+			}
+		},
+		{
+			"size": "const",
+			"bytes": 256,
+			"align": "a32",
+			"shz_memcpy": {
+				"cached": 132,
+				"uncached": 573
+			},
+			"memcpy": {
+				"cached": 297,
+				"uncached": 929.5
+			},
+			"memcpy_fast": {
+				"cached": 155,
+				"uncached": 751.5
+			}
+		},
+		{
+			"size": "const",
+			"bytes": 256,
+			"align": "a8",
+			"shz_memcpy": {
+				"cached": 153.2,
+				"uncached": 639.58
+			},
+			"memcpy": {
+				"cached": 297,
+				"uncached": 966.67
+			},
+			"memcpy_fast": {
+				"cached": 162.07,
+				"uncached": 759.82
+			}
+		},
+		{
+			"size": "const",
+			"bytes": 256,
+			"align": "a4",
+			"shz_memcpy": {
+				"cached": 203.29,
+				"uncached": 619.58
+			},
+			"memcpy": {
+				"cached": 297,
+				"uncached": 956.24
+			},
+			"memcpy_fast": {
+				"cached": 254.66,
+				"uncached": 808.67
+			}
+		},
+		{
+			"size": "const",
+			"bytes": 256,
+			"align": "same",
+			"shz_memcpy": {
+				"cached": 230,
+				"uncached": 811.72
+			},
+			"memcpy": {
+				"cached": 298,
+				"uncached": 974.99
+			},
+			"memcpy_fast": {
+				"cached": 266.5,
+				"uncached": 881.49
+			}
+		},
+		{
+			"size": "const",
+			"bytes": 256,
+			"align": "off2",
+			"shz_memcpy": {
+				"cached": 298.11,
+				"uncached": 922.42
+			},
+			"memcpy": {
+				"cached": 336.44,
+				"uncached": 999.45
+			},
+			"memcpy_fast": {
+				"cached": 228.43,
+				"uncached": 752
+			}
+		},
+		{
+			"size": "const",
+			"bytes": 256,
+			"align": "odd",
+			"shz_memcpy": {
+				"cached": 429.18,
+				"uncached": 1151.27
+			},
+			"memcpy": {
+				"cached": 422.2,
+				"uncached": 1076.23
+			},
+			"memcpy_fast": {
+				"cached": 495.7,
+				"uncached": 1117.13
+			}
+		},
+		{
+			"size": "const",
+			"bytes": 1024,
+			"align": "a32",
+			"shz_memcpy": {
+				"cached": 397,
+				"uncached": 1280.5
+			},
+			"memcpy": {
+				"cached": 1065,
+				"uncached": 3092
+			},
+			"memcpy_fast": {
+				"cached": 449.5,
+				"uncached": 1374.5
+			}
+		},
+		{
+			"size": "const",
+			"bytes": 1024,
+			"align": "a8",
+			"shz_memcpy": {
+				"cached": 418.56,
+				"uncached": 1422.21
+			},
+			"memcpy": {
+				"cached": 1065,
+				"uncached": 3126.71
+			},
+			"memcpy_fast": {
+				"cached": 462.93,
+				"uncached": 1475.57
+			}
+		},
+		{
+			"size": "const",
+			"bytes": 1024,
+			"align": "a4",
+			"shz_memcpy": {
+				"cached": 626.79,
+				"uncached": 1392.67
+			},
+			"memcpy": {
+				"cached": 1065,
+				"uncached": 3074.74
+			},
+			"memcpy_fast": {
+				"cached": 721.86,
+				"uncached": 1768.91
+			}
+		},
+		{
+			"size": "const",
+			"bytes": 1024,
+			"align": "same",
+			"shz_memcpy": {
+				"cached": 494,
+				"uncached": 1520.99
+			},
+			"memcpy": {
+				"cached": 1066,
+				"uncached": 3136.5
+			},
+			"memcpy_fast": {
+				"cached": 569.5,
+				"uncached": 1616.5
+			}
+		},
+		{
+			"size": "const",
+			"bytes": 1024,
+			"align": "off2",
+			"shz_memcpy": {
+				"cached": 730.66,
+				"uncached": 1729.83
+			},
+			"memcpy": {
+				"cached": 1200.48,
+				"uncached": 3213.33
+			},
+			"memcpy_fast": {
+				"cached": 651.17,
+				"uncached": 1664.96
+			}
+		},
+		{
+			"size": "const",
+			"bytes": 1024,
+			"align": "odd",
+			"shz_memcpy": {
+				"cached": 1241.16,
+				"uncached": 2465.42
+			},
+			"memcpy": {
+				"cached": 1574.2,
+				"uncached": 3638.06
+			},
+			"memcpy_fast": {
+				"cached": 1854.2,
+				"uncached": 3727.41
+			}
+		},
+		{
+			"size": "const",
+			"bytes": 3968,
+			"align": "a32",
+			"shz_memcpy": {
+				"cached": 1444,
+				"uncached": 3465
+			},
+			"memcpy": {
+				"cached": 4051,
+				"uncached": 11360.5
+			},
+			"memcpy_fast": {
+				"cached": 1509,
+				"uncached": 3713
+			}
+		},
+		{
+			"size": "const",
+			"bytes": 3968,
+			"align": "a8",
+			"shz_memcpy": {
+				"cached": 1470.32,
+				"uncached": 3909.33
+			},
+			"memcpy": {
+				"cached": 4051.44,
+				"uncached": 11391.92
+			},
+			"memcpy_fast": {
+				"cached": 1524.91,
+				"uncached": 3812.79
+			}
+		},
+		{
+			"size": "const",
+			"bytes": 3968,
+			"align": "a4",
+			"shz_memcpy": {
+				"cached": 2267.73,
+				"uncached": 4245.9
+			},
+			"memcpy": {
+				"cached": 4050.71,
+				"uncached": 11178.39
+			},
+			"memcpy_fast": {
+				"cached": 2451.1,
+				"uncached": 5333.1
+			}
+		},
+		{
+			"size": "const",
+			"bytes": 3968,
+			"align": "same",
+			"shz_memcpy": {
+				"cached": 1522.75,
+				"uncached": 3727.99
+			},
+			"memcpy": {
+				"cached": 4051.75,
+				"uncached": 11408
+			},
+			"memcpy_fast": {
+				"cached": 1629.25,
+				"uncached": 3955
+			}
+		},
+		{
+			"size": "const",
+			"bytes": 3968,
+			"align": "off2",
+			"shz_memcpy": {
+				"cached": 2436.59,
+				"uncached": 4872.5
+			},
+			"memcpy": {
+				"cached": 4553.62,
+				"uncached": 11686.6
+			},
+			"memcpy_fast": {
+				"cached": 2226.4,
+				"uncached": 5168.58
+			}
+		},
+		{
+			"size": "const",
+			"bytes": 3968,
+			"align": "odd",
+			"shz_memcpy": {
+				"cached": 4286.56,
+				"uncached": 7534.93
+			},
+			"memcpy": {
+				"cached": 6034.25,
+				"uncached": 13445.74
+			},
+			"memcpy_fast": {
+				"cached": 7032.05,
+				"uncached": 13726.38
+			}
+		}
+	],
+	"lz4": [
+		{
+			"function": "shz_memcpy",
+			"op": "compress",
+			"bytes": 65536,
+			"cached": 2340781.5,
+			"uncached": 2348753
+		},
+		{
+			"function": "shz_memcpy",
+			"op": "decompress",
+			"bytes": 65536,
+			"cached": 1579134,
+			"uncached": 1577551.5
+		},
+		{
+			"function": "memcpy",
+			"op": "compress",
+			"bytes": 65536,
+			"cached": 2359532,
+			"uncached": 2366660
+		},
+		{
+			"function": "memcpy",
+			"op": "decompress",
+			"bytes": 65536,
+			"cached": 2119386.5,
+			"uncached": 2117222
+		},
+		{
+			"function": "memcpy_fast",
+			"op": "compress",
+			"bytes": 65536,
+			"cached": 2328102,
+			"uncached": 2335841.5
+		},
+		{
+			"function": "memcpy_fast",
+			"op": "decompress",
+			"bytes": 65536,
+			"cached": 1927917,
+			"uncached": 1925981.5
+		}
+	]
+}

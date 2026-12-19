@@ -2,8 +2,11 @@
 //
 //   node scripts/gen-benchmarks.mjs import <hw-log> <version> <toolchain> <flags>
 //       Parses a Dreamcast test-scenario log into src/data/benchmarks.json.
+//   node scripts/gen-benchmarks.mjs import-memcpy <bench-output-dir> <version> <toolchain> <flags>
+//       Averages memcpy.csv from `make memcpy-bench` into src/data/benchmarks-memcpy.json
+//       and converts its plots into public/benchmarks/memcpy/.
 //   node scripts/gen-benchmarks.mjs
-//       Writes src/content/docs/benchmarks.md from src/data/benchmarks.json.
+//       Writes src/content/docs/benchmarks.md and benchmarks/memcpy.md from src/data/.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -13,6 +16,9 @@ const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const DATA = path.join(ROOT, 'src/data/benchmarks.json');
 const PAGE = path.join(ROOT, 'src/content/docs/benchmarks.md');
 const INDEX = path.join(ROOT, 'public/api/index.json');
+const MEMCPY_DATA = path.join(ROOT, 'src/data/benchmarks-memcpy.json');
+const MEMCPY_PAGE = path.join(ROOT, 'src/content/docs/benchmarks/memcpy.md');
+const MEMCPY_CHARTS = path.join(ROOT, 'public/benchmarks/memcpy');
 
 const API_ORDER = ['scalar', 'trig', 'vector', 'quat', 'xmtrx', 'matrix', 'complex', 'mem'];
 const API_TITLE = { scalar: 'Scalar', trig: 'Trigonometry', vector: 'Vector', quat: 'Quaternion', xmtrx: 'XMTRX', matrix: 'Matrix', complex: 'Complex', mem: 'Memory' };
@@ -45,8 +51,8 @@ function cname(r, syms) {
 	const suite = r.suite.replace(/^shz_|_test_suite$/g, '');
 	const lbl = r.shz;
 	if (suite === 'mem') {
-		const m = lbl.match(/^shz::memcpy s\+(\d+)\s+d\+(\d+)/);
-		if (m) return [`shz_memcpy`, `${r.case === 'memcpy_alignment_sweep' ? 256 : 512} B, src+${m[1]} dst+${m[2]}`];
+		const m = lbl.match(/^shz::memcpy (.+?)\s+(\d+)$/);
+		if (m) return ['shz_memcpy', `${m[2]} B, ${m[1]}`];
 		if (lbl === 'pFn') return [{ memcpy_sq_32: 'shz_sq_memcpy32', memcpy_sq_32_xmtrx: 'shz_sq_memcpy32_xmtrx' }[r.case] ?? `shz_${r.case}`, '4 KB'];
 	}
 	const m = lbl.match(/^(shz::[\w:<>]+|shz_\w+)\s*(.*)$/);
@@ -58,7 +64,7 @@ function cname(r, syms) {
 	const t = c.match(/^shz_xmtrx_trace<(\d)>$/);
 	if (t) c = `shz_xmtrx_trace_${t[1]}x${t[1]}`;
 	if (u16) c += '_u16';
-	c = { shz_quat_inverse: 'shz_quat_inv', shz_quat_transform: 'shz_quat_transform_vec3' }[c] ?? c;
+	c = { shz_quat_inverse: 'shz_quat_inv', shz_quat_transform: 'shz_quat_transform_vec3', shz_quat_scaled: 'shz_quat_scale', shz_quat_conjugated: 'shz_quat_conjugate' }[c] ?? c;
 	if (!syms.has(c)) {
 		const snake = r.case.replace(/(?<=[a-z0-9])([A-Z])/g, '_$1').toLowerCase().replace('normalized', 'normalize');
 		const cand = suite === 'xmtrx' ? `shz_xmtrx_${r.case}` : suite === 'matrix' ? `shz_mat4x4_${r.case}` : `shz_${snake}`;
@@ -107,6 +113,7 @@ function writePage() {
 	const rows = data.rows.map((r) => ({ ...r, cac: r.ref_cached / r.shz_cached, unc: r.ref_uncached / r.shz_uncached }));
 	const faster = rows.filter((r) => r.cac >= 1.05 || r.unc >= 1.05).length;
 	const routines = new Set(rows.map((r) => r.routine)).size;
+	const stock = !/-ffast-math|-flto|-mlra/.test(data.flags);
 
 	const out = [
 		'---',
@@ -116,7 +123,7 @@ function writePage() {
 		'',
 		`Every number on this page was measured on a physical Dreamcast with the SH4 performance counters, using SH4ZAM ${data.version}'s own test scenario. Each SH4ZAM routine runs back-to-back, in the same test case, against the C code it replaces: newlib's libm, [cglm](https://github.com/recp/cglm), raymath, \`std::complex\`, KallistiOS, or a plain C loop.`,
 		'',
-		`The build used **${data.toolchain}** with a stock KallistiOS \`environ.sh\` (no \`-ffast-math\`, LTO or \`-mlra\`) and SH4ZAM's default CMake Release configuration, which compiles SH4ZAM and the references with \`${data.flags}\`. Speedup is reference cycles ÷ SH4ZAM cycles, so higher is better. **Cached** runs each call with warm caches; **uncached** flushes the instruction and operand caches before each call. Each cell gives the speedup, then SH4ZAM's cycles vs the reference's. Bold means at least 1.05× faster.`,
+		`The build used **${data.toolchain}** ${stock ? 'with a stock KallistiOS `environ.sh` (no `-ffast-math`, LTO or `-mlra`) and' : 'with'} SH4ZAM's default CMake Release configuration, which compiles SH4ZAM and the references with \`${data.flags}\`. Speedup is reference cycles ÷ SH4ZAM cycles, so higher is better. **Cached** runs each call with warm caches; **uncached** flushes the instruction and operand caches before each call. Each cell gives the speedup, then SH4ZAM's cycles vs the reference's. Bold means at least 1.05× faster.`,
 		'',
 		`| | |`,
 		`|---|--:|`,
@@ -127,6 +134,8 @@ function writePage() {
 		`| Geometric mean speedup, uncached | ${fmt(geomean(rows.map((r) => r.unc)))} |`,
 		'',
 		'Numbers are updated for every release. Accuracy and preconditions differ between routines, and some are fast approximations: check a routine\'s API page before swapping it in.',
+		'',
+		'`shz_memcpy()` has its own page with results by size and alignment, plus charts: [memcpy Benchmarks](/benchmarks/memcpy/).',
 		'',
 	];
 
@@ -151,6 +160,189 @@ function writePage() {
 	console.log(`gen-benchmarks: ${rows.length} benchmarks -> ${path.relative(ROOT, PAGE)}`);
 }
 
+const MEMCPY_SIZES = [8, 32, 64, 128, 256, 1024, 3968];
+const MEMCPY_REFS = { memcpy: 'newlib `memcpy()`', memcpy_fast: 'libfastmem `memcpy_fast()`' };
+const MEMCPY_KINDS = { runtime: 'Runtime size', const: 'Compile-time size' };
+const MEMCPY_ALIGNS = {
+	a32: '32-byte aligned',
+	a8: '8-byte aligned',
+	a4: '4-byte aligned',
+	same: 'Unaligned, same offset',
+	off2: '2 bytes apart',
+	odd: '1 or 3 bytes apart',
+};
+const MEMCPY_CHART_GROUPS = [
+	['Small copies', 'Source and destination are both 32-byte aligned.', [
+		['memcpy_tiny_speedup', 'Speedup for every size from 1 to 32 bytes'],
+		['memcpy_tiny', 'Cycles for every size from 1 to 32 bytes'],
+		['memcpy_small', 'Cycles for every size from 1 to 256 bytes'],
+	]],
+	['Large copies', '256 to 3968 bytes.', [
+		['memcpy_large_aligned', 'Source and destination 32-byte aligned'],
+		['memcpy_large_src_unaligned', 'Source 1-byte aligned, destination 32-byte aligned'],
+		['memcpy_large_offset1', 'Source 1-byte aligned, destination 4-byte aligned'],
+		['memcpy_large_offset2', 'Source 2-byte aligned, destination 32-byte aligned'],
+	]],
+	['Typed pointers', 'The pointer type tells the compiler the alignment. Sizes are compile-time constants.', [
+		['memcpy_typed', '32-bit and 16-bit pointers, 1 to 32 bytes'],
+		['memcpy_typed_a8', '8-byte aligned type, 8 to 64 bytes'],
+	]],
+	['Alignment, against newlib', 'One cell per source and destination alignment. Green is faster than newlib, red is slower.', [
+		['memcpy_small_alignment_vs_memcpy', '8, 32 and 96 bytes, runtime sizes'],
+		['memcpy_small_alignment_vs_memcpy_const', '8, 32 and 96 bytes, compile-time sizes'],
+		['memcpy_mid_alignment_vs_memcpy', '32 to 256 bytes, runtime sizes'],
+		['memcpy_mid_alignment_vs_memcpy_const', '32 to 256 bytes, compile-time sizes'],
+		['memcpy_alignment_vs_memcpy', '256, 1024 and 3968 bytes, runtime sizes'],
+		['memcpy_alignment_vs_memcpy_const', '256, 1024 and 3968 bytes, compile-time sizes'],
+	]],
+	['Alignment, against libfastmem', 'One cell per source and destination alignment. Green is faster than libfastmem, red is slower.', [
+		['memcpy_small_alignment_vs_memcpy_fast', '8, 32 and 96 bytes, runtime sizes'],
+		['memcpy_small_alignment_vs_memcpy_fast_const', '8, 32 and 96 bytes, compile-time sizes'],
+		['memcpy_mid_alignment_vs_memcpy_fast', '32 to 256 bytes, runtime sizes'],
+		['memcpy_mid_alignment_vs_memcpy_fast_const', '32 to 256 bytes, compile-time sizes'],
+		['memcpy_alignment_vs_memcpy_fast', '256, 1024 and 3968 bytes, runtime sizes'],
+		['memcpy_alignment_vs_memcpy_fast_const', '256, 1024 and 3968 bytes, compile-time sizes'],
+	]],
+];
+const MEMCPY_LZ4_CHART = ['memcpy_lz4', 'LZ4 compression and decompression with each memcpy'];
+
+function alignClass(src, dst) {
+	if (src === 32 && dst === 32) return 'a32';
+	if (src % 8 === 0 && dst % 8 === 0) return 'a8';
+	if (src % 4 === 0 && dst % 4 === 0) return 'a4';
+	const x = src ^ dst;
+	return x & 1 ? 'odd' : x & 2 ? 'off2' : 'same';
+}
+
+async function importMemcpy([dir, version, toolchain, flags]) {
+	if (!dir || !version || !toolchain || !flags) {
+		console.error('usage: gen-benchmarks.mjs import-memcpy <bench-output-dir> <version> <toolchain> <flags>');
+		process.exit(1);
+	}
+	const fail = (msg) => {
+		console.error(`gen-benchmarks: ${msg}`);
+		process.exit(1);
+	};
+	const [head, ...lines] = fs.readFileSync(path.join(dir, 'memcpy.csv'), 'utf8').trim().split(/\r?\n/);
+	const cols = head.split(',');
+	const csv = lines.map((l) => Object.fromEntries(l.split(',').map((v, i) => [cols[i], /^[\d.]+$/.test(v) ? Number(v) : v])));
+	if (csv.some((r) => r.unit !== 'cycles')) fail('memcpy.csv was not measured on a Dreamcast');
+
+	const seen = new Map();
+	for (const r of csv) {
+		if (!['smallalign', 'midalign', 'large'].includes(r.workload) || !MEMCPY_SIZES.includes(r.bytes)) continue;
+		const id = [r.function, r.size_args, r.src_align, r.dst_align, r.bytes].join();
+		if (!seen.has(id)) seen.set(id, r);
+	}
+	const points = [];
+	for (const kind of Object.keys(MEMCPY_KINDS))
+		for (const bytes of MEMCPY_SIZES)
+			for (const align of Object.keys(MEMCPY_ALIGNS)) {
+				const avg = (fn, metric) => {
+					const xs = [...seen.values()].filter((r) => r.function === fn && r.size_args === kind && r.bytes === bytes && alignClass(r.src_align, r.dst_align) === align);
+					if (!xs.length) fail(`memcpy.csv has no ${fn} ${kind} ${bytes} B ${align} rows`);
+					return Number(geomean(xs.map((r) => r[metric])).toFixed(2));
+				};
+				const p = { size: kind, bytes, align };
+				for (const fn of ['shz_memcpy', ...Object.keys(MEMCPY_REFS)]) p[fn] = { cached: avg(fn, 'cached'), uncached: avg(fn, 'uncached') };
+				points.push(p);
+			}
+	const lz4 = csv.filter((r) => r.workload === 'lz4').map((r) => ({ function: r.function, op: r.size_args, bytes: r.bytes, cached: r.cached, uncached: r.uncached }));
+	if (lz4.length !== 6) fail(`expected 6 LZ4 rows in memcpy.csv, found ${lz4.length}`);
+
+	const plots = path.join(dir, 'plots');
+	const stamp = fs.statSync(path.join(dir, 'memcpy.csv')).mtimeMs;
+	const names = [...MEMCPY_CHART_GROUPS.flatMap(([, , charts]) => charts), MEMCPY_LZ4_CHART].map(([name]) => name);
+	for (const name of names) {
+		const png = path.join(plots, `${name}.png`);
+		if (!fs.existsSync(png)) fail(`missing ${png}`);
+		if (fs.statSync(png).mtimeMs < stamp) fail(`${png} is older than memcpy.csv, regenerate the plots`);
+	}
+	for (const f of fs.readdirSync(plots))
+		if (f.endsWith('.png') && !names.includes(f.slice(0, -4))) console.warn(`gen-benchmarks: ${f} is not on the page, add it to MEMCPY_CHART_GROUPS`);
+
+	const { default: sharp } = await import('sharp');
+	fs.rmSync(MEMCPY_CHARTS, { recursive: true, force: true });
+	fs.mkdirSync(MEMCPY_CHARTS, { recursive: true });
+	await Promise.all(names.map((n) => sharp(path.join(plots, `${n}.png`)).webp({ lossless: true, effort: 6 }).toFile(path.join(MEMCPY_CHARTS, `${n}.webp`))));
+	fs.writeFileSync(MEMCPY_DATA, JSON.stringify({ version, toolchain, flags, points, lz4 }, null, '\t') + '\n');
+	console.log(`gen-benchmarks: ${points.length} memcpy averages -> ${path.relative(ROOT, MEMCPY_DATA)}, ${names.length} charts -> ${path.relative(ROOT, MEMCPY_CHARTS)}`);
+}
+
+function writeMemcpyPage() {
+	const data = JSON.parse(fs.readFileSync(MEMCPY_DATA, 'utf8'));
+	const speedup = (sel, ref, metric) => geomean(sel.map((p) => p[ref][metric] / p.shz_memcpy[metric]));
+	const pair = (sel, ref) => ['cached', 'uncached'].map((m) => speedup(sel, ref, m)).map((x) => bold(fmt(x), x >= 1.05));
+	const pick = (f) => data.points.filter((p) => Object.entries(f).every(([k, v]) => p[k] === v));
+	const chart = ([name, title], level) => [`${level} ${title}`, '', `[![${title}](/benchmarks/memcpy/${name}.webp)](/benchmarks/memcpy/${name}.webp)`, ''];
+
+	const out = [
+		'---',
+		'title: memcpy Benchmarks',
+		'description: shz_memcpy() speedups by size and alignment on a real Dreamcast, against newlib memcpy() and libfastmem memcpy_fast(), with charts',
+		'editUrl: false',
+		'---',
+		'',
+		'How [`shz_memcpy()`](/api/memory/shz_memcpy/) compares with newlib\'s `memcpy()` and `memcpy_fast()` from libfastmem in kos-ports, measured on a physical Dreamcast with the SH4 performance counters. For every other routine, see [Benchmarks](/benchmarks/).',
+		'',
+		`- **SH4ZAM:** ${data.version}`,
+		`- **Compiler:** ${data.toolchain}`,
+		`- **Flags:** \`${data.flags}\``,
+		'',
+		'Speedup is reference cycles ÷ `shz_memcpy()` cycles, so higher is better and below 1.00× means `shz_memcpy()` is slower. **Cached** runs each copy with warm caches; **uncached** flushes the instruction and operand caches first. Bold means at least 1.05× faster.',
+		'',
+		'Each copy is measured in several builds that place the code at different addresses, and the median is used. Averages are geometric means.',
+		'',
+		'## Average speedup',
+		'',
+		`Averaged over runtime and compile-time sizes of ${MEMCPY_SIZES.join(', ')} bytes. The last row gives each alignment group below equal weight.`,
+		'',
+		'<div class="shz-bench shz-bench-grid">',
+		'',
+		'| Alignment | newlib, cached | newlib, uncached | libfastmem, cached | libfastmem, uncached |',
+		'|---|--:|--:|--:|--:|',
+		...[['32-byte aligned', { align: 'a32' }], ['All alignments', {}]].map(([label, f]) => `| ${label} | ${Object.keys(MEMCPY_REFS).flatMap((ref) => pair(pick(f), ref)).join(' | ')} |`),
+		'',
+		'</div>',
+		'',
+		'## Speedup by size and alignment',
+		'',
+		'Columns are copy sizes in bytes. Each table compares against the one routine in its heading. Each row averages every measured source and destination pair of that kind:',
+		'',
+		'- **32-, 8- and 4-byte aligned**: both pointers have at least that alignment. Each pair is counted once, in the first row it fits.',
+		'- **Unaligned, same offset**: neither pointer is 4-byte aligned, but both are the same distance from a 4-byte boundary.',
+		'- **2 bytes apart**, **1 or 3 bytes apart**: how far apart the two pointers are, relative to a 4-byte boundary.',
+		'',
+	];
+	for (const [ref, refTitle] of Object.entries(MEMCPY_REFS))
+		for (const [size, kindTitle] of Object.entries(MEMCPY_KINDS)) {
+			out.push(`### ${kindTitle}, against ${refTitle}`, '', '<div class="shz-bench shz-bench-grid">', '');
+			out.push(`| Alignment | Caches | ${MEMCPY_SIZES.join(' | ')} |`, `|---|--:|${MEMCPY_SIZES.map(() => '--:').join('|')}|`);
+			for (const [align, label] of [...Object.entries(MEMCPY_ALIGNS), [null, 'Average']])
+				out.push(`| ${label} | cached<br/>uncached | ${MEMCPY_SIZES.map((bytes) => pair(pick({ size, bytes, ...(align && { align }) }), ref).join('<br/>')).join(' | ')} |`);
+			out.push('', '</div>', '');
+		}
+
+	const lz = (fn, op) => data.lz4.find((r) => r.function === fn && r.op === op);
+	out.push('## LZ4', '', `LZ4 built three times, once with each routine as its \`LZ4_memcpy\`, compressing and decompressing ${data.lz4[0].bytes / 1024} KiB of generated text. Speedup is for the whole operation, not only the copies.`, '');
+	out.push('<div class="shz-bench shz-bench-grid">', '', '| Operation | newlib, cached | newlib, uncached | libfastmem, cached | libfastmem, uncached |', '|---|--:|--:|--:|--:|');
+	for (const op of ['compress', 'decompress'])
+		out.push(`| ${op === 'compress' ? 'Compress' : 'Decompress'} | ${Object.keys(MEMCPY_REFS).flatMap((ref) => pair([{ shz_memcpy: lz('shz_memcpy', op), [ref]: lz(ref, op) }], ref)).join(' | ')} |`);
+	out.push('', '</div>', '', ...chart(MEMCPY_LZ4_CHART, '###'));
+
+	out.push('## Charts', '', 'Select a chart to open it at full size.', '');
+	for (const [title, intro, charts] of MEMCPY_CHART_GROUPS) out.push(`### ${title}`, '', intro, '', ...charts.flatMap((c) => chart(c, '####')));
+
+	out.push('## Reproducing', '', '`make memcpy-bench` builds the benchmark, runs it on a Dreamcast and draws these charts. It needs `KOS_ENV` set to your `environ.sh` and `DC_IP` set to the Dreamcast\'s address; `test/memcpy/shz_memcpy_bench.sh --help` lists the other options. Then, in `doc/site`, `node scripts/gen-benchmarks.mjs import-memcpy ../../build-bench/memcpy_bench/latest <version> <toolchain> <flags>` updates this page.', '');
+	fs.mkdirSync(path.dirname(MEMCPY_PAGE), { recursive: true });
+	fs.writeFileSync(MEMCPY_PAGE, out.join('\n'));
+	console.log(`gen-benchmarks: memcpy -> ${path.relative(ROOT, MEMCPY_PAGE)}`);
+}
+
 const [mode, ...args] = process.argv.slice(2);
 if (mode === 'import') importLog(args);
-else writePage();
+else if (mode === 'import-memcpy') await importMemcpy(args);
+else {
+	writePage();
+	writeMemcpyPage();
+}

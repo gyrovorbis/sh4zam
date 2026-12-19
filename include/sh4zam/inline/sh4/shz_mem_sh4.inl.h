@@ -27,6 +27,7 @@
 extern void* shz_memcpy128_sh4_           (void* SHZ_RESTRICT dst, const void* SHZ_RESTRICT src, size_t bytes) SHZ_NOEXCEPT;
 extern void* shz_sq_memcpy32_sh4_         (void* SHZ_RESTRICT dst, const void* SHZ_RESTRICT src, size_t bytes) SHZ_NOEXCEPT;
 extern void* shz_memcpy4_offset13_big_sh4_(void* SHZ_RESTRICT dst, const void* SHZ_RESTRICT src, size_t bytes) SHZ_NOEXCEPT;
+extern void* shz_memcpy4_offset2_big_sh4_ (void* SHZ_RESTRICT dst, const void* SHZ_RESTRICT src, size_t bytes) SHZ_NOEXCEPT;
 extern void* shz_memcpy_misaligned_sh4_   (void* SHZ_RESTRICT dst, const void* SHZ_RESTRICT src, size_t bytes) SHZ_NOEXCEPT;
 extern void* shz_memcpy_offset2_sh4_     (void* SHZ_RESTRICT dst, const void* SHZ_RESTRICT src, size_t bytes) SHZ_NOEXCEPT;
 extern void* shz_memcpy_misaligned_small_sh4_(void* SHZ_RESTRICT dst, const void* SHZ_RESTRICT src, size_t bytes) SHZ_NOEXCEPT;
@@ -678,80 +679,6 @@ SHZ_FORCE_INLINE void* shz_memcpy4_offset2_sh4_(      void* SHZ_RESTRICT dst,
     return dst;
 }
 
-SHZ_FORCE_INLINE void* shz_memcpy4_offset2_big_sh4_(      void* SHZ_RESTRICT dst,
-                                                    const void* SHZ_RESTRICT src,
-                                                         size_t              bytes) SHZ_NOEXCEPT {
-    const uint8_t* SHZ_RESTRICT s = (const uint8_t* SHZ_RESTRICT)src;
-          uint8_t* SHZ_RESTRICT d = (      uint8_t* SHZ_RESTRICT)dst;
-
-    assert(!(bytes % 4));
-    assert(((uintptr_t)src & 0x3) == 2);
-    SHZ_ASSERT_ALIGNED(dst, 4);
-
-    size_t prelude = (-(uintptr_t)d) & 31;
-    if(prelude) {
-        shz_memcpy4_offset2_sh4_(d, s, prelude);
-        bytes -= prelude;
-        d     += prelude;
-        s     += prelude;
-    }
-
-    size_t lines = bytes >> 5;
-    if(lines) {
-        const shz_alias_uint32_t* w = (const shz_alias_uint32_t*)(s - 2);
-        uint8_t*  dl = d;
-        uintptr_t ahead, a0, a1, a2, a3, a4, a5, a6, a7, a8;
-
-        asm(R"(
-            mov.l     @%[w]+, %[a0]
-            mov       %[w], %[p]
-            add       #64, %[p]
-        1:
-            pref      @%[p]
-            mov.l     @%[w]+, %[a1]
-            mov.l     @%[w]+, %[a2]
-            xtrct     %[a1], %[a0]
-            mov.l     @%[w]+, %[a3]
-            xtrct     %[a2], %[a1]
-            mov.l     @%[w]+, %[a4]
-            xtrct     %[a3], %[a2]
-            mov.l     @%[w]+, %[a5]
-            xtrct     %[a4], %[a3]
-            mov.l     @%[w]+, %[a6]
-            xtrct     %[a5], %[a4]
-            mov.l     @%[w]+, %[a7]
-            xtrct     %[a6], %[a5]
-            mov.l     @%[w]+, %[a8]
-            xtrct     %[a7], %[a6]
-            movca.l   %[a0], @%[d]
-            xtrct     %[a8], %[a7]
-            mov.l     %[a1], @(4, %[d])
-            mov       %[a8], %[a0]
-            mov.l     %[a2], @(8, %[d])
-            add       #32, %[p]
-            mov.l     %[a3], @(12, %[d])
-            dt        %[n]
-            mov.l     %[a4], @(16, %[d])
-            mov.l     %[a5], @(20, %[d])
-            mov.l     %[a6], @(24, %[d])
-            mov.l     %[a7], @(28, %[d])
-            bf.s      1b
-            add       #32, %[d]
-        )"
-        : [w] "+&r" (w), [d] "+&r" (dl), [n] "+&r" (lines), [p] "=&r" (ahead),
-          [a0] "=&z" (a0), [a1] "=&r" (a1), [a2] "=&r" (a2), [a3] "=&r" (a3), [a4] "=&r" (a4),
-          [a5] "=&r" (a5), [a6] "=&r" (a6), [a7] "=&r" (a7), [a8] "=&r" (a8),
-          "=m" (*((uint8_t (*)[])d))
-        : "m" (*((const uint8_t (*)[])s))
-        : "t");
-    }
-
-    if(bytes & 31)
-        shz_memcpy4_offset2_sh4_(d + (bytes & ~31), s + (bytes & ~31), bytes & 31);
-
-    return dst;
-}
-
 SHZ_FORCE_INLINE void* shz_memcpy4_offset3_sh4_(      void* SHZ_RESTRICT dst,
                                                 const void* SHZ_RESTRICT src,
                                                      size_t              bytes) SHZ_NOEXCEPT {
@@ -769,6 +696,24 @@ SHZ_FORCE_INLINE void* shz_memcpy4_offset3_sh4_(      void* SHZ_RESTRICT dst,
     }
 
     return dst;
+}
+
+SHZ_FORCE_INLINE void* shz_memcpy_misaligned_dispatch_sh4_(      void* SHZ_RESTRICT dst,
+                                                           const void* SHZ_RESTRICT src,
+                                                                size_t              bytes) SHZ_NOEXCEPT {
+    if(bytes <= 16) {
+        if(SHZ_LIKELY(bytes))
+            shz_memcpy1_sh4_(dst, src, bytes);
+        return dst;
+    }
+
+    if(bytes < 128 || (bytes < 256 && (((uintptr_t)dst ^ (uintptr_t)src) & 0x1)))
+        return shz_memcpy_misaligned_small_sh4_(dst, src, bytes);
+
+    if((((uintptr_t)dst ^ (uintptr_t)src) & 0x3) == 2)
+        return shz_memcpy_offset2_sh4_(dst, src, bytes);
+
+    return shz_memcpy_misaligned_sh4_(dst, src, bytes);
 }
 
 SHZ_FORCE_INLINE void* shz_memcpy_large_inline_sh4_(      void* SHZ_RESTRICT dst,
@@ -791,16 +736,8 @@ SHZ_FORCE_INLINE void* shz_memcpy_large_inline_sh4_(      void* SHZ_RESTRICT dst
             shz_memcpy4_tail_sh4_(dst, src, bytes);
             return dst;
         }
-    } else if(bytes <= 16) {
-        if(SHZ_LIKELY(bytes))
-            shz_memcpy1_sh4_(dst, src, bytes);
-        return dst;
-    } else if(bytes < 128)
-        return shz_memcpy_misaligned_small_sh4_(dst, src, bytes);
-    else if((((uintptr_t)d ^ (uintptr_t)s) & 0x3) == 2)
-        return shz_memcpy_offset2_sh4_(dst, src, bytes);
-    else
-        return shz_memcpy_misaligned_sh4_(dst, src, bytes);
+    } else
+        return shz_memcpy_misaligned_dispatch_sh4_(dst, src, bytes);
 
     copied = bytes & ~0x3;
     shz_memcpy4_big_sh4_(d, s, copied);

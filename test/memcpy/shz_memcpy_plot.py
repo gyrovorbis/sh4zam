@@ -6,6 +6,9 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.colors import LinearSegmentedColormap, TwoSlopeNorm
 
+if len(sys.argv) != 3:
+    sys.exit(f"usage: {sys.argv[0]} <memcpy.csv> <output directory>")
+
 csv, out = sys.argv[1], sys.argv[2]
 df = pd.read_csv(csv)
 
@@ -139,7 +142,7 @@ def heatmaps(ref, path, kind="runtime", data=large, sizes=None):
     cb = fig.colorbar(im, ax=axes, shrink=0.7, label=f"speedup of shz_memcpy over {ref}")
     ticks = [t for t in [-3, -2, -1, -0.5, 0, 0.5, 1, 2, 3] if abs(t) <= lim]
     cb.set_ticks(ticks, labels=[f"{2**t:.2g}×" for t in ticks])
-    fig.suptitle(f"shz_memcpy speedup over {ref} by alignment, {"compile-time" if kind == "const" else "runtime"} sizes (green = GAINZ, red = LOSSEZ)",
+    fig.suptitle(f"shz_memcpy speedup over {ref} by alignment, {'compile-time' if kind == 'const' else 'runtime'} sizes (green = GAINZ, red = LOSSEZ)",
                  x=0.01, ha="left", fontsize=14, color=INK)
     fig.savefig(path, dpi=130)
     plt.close(fig)

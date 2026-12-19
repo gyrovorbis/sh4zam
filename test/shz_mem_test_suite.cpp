@@ -1,7 +1,6 @@
 #include "shz_test_scenario.h"
 #include "shz_test.hpp"
 #include "sh4zam/shz_mem.hpp"
-#include "shz_memcpy_plot.hpp"
 
 #include <string>
 #include <utility>
@@ -79,19 +78,6 @@ bool memcpy_verify(auto&& pFn) {
     return true;
 }
 
-template<size_t Bytes, size_t SrcOff, size_t DstOff, size_t Pad>
-bool memcpy_offset_bench(const char* name) {
-    static MemcpyBuffer<Bytes + 32, 32, Pad> src;
-    static MemcpyBuffer<Bytes + 32, 32, Pad> dst;
-
-    return (benchmark_cmp<void*>)(
-        name,
-        [](void* d, const void* s, size_t n) { return shz::memcpy(d, s, n); },
-        "memcpy",
-        [](void* d, const void* s, size_t n) { return ::memcpy(d, s, n); },
-        dst.buffer.data() + DstOff, src.buffer.data() + SrcOff, Bytes);
-}
-
 GBL_TEST_CASE(memcpy1)
     GBL_TEST_VERIFY((memcpy_verify<BUFFER_SIZE, 1, 1, PADDING>)(shz::memcpy1));
     memcpy_bench <BUFFER_SIZE, 1, 1, PADDING>(shz::memcpy1);
@@ -131,19 +117,19 @@ GBL_TEST_CASE(memcpy)
     auto shz_memcpy_ = [](void* d, const void* s, size_t n) { return shz::memcpy(d, s, n); };
 
     auto typed = []<typename D, typename S, size_t... Ns>(std::index_sequence<Ns...>) {
-        alignas(32) static uint8_t srcbuf[256];
-        alignas(32) static uint8_t dstbuf[256];
+        alignas(32) static uint8_t srcbuf[2176];
+        alignas(32) static uint8_t dstbuf[2176];
         bool ok = true;
 
         gblRandBuffer(srcbuf, sizeof(srcbuf));
 
         auto one = [&]<size_t N>(size_t soff, size_t doff) {
-            memset(dstbuf, 0xAA, sizeof(dstbuf));
+            memset(dstbuf, 0xAA, 64 + N);
             shz::memcpy(reinterpret_cast<D*>(dstbuf + 32 + doff),
                         reinterpret_cast<const S*>(srcbuf + 32 + soff), N);
 
             bool good = !::memcmp(dstbuf + 32 + doff, srcbuf + 32 + soff, N);
-            for(size_t i = 0; i < sizeof(dstbuf); ++i)
+            for(size_t i = 0; i < 64 + N; ++i)
                 if((i < 32 + doff || i >= 32 + doff + N) && dstbuf[i] != 0xAA)
                     good = false;
 
@@ -161,7 +147,48 @@ GBL_TEST_CASE(memcpy)
     };
 
     using sizes_ = std::index_sequence<0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 15, 16, 17, 20, 22,
-                                       31, 32, 33, 63, 64, 65, 66, 100, 128, 129, 130>;
+                                       31, 32, 33, 63, 64, 65, 66, 100, 128, 129, 130,
+                                       256, 1536, 2051>;
+
+    auto runtime = [](std::initializer_list<unsigned> offsets, std::initializer_list<unsigned> sizes) {
+        constexpr unsigned PAD_ = 64;
+
+        alignas(32) static uint8_t srcbuf[2 * PAD_ + 32 + 2051];
+        alignas(32) static uint8_t dstbuf[2 * PAD_ + 32 + 2051];
+        alignas(32) static uint8_t refbuf[2 * PAD_ + 32 + 2051];
+
+        for(unsigned i = 0; i < sizeof(srcbuf); ++i)
+            srcbuf[i] = static_cast<uint8_t>(i * 31u + 17u);
+
+        unsigned failCount = 0;
+
+        for(unsigned soff : offsets)
+            for(unsigned doff : offsets)
+                for(unsigned n : sizes) {
+                    const unsigned window = 2 * PAD_ + 32 + n;
+
+                    memset(dstbuf, 0xAA, window);
+                    memset(refbuf, 0xAA, window);
+
+                    shz::memcpy(dstbuf + PAD_ + doff, srcbuf + PAD_ + soff, n);
+                    ::memcpy(refbuf + PAD_ + doff, srcbuf + PAD_ + soff, n);
+
+                    if(::memcmp(dstbuf, refbuf, window) && ++failCount <= 8)
+                        std::println("FAIL memcpy soff={} doff={} n={}", soff, doff, n);
+                }
+
+        return !failCount;
+    };
+
+    auto bench = []<size_t Bytes, size_t SrcOff, size_t DstOff>(const char* name, auto&& fn) {
+        alignas(32) static uint8_t srcbuf[Bytes + 64];
+        alignas(32) static uint8_t dstbuf[Bytes + 64];
+
+        return (benchmark_cmp<void*>)(
+            name, fn,
+            "memcpy", [](void* d, const void* s, size_t n) { return ::memcpy(d, s, n); },
+            dstbuf + DstOff, srcbuf + SrcOff, Bytes);
+    };
 
     GBL_TEST_VERIFY((typed.template operator()<float,    uint16_t>(sizes_{})));
     GBL_TEST_VERIFY((typed.template operator()<uint16_t, float   >(sizes_{})));
@@ -171,14 +198,38 @@ GBL_TEST_CASE(memcpy)
     GBL_TEST_VERIFY((typed.template operator()<uint32_t, uint32_t>(sizes_{})));
     GBL_TEST_VERIFY((typed.template operator()<bool,     bool    >(sizes_{})));
 
+    GBL_TEST_VERIFY(runtime({ 0, 1, 2, 3, 4, 5, 6, 7, 8, 12, 16, 20, 24, 28, 31 },
+                            { 0, 1, 2, 3, 4, 5, 7, 8, 9, 15, 16, 17, 24, 31, 32, 33,
+                              39, 63, 64, 65, 95, 100, 127, 128, 129, 159, 160, 255,
+                              256, 257, 383, 512 }));
+    GBL_TEST_VERIFY(runtime({ 0, 1, 2, 3, 4, 8, 16, 24 },
+                            { 1023, 1535, 1536, 1537, 2048, 2051 }));
+
+    bench.template operator()<  16,  0,  0>("shz::memcpy aligned       16", shz_memcpy_);
+    bench.template operator()<  24,  1,  0>("shz::memcpy misaligned    24", shz_memcpy_);
+    bench.template operator()< 100,  1,  0>("shz::memcpy misaligned   100", shz_memcpy_);
+    bench.template operator()< 512,  0,  0>("shz::memcpy aligned      512", shz_memcpy_);
+    bench.template operator()< 512,  0,  4>("shz::memcpy 4-off        512", shz_memcpy_);
+    bench.template operator()< 512,  1,  1>("shz::memcpy same-phase   512", shz_memcpy_);
+    bench.template operator()< 512,  2,  0>("shz::memcpy 2-off        512", shz_memcpy_);
+    bench.template operator()< 512,  3, 17>("shz::memcpy 1/3-off      512", shz_memcpy_);
+    bench.template operator()<  64,  0,  0>("shz::memcpy const a8      64",
+        [](void* d, const void* s, size_t) {
+            struct alignas(8) a8 { uint8_t b[8]; };
+            return shz::memcpy(static_cast<a8*>(d), static_cast<const a8*>(s), 64);
+        });
+
     GBL_TEST_VERIFY((memcpy_verify<BUFFER_SIZE, 8, 32, PADDING>)(shz_memcpy_));
     GBL_TEST_VERIFY((memcpy_bench <BUFFER_SIZE, 8, 32, PADDING>)(shz_memcpy_));
 GBL_TEST_CASE_END
 
 GBL_TEST_CASE(memmove)
+    alignas(32) static uint8_t pristine[4096];
     alignas(32) static uint8_t expected[4096];
     alignas(32) static uint8_t actual[4096];
     bool ok = true;
+
+    gblRandBuffer(pristine, sizeof(pristine));
 
     for(size_t n : { 0u, 1u, 3u, 16u, 31u, 33u, 127u, 128u, 255u, 1024u })
         for(int shift : { -37, -8, -2, -1, 0, 1, 2, 8, 37, 1100 })
@@ -186,8 +237,8 @@ GBL_TEST_CASE(memmove)
                 const size_t src = 1536 + off;
                 const size_t dst = src + shift;
 
-                gblRandBuffer(expected, sizeof(expected));
-                ::memcpy(actual, expected, sizeof(actual));
+                ::memcpy(expected, pristine, sizeof(expected));
+                ::memcpy(actual, pristine, sizeof(actual));
 
                 ::memmove(expected + dst, expected + src, n);
                 shz::memmove(actual + dst, actual + src, n);
@@ -254,172 +305,6 @@ GBL_TEST_CASE(memcpy_sq_32_xmtrx)
 #endif
 GBL_TEST_CASE_END
 
-bool memcpy_profile_(unsigned soff, unsigned doff) {
-    constexpr unsigned MAX_ = 512;
-    constexpr unsigned PAD_ = 64;
-
-    alignas(32) static uint8_t srcbuf[MAX_ + 2 * PAD_];
-    alignas(32) static uint8_t dstbuf[MAX_ + 2 * PAD_];
-    alignas(32) static uint8_t refbuf[MAX_ + 2 * PAD_];
-    static benchmark_cmp_result results[MAX_ + 1];
-
-    static constexpr const char* gainzNames[] = {
-        "EQUAL", "GAINZ", "APPROX", "SKETCH", "LOSSEZ"
-    };
-
-    unsigned failCount   = 0;
-    unsigned verdicts[5] = {};
-
-    for(unsigned n = 1; n <= MAX_; ++n) {
-        gblRandBuffer(srcbuf, sizeof(srcbuf));
-        memset(dstbuf, 0xAA, sizeof(dstbuf));
-        memset(refbuf, 0xAA, sizeof(refbuf));
-
-        shz::memcpy(dstbuf + PAD_ + doff, srcbuf + PAD_ + soff, n);
-        ::memcpy(refbuf + PAD_ + doff, srcbuf + PAD_ + soff, n);
-
-        if(::memcmp(dstbuf, refbuf, sizeof(dstbuf))) {
-            ++failCount;
-            if(failCount <= 8)
-                std::println("FAIL soff={} doff={} n={}", soff, doff, n);
-        }
-    }
-
-    for(unsigned n = 1; n <= MAX_; ++n) {
-        (benchmark_cmp<void*, true>)(
-            "shz::memcpy",
-            [](void* d, const void* s, size_t c) { return shz::memcpy(d, s, c); },
-            "memcpy",
-            [](void* d, const void* s, size_t c) { return ::memcpy(d, s, c); },
-            dstbuf + PAD_ + doff, srcbuf + PAD_ + soff, static_cast<size_t>(n));
-
-        results[n] = benchmark_cmp_last;
-        ++verdicts[results[n].gainz];
-    }
-
-    std::println("\n\tsrc+{} dst+{}", soff, doff);
-    std::println("\t{:>5} | {:>8} {:>8} {:>7} | {:>8} {:>8} {:>7} | {}",
-                 "bytes", "shz unc", "ref unc", "x unc", "shz cch", "ref cch", "x cch", "verdict");
-    std::println("\t{:-<5}-+-{:-<8}-{:-<8}-{:-<7}-+-{:-<8}-{:-<8}-{:-<7}-+-{:-<7}",
-                 "", "", "", "", "", "", "", "");
-
-    for(unsigned n = 1; n <= MAX_; ++n) {
-        const auto& r = results[n];
-        std::println("\t{:5} | {:8} {:8} {:7.3f} | {:8} {:8} {:7.3f} | {}",
-                     n, r.shzUncached, r.refUncached, r.uncachedGainz,
-                     r.shzCached, r.refCached, r.cachedGainz, gainzNames[r.gainz]);
-    }
-
-    std::println("\n\tsrc+{} dst+{}: {} GAINZ, {} EQUAL, {} APPROX, {} SKETCH, {} LOSSEZ\n",
-                 soff, doff,
-                 verdicts[SHZ_BENCHMARK_GAINZ], verdicts[SHZ_BENCHMARK_EQUAL],
-                 verdicts[SHZ_BENCHMARK_APPROX], verdicts[SHZ_BENCHMARK_SKETCH],
-                 verdicts[SHZ_BENCHMARK_LOSSEZ]);
-
-    return !failCount;
-}
-
-GBL_TEST_CASE(memcpy_profile)
-    GBL_TEST_SKIP("Temporarily disabled.");
-    GBL_TEST_VERIFY(memcpy_profile_(0,  0));
-    GBL_TEST_VERIFY(memcpy_profile_(8,  16));
-    GBL_TEST_VERIFY(memcpy_profile_(4,  0));
-    GBL_TEST_VERIFY(memcpy_profile_(3,  17));
-    GBL_TEST_VERIFY(memcpy_profile_(1,  0));
-GBL_TEST_CASE_END
-
-GBL_TEST_CASE(memcpy_alignment_sweep)
-    alignas(32) static uint8_t srcbuf[512];
-    alignas(32) static uint8_t dstbuf[512];
-    alignas(32) static uint8_t refbuf[512];
-
-    for(unsigned i = 0; i < sizeof(srcbuf); ++i)
-        srcbuf[i] = static_cast<uint8_t>(i * 7u + 3u);
-
-    unsigned failCount = 0;
-
-    for(unsigned soff = 0; soff <= 8; ++soff)
-        for(unsigned doff = 0; doff <= 8; ++doff)
-            for(unsigned n = 1; n <= 300; ++n) {
-                memset(dstbuf, 0xAA, sizeof(dstbuf));
-                memset(refbuf, 0xAA, sizeof(refbuf));
-
-                shz::memcpy(dstbuf + doff, srcbuf + soff, n);
-                ::memcpy(refbuf + doff, srcbuf + soff, n);
-
-                if(::memcmp(dstbuf, refbuf, sizeof(dstbuf))) {
-                    ++failCount;
-                    if(failCount <= 8) {
-                        unsigned bad = 0;
-                        while(bad < sizeof(dstbuf) && dstbuf[bad] == refbuf[bad])
-                            ++bad;
-                        std::println("FAIL soff={} doff={} n={:3}: first bad byte {}, "
-                                     "got {:#x} want {:#x}",
-                                     soff, doff, n, bad, dstbuf[bad], refbuf[bad]);
-                    }
-                }
-            }
-
-    GBL_TEST_VERIFY(!failCount);
-
-    (memcpy_offset_bench<256, 0, 0, PADDING>)("shz::memcpy s+0 d+0");
-    (memcpy_offset_bench<256, 0, 4, PADDING>)("shz::memcpy s+0 d+4");
-    (memcpy_offset_bench<256, 4, 0, PADDING>)("shz::memcpy s+4 d+0");
-    (memcpy_offset_bench<256, 1, 0, PADDING>)("shz::memcpy s+1 d+0");
-GBL_TEST_CASE_END
-
-GBL_TEST_CASE(memcpy_alignment_sweep_full)
-    constexpr unsigned PAD_ = 64;
-
-    alignas(32) static uint8_t srcbuf[1024];
-    alignas(32) static uint8_t dstbuf[1024];
-    alignas(32) static uint8_t refbuf[1024];
-
-    static constexpr unsigned sizes[] = {
-        0,   1,   2,   3,   4,   5,   7,   8,   9,  15,  16,  17,
-       31,  32,  33,  39,  63,  64,  65,  95, 127, 128, 129, 159,
-      160, 255, 256, 257, 287, 288, 383, 384, 512
-    };
-
-    for(unsigned i = 0; i < sizeof(srcbuf); ++i)
-        srcbuf[i] = static_cast<uint8_t>(i * 31u + 17u);
-
-    unsigned failCount = 0;
-
-    for(unsigned soff = 0; soff < 32; ++soff)
-        for(unsigned doff = 0; doff < 32; ++doff)
-            for(unsigned n : sizes) {
-                memset(dstbuf, 0xAA, sizeof(dstbuf));
-                memset(refbuf, 0xAA, sizeof(refbuf));
-
-                shz::memcpy(dstbuf + PAD_ + doff, srcbuf + PAD_ + soff, n);
-                ::memcpy(refbuf + PAD_ + doff, srcbuf + PAD_ + soff, n);
-
-                if(::memcmp(dstbuf, refbuf, sizeof(dstbuf))) {
-                    ++failCount;
-                    if(failCount <= 8) {
-                        unsigned bad = 0;
-                        while(bad < sizeof(dstbuf) && dstbuf[bad] == refbuf[bad])
-                            ++bad;
-                        std::println("FAIL soff={} doff={} n={:3}: first bad byte {}, "
-                                     "got {:#x} want {:#x}",
-                                     soff, doff, n, bad, dstbuf[bad], refbuf[bad]);
-                    }
-                }
-            }
-
-    GBL_TEST_VERIFY(!failCount);
-
-    (memcpy_offset_bench<512,  0,  0, PADDING>)("shz::memcpy s+0  d+0 ");
-    (memcpy_offset_bench<512,  0, 24, PADDING>)("shz::memcpy s+0  d+24");
-    (memcpy_offset_bench<512,  8, 16, PADDING>)("shz::memcpy s+8  d+16");
-    (memcpy_offset_bench<512,  3, 17, PADDING>)("shz::memcpy s+3  d+17");
-GBL_TEST_CASE_END
-
-GBL_TEST_CASE(memcpy_plot)
-    GBL_TEST_VERIFY(memcpy_plot{}.run());
-GBL_TEST_CASE_END
-
 GBL_TEST_CASE(memset8)
     static MemcpyBuffer<BUFFER_SIZE + 32, 32, PADDING> dst;
     constexpr uint64_t value = 0x0123456789abcdefull;
@@ -475,8 +360,4 @@ GBL_TEST_REGISTER(memcpy1,
                   memcpy_fast,
                   memcpy_sq_32,
                   memcpy_sq_32_xmtrx,
-                  memcpy_profile,
-                  memcpy_alignment_sweep,
-                  memcpy_alignment_sweep_full,
-                  memcpy_plot,
                   memset8)
