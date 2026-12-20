@@ -32,6 +32,12 @@ namespace shz {
         SHZ_FORCE_INLINE void* memcpy(D* SHZ_RESTRICT dst, const S* SHZ_RESTRICT src, size_t bytes) noexcept {
             return shz_memcpy(dst, src, bytes);
         }
+
+        //! C++ wrapper around shz_memset().
+        template<typename D>
+        SHZ_FORCE_INLINE void* memset(D* dst, int value, size_t bytes) noexcept {
+            return shz_memset(dst, value, bytes);
+        }
     }
 
     using namespace libc;

@@ -305,6 +305,103 @@ GBL_TEST_CASE(memcpy_sq_32_xmtrx)
 #endif
 GBL_TEST_CASE_END
 
+GBL_TEST_CASE(memset)
+    constexpr size_t PAD_ = 64;
+    alignas(32) uint8_t dstbuf[2 * PAD_ + 32 + 2051];
+    struct alignas(8) a8 { uint8_t b[8]; };
+
+    auto shz_memset_ = [](void* d, int v, size_t n) { return shz::memset(d, v, n); };
+    void* (*volatile function)(void*, int, size_t) = shz_memset;
+
+    auto verify = [&](const char* name, size_t offset, size_t bytes, int value, auto&& fn) {
+        const uint8_t expected = static_cast<uint8_t>(value);
+        const uint8_t poison   = static_cast<uint8_t>(~expected);
+        const size_t  window   = 2 * PAD_ + 32 + bytes;
+        uint8_t*      d        = dstbuf + PAD_ + offset;
+
+        for(size_t i = 0; i < window; ++i)
+            dstbuf[i] = poison;
+
+        bool good = fn(static_cast<void*>(d)) == d;
+
+        for(size_t i = 0; i < window; ++i)
+            if(dstbuf[i] != ((i >= PAD_ + offset && i < PAD_ + offset + bytes)? expected : poison))
+                good = false;
+
+        if(!good)
+            std::println("FAIL {} memset offset={} n={} value={}", name, offset, bytes, value);
+
+        return good;
+    };
+
+    auto runtime = [&](auto&& fn, std::initializer_list<size_t> offsets, std::initializer_list<size_t> sizes) {
+        bool ok = true;
+
+        for(size_t offset : offsets)
+            for(size_t n : sizes)
+                for(int value : { 0, 0x5C, -1, 0x1AB })
+                    ok &= verify("runtime", offset, n, value, [&](void* d) { return fn(d, value, n); });
+
+        return ok;
+    };
+
+    auto constant = [&]<typename T, size_t Align, size_t... Ns>(std::index_sequence<Ns...>) {
+        bool ok = true;
+
+        auto one = [&]<size_t N>(size_t offset) {
+            int value = 0x1AB;
+
+            ok &= verify("constant", offset, N, value, [&](void* d) { return shz::memset(static_cast<T*>(d), value, N); });
+            ok &= verify("constant", offset, N, 0,     [&](void* d) { return shz::memset(static_cast<T*>(d), 0, N); });
+        };
+
+        for(size_t offset = 0; offset < 32; offset += Align)
+            (one.template operator()<Ns>(offset), ...);
+
+        return ok;
+    };
+
+    using sizes_ = std::index_sequence<0, 1, 2, 3, 4, 5, 7, 8, 15, 16, 17, 31, 32, 33, 47, 63,
+                                       64, 65, 94, 95, 96, 97, 127, 128, 191, 192, 256, 1027>;
+
+    auto bench = [&]<size_t Bytes, size_t Offset>(const char* name, auto&& fn) {
+        static_assert(Bytes + Offset <= sizeof(dstbuf));
+
+        return (benchmark_cmp<void*>)(
+            name, fn,
+            "memset", [](void* d, int v, size_t n) { return ::memset(d, v, n); },
+            dstbuf + Offset, 0x5C, Bytes);
+    };
+
+    GBL_TEST_VERIFY(runtime(shz_memset_,
+                            { 0, 1, 2, 3, 4, 5, 6, 7, 8, 12, 16, 20, 24, 28, 31 },
+                            { 0, 1, 2, 3, 4, 5, 7, 8, 11, 12, 13, 15, 16, 17, 31, 32, 33, 63, 64,
+                              65, 95, 96, 100, 127, 128, 190, 191, 192, 193, 194, 195, 196, 197,
+                              198, 199, 200, 223, 224, 255, 256, 257, 512, 1023, 2048, 2051 }));
+    GBL_TEST_VERIFY(runtime(function, { 0, 1, 6, 8 }, { 0, 3, 11, 12, 64, 191, 192, 1023 }));
+
+    GBL_TEST_VERIFY((constant.template operator()<void,     1>(sizes_{})));
+    GBL_TEST_VERIFY((constant.template operator()<uint16_t, 2>(sizes_{})));
+    GBL_TEST_VERIFY((constant.template operator()<uint32_t, 4>(sizes_{})));
+    GBL_TEST_VERIFY((constant.template operator()<a8,       8>(sizes_{})));
+
+    bench.template operator()<   8, 0>("shz::memset aligned         8", shz_memset_);
+    bench.template operator()<  64, 0>("shz::memset aligned        64", shz_memset_);
+    bench.template operator()<  64, 1>("shz::memset misaligned     64", shz_memset_);
+    bench.template operator()<1024, 0>("shz::memset aligned      1024", shz_memset_);
+    bench.template operator()<1024, 1>("shz::memset misaligned   1024", shz_memset_);
+    bench.template operator()<  16, 0>("shz::memset const void*    16",
+        [](void* d, int v, size_t) { return shz::memset(d, v, 16); });
+    bench.template operator()<  64, 0>("shz::memset const void*    64",
+        [](void* d, int v, size_t) { return shz::memset(d, v, 64); });
+    bench.template operator()<  32, 0>("shz::memset const u16*     32",
+        [](void* d, int v, size_t) { return shz::memset(static_cast<uint16_t*>(d), v, 32); });
+    bench.template operator()<  64, 0>("shz::memset const u32*     64",
+        [](void* d, int v, size_t) { return shz::memset(static_cast<uint32_t*>(d), v, 64); });
+    bench.template operator()< 256, 0>("shz::memset const void*   256",
+        [](void* d, int v, size_t) { return shz::memset(d, v, 256); });
+GBL_TEST_CASE_END
+
 GBL_TEST_CASE(memset8)
     static MemcpyBuffer<BUFFER_SIZE + 32, 32, PADDING> dst;
     constexpr uint64_t value = 0x0123456789abcdefull;
@@ -360,4 +457,5 @@ GBL_TEST_REGISTER(memcpy1,
                   memcpy_fast,
                   memcpy_sq_32,
                   memcpy_sq_32_xmtrx,
+                  memset,
                   memset8)

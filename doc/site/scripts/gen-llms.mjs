@@ -69,7 +69,7 @@ const index = JSON.parse(read(path.join(DIST, 'api/index.json')));
 const START = ['for-agents', 'cheatsheet', 'concepts/naming-and-suffixes', 'concepts/conventions', 'concepts/xmtrx', 'guides/matrix-transforms', 'guides/interop', 'guides/getting-started'].map(page);
 const GUIDES = ['guides/getting-started', 'guides/install-kallistios', 'guides/install-cmake', 'guides/using-in-a-project', 'guides/interop', 'guides/matrix-transforms', 'guides/optimization', 'guides/examples', 'guides/testing-and-contributing'].map(page);
 const CONCEPTS = ['concepts/architecture', 'concepts/naming-and-suffixes', 'concepts/types-and-layout', 'concepts/conventions', 'concepts/xmtrx', 'concepts/sh4-fpu', 'concepts/c-and-cpp', 'concepts/backends'].map(page);
-const MORE = ['benchmarks', 'benchmarks/memcpy', 'showcase', 'resources', 'community', 'contributing', 'changelog'].map(page);
+const MORE = ['benchmarks', 'benchmarks/memcpy', 'benchmarks/memset', 'showcase', 'resources', 'community', 'contributing', 'changelog'].map(page);
 
 const llms = [
 	'# SH4ZAM',
@@ -82,7 +82,7 @@ const llms = [
 	'',
 	'Suffixes: `_fsrra` (fast FSRRA approximation; argument/denominator must be positive), `_safe` (guards zero length/denominator), `_deg` (degrees), `u16` (16-bit fixed-point angle), `_unaligned` (no 8-byte alignment needed), `_transpose`, `_reverse` (reversed multiply order), `_wxyz` (W first out of FTRV), `_xmtrx` (memory routine that clobbers XMTRX), `sq_` (store queues). Matrix verbs: `init_*` (whole matrix), `set_*` (only those components), `apply_*` (to affected components), GL-style `translate/scale/rotate_*` (full multiply).',
 	'',
-	'Do not invent: `shz_memset()` does not exist (use `shz_memset8()`); `shz_xmtrx_trans_vec4()` is an old name for `shz_xmtrx_transform_vec4()`. Every symbol is listed in the JSON index; if it is not there, it is not public API.',
+	'Do not invent: `shz_memset4()` does not exist (use `shz_memset()` or `shz_memset8()`); `shz_xmtrx_trans_vec4()` is an old name for `shz_xmtrx_transform_vec4()`. Every symbol is listed in the JSON index; if it is not there, it is not public API.',
 	'',
 	'URL patterns: page `/<path>/`, Markdown twin `/<path>.md`; symbol `/api/<module>/<name>.md` with the exact C identifier.',
 	'',

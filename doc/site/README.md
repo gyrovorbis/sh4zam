@@ -76,22 +76,24 @@ All of these live in `scripts/data/modules.mjs`, which is plain data:
 - Plain Markdown only (the landing page is MDX). Use `## C` / `## C++` headings rather than tabs, so the Markdown twins stay readable.
 - Link to other pages with root paths like `/api/xmtrx/` or `/api/vector/shz_vec3_cross/`; the build fixes them up for the hosting path.
 - **Sidebar order** is in `astro.config.mjs` (`sidebar:`). New handwritten pages must be added there.
-- `npm run check` enforces the house rules: no em dashes, no emoji, no marketing words ("seamless", "robust", "powerful", "blazing fast", "modern", ...), and no `shz_` names that don't exist. A page that mentions a nonexistent name on purpose (e.g. `shz_memset`, in "things that do not exist") needs it added to `ALLOW` in `scripts/check-identifiers.mjs`.
+- `npm run check` enforces the house rules: no em dashes, no emoji, no marketing words ("seamless", "robust", "powerful", "blazing fast", "modern", ...), and no `shz_` names that don't exist. A page that mentions a nonexistent name on purpose (e.g. `shz_memset4`, in "things that do not exist") needs it added to `ALLOW` in `scripts/check-identifiers.mjs`.
 - When `doc/tips.dox` gains text for its empty headings, copy it into `src/content/docs/guides/optimization.md`, which lists them as "not covered yet".
 
-## Updating the benchmarks for a release
+## Updating the site for a release
 
-From the root of the repo, with `KOS_ENV` set to your KOS `environ.sh`, `DC_IP` set to the Dreamcast's address and the Dreamcast running dcload-ip:
+`make release VERSION=v1.2.3` does everything below, after updating the version in `shz_version.h`, `CMakeLists.txt` and `doc/Doxyfile`. Then it commits and tags the result, but doesn't push. Commit or stash anything else first. Add the release to `src/content/docs/changelog.md` by hand, before running it to include it in the same commit.
+
+To update only the benchmarks, from the root of the repo, with `KOS_ENV` set to your KOS `environ.sh`, `DC_IP` set to the Dreamcast's address and the Dreamcast running dcload-ip:
 
 ```sh
 make site-benchmarks VERSION=v1.2.3
 ```
 
-That builds and runs the unit tests and the memcpy benchmarks on the Dreamcast, imports the results with the compiler and flags it used, then builds and checks the site. If a build, a run or a test fails, it stops before changing any site data. Without `VERSION`, the pages show `git describe`.
+That builds and runs the unit tests and the memcpy and memset benchmarks on the Dreamcast, imports the results with the compiler and flags it used, then builds and checks the site. If a build, a run or a test fails, it stops before changing any site data. Without `VERSION`, the pages show `git describe`.
 
-It uses whatever compiler and flags `environ.sh` sets, so switch to the ones you want to publish first. Then commit `src/data/benchmarks.json`, `src/data/benchmarks-memcpy.json` and `public/benchmarks/memcpy/`.
+It uses whatever compiler and flags `environ.sh` sets, so switch to the ones you want to publish first. Then commit `src/data/benchmarks*.json` and `public/benchmarks/`.
 
-A new chart in `test/memcpy/shz_memcpy_plot.py` also needs an entry in `MEMCPY_CHART_GROUPS` in `scripts/gen-benchmarks.mjs`; the import prints a warning for any that are missing.
+A new chart in `test/memcpy/shz_memcpy_plot.py` or `test/memset/shz_memset_plot.py` also needs an entry in `MEMCPY_CHART_GROUPS` or `MEMSET_CHART_GROUPS` in `scripts/gen-benchmarks.mjs`; the import prints a warning for any that are missing.
 
 ## Deploying
 

@@ -1417,35 +1417,6 @@ SHZ_INLINE shz_vec3_t shz_xmtrx_get_translation(void) SHZ_NOEXCEPT;
 */
 SHZ_INLINE shz_vec3_t shz_xmtrx_get_scale(void) SHZ_NOEXCEPT;
 
-//! @}
-
-/*! \name  Component-Wise Matrix Operations
-    \brief Operations applying each component of a matrix onto XMTRX.
-    @{
-*/
-
-//! Adds each element within \p mat to each element within XMTRX, storing the result in XMTRX.
-SHZ_INLINE void shz_xmtrx_add_4x4(const shz_mat4x4_t* mat) SHZ_NOEXCEPT;
-
-//! Subtracts each element within \p mat from each element within XMTRX, storing the result in XMTRX.
-SHZ_INLINE void shz_xmtrx_sub_4x4(const shz_mat4x4_t* mat) SHZ_NOEXCEPT;
-
-//! @}
-
-/*! \name  Miscellaneous
-    \brief Random operations and conversions on XMTRX.
-    @{
-*/
-
-//! Transposes the elements within XMTRX, in-place.
-SHZ_INLINE void shz_xmtrx_transpose(void) SHZ_NOEXCEPT;
-
-//! Negates each element held within XMTRX.
-SHZ_INLINE void shz_xmtrx_negate(void) SHZ_NOEXCEPT;
-
-//! Takes the absolute value of each element held within XMTRX.
-SHZ_INLINE void shz_xmtrx_abs(void) SHZ_NOEXCEPT;
-
 /*! Extracts the rotational component of XMTRX as a quaternion.
 
     XMTRX is left unmodified.
@@ -1549,6 +1520,35 @@ SHZ_INLINE shz_vec3_t shz_xmtrx_get_rotation_yxz(void) SHZ_NOEXCEPT;
     \sa shz_mat4x4_get_rotation_yzx(), shz_xmtrx_init_rotation_yzx()
 */
 SHZ_INLINE shz_vec3_t shz_xmtrx_get_rotation_yzx(void) SHZ_NOEXCEPT;
+
+//! @}
+
+/*! \name  Component-Wise Matrix Operations
+    \brief Operations applying each component of a matrix onto XMTRX.
+    @{
+*/
+
+//! Adds each element within \p mat to each element within XMTRX, storing the result in XMTRX.
+SHZ_INLINE void shz_xmtrx_add_4x4(const shz_mat4x4_t* mat) SHZ_NOEXCEPT;
+
+//! Subtracts each element within \p mat from each element within XMTRX, storing the result in XMTRX.
+SHZ_INLINE void shz_xmtrx_sub_4x4(const shz_mat4x4_t* mat) SHZ_NOEXCEPT;
+
+//! @}
+
+/*! \name  Miscellaneous
+    \brief Random operations and conversions on XMTRX.
+    @{
+*/
+
+//! Transposes the elements within XMTRX, in-place.
+SHZ_INLINE void shz_xmtrx_transpose(void) SHZ_NOEXCEPT;
+
+//! Negates each element held within XMTRX.
+SHZ_INLINE void shz_xmtrx_negate(void) SHZ_NOEXCEPT;
+
+//! Takes the absolute value of each element held within XMTRX.
+SHZ_INLINE void shz_xmtrx_abs(void) SHZ_NOEXCEPT;
 
 //! Returns the determinant of XMTRX.
 SHZ_INLINE float shz_xmtrx_determinant(void) SHZ_NOEXCEPT;

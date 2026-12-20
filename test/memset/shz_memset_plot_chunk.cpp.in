@@ -1,0 +1,3 @@
+#include "shz_memset_plot_const.hpp"
+
+template void memset_plot::@CHUNK@;

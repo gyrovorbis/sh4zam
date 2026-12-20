@@ -65,4 +65,5 @@ endif(SHZ_DISABLE_BENCHMARKS)
 
 if(PLATFORM_DREAMCAST)
     add_subdirectory(memcpy)
+    add_subdirectory(memset)
 endif()

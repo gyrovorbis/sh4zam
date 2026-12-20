@@ -5,8 +5,11 @@
 //   node scripts/gen-benchmarks.mjs import-memcpy <bench-output-dir> <version> <toolchain> <flags>
 //       Averages memcpy.csv from `make memcpy-bench` into src/data/benchmarks-memcpy.json
 //       and converts its plots into public/benchmarks/memcpy/.
+//   node scripts/gen-benchmarks.mjs import-memset <bench-output-dir> <version> <toolchain> <flags>
+//       Does the same for memset.csv from `make memset-bench`.
 //   node scripts/gen-benchmarks.mjs
-//       Writes src/content/docs/benchmarks.md and benchmarks/memcpy.md from src/data/.
+//       Writes src/content/docs/benchmarks.md, benchmarks/memcpy.md and benchmarks/memset.md
+//       from src/data/.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -19,6 +22,9 @@ const INDEX = path.join(ROOT, 'public/api/index.json');
 const MEMCPY_DATA = path.join(ROOT, 'src/data/benchmarks-memcpy.json');
 const MEMCPY_PAGE = path.join(ROOT, 'src/content/docs/benchmarks/memcpy.md');
 const MEMCPY_CHARTS = path.join(ROOT, 'public/benchmarks/memcpy');
+const MEMSET_DATA = path.join(ROOT, 'src/data/benchmarks-memset.json');
+const MEMSET_PAGE = path.join(ROOT, 'src/content/docs/benchmarks/memset.md');
+const MEMSET_CHARTS = path.join(ROOT, 'public/benchmarks/memset');
 
 const API_ORDER = ['scalar', 'trig', 'vector', 'quat', 'xmtrx', 'matrix', 'complex', 'mem'];
 const API_TITLE = { scalar: 'Scalar', trig: 'Trigonometry', vector: 'Vector', quat: 'Quaternion', xmtrx: 'XMTRX', matrix: 'Matrix', complex: 'Complex', mem: 'Memory' };
@@ -51,8 +57,8 @@ function cname(r, syms) {
 	const suite = r.suite.replace(/^shz_|_test_suite$/g, '');
 	const lbl = r.shz;
 	if (suite === 'mem') {
-		const m = lbl.match(/^shz::memcpy (.+?)\s+(\d+)$/);
-		if (m) return ['shz_memcpy', `${m[2]} B, ${m[1]}`];
+		const m = lbl.match(/^shz::(memcpy|memset) (.+?)\s+(\d+)$/);
+		if (m) return [`shz_${m[1]}`, `${m[3]} B, ${m[2].replace(/\*/g, '\\*')}`];
 		if (lbl === 'pFn') return [{ memcpy_sq_32: 'shz_sq_memcpy32', memcpy_sq_32_xmtrx: 'shz_sq_memcpy32_xmtrx' }[r.case] ?? `shz_${r.case}`, '4 KB'];
 	}
 	const m = lbl.match(/^(shz::[\w:<>]+|shz_\w+)\s*(.*)$/);
@@ -135,7 +141,7 @@ function writePage() {
 		'',
 		'Numbers are updated for every release. Accuracy and preconditions differ between routines, and some are fast approximations: check a routine\'s API page before swapping it in.',
 		'',
-		'`shz_memcpy()` has its own page with results by size and alignment, plus charts: [memcpy Benchmarks](/benchmarks/memcpy/).',
+		'`shz_memcpy()` and `shz_memset()` have their own pages with results by size and alignment, plus charts: [memcpy Benchmarks](/benchmarks/memcpy/) and [memset Benchmarks](/benchmarks/memset/).',
 		'',
 	];
 
@@ -214,19 +220,45 @@ function alignClass(src, dst) {
 	return x & 1 ? 'odd' : x & 2 ? 'off2' : 'same';
 }
 
-async function importMemcpy([dir, version, toolchain, flags]) {
+const fail = (msg) => {
+	console.error(`gen-benchmarks: ${msg}`);
+	process.exit(1);
+};
+
+function readBenchCsv(name, [dir, version, toolchain, flags]) {
 	if (!dir || !version || !toolchain || !flags) {
-		console.error('usage: gen-benchmarks.mjs import-memcpy <bench-output-dir> <version> <toolchain> <flags>');
+		console.error(`usage: gen-benchmarks.mjs import-${name} <bench-output-dir> <version> <toolchain> <flags>`);
 		process.exit(1);
 	}
-	const fail = (msg) => {
-		console.error(`gen-benchmarks: ${msg}`);
-		process.exit(1);
-	};
-	const [head, ...lines] = fs.readFileSync(path.join(dir, 'memcpy.csv'), 'utf8').trim().split(/\r?\n/);
+	const [head, ...lines] = fs.readFileSync(path.join(dir, `${name}.csv`), 'utf8').trim().split(/\r?\n/);
 	const cols = head.split(',');
 	const csv = lines.map((l) => Object.fromEntries(l.split(',').map((v, i) => [cols[i], /^[\d.]+$/.test(v) ? Number(v) : v])));
-	if (csv.some((r) => r.unit !== 'cycles')) fail('memcpy.csv was not measured on a Dreamcast');
+	if (csv.some((r) => r.unit !== 'cycles')) fail(`${name}.csv was not measured on a Dreamcast`);
+	return csv;
+}
+
+async function importCharts(name, dir, names, out) {
+	const plots = path.join(dir, 'plots');
+	const stamp = fs.statSync(path.join(dir, `${name}.csv`)).mtimeMs;
+	for (const n of names) {
+		const png = path.join(plots, `${n}.png`);
+		if (!fs.existsSync(png)) fail(`missing ${png}`);
+		if (fs.statSync(png).mtimeMs < stamp) fail(`${png} is older than ${name}.csv, regenerate the plots`);
+	}
+	for (const f of fs.readdirSync(plots))
+		if (f.endsWith('.png') && !names.includes(f.slice(0, -4))) console.warn(`gen-benchmarks: ${f} is not on the page, add it to ${name.toUpperCase()}_CHART_GROUPS`);
+
+	const { default: sharp } = await import('sharp');
+	fs.rmSync(out, { recursive: true, force: true });
+	fs.mkdirSync(out, { recursive: true });
+	await Promise.all(names.map((n) => sharp(path.join(plots, `${n}.png`)).webp({ lossless: true, effort: 6 }).toFile(path.join(out, `${n}.webp`))));
+}
+
+const chartLink = (dir, [name, title], level) => [`${level} ${title}`, '', `[![${title}](/benchmarks/${dir}/${name}.webp)](/benchmarks/${dir}/${name}.webp)`, ''];
+
+async function importMemcpy(args) {
+	const csv = readBenchCsv('memcpy', args);
+	const [dir, version, toolchain, flags] = args;
 
 	const seen = new Map();
 	for (const r of csv) {
@@ -250,21 +282,8 @@ async function importMemcpy([dir, version, toolchain, flags]) {
 	const lz4 = csv.filter((r) => r.workload === 'lz4').map((r) => ({ function: r.function, op: r.size_args, bytes: r.bytes, cached: r.cached, uncached: r.uncached }));
 	if (lz4.length !== 6) fail(`expected 6 LZ4 rows in memcpy.csv, found ${lz4.length}`);
 
-	const plots = path.join(dir, 'plots');
-	const stamp = fs.statSync(path.join(dir, 'memcpy.csv')).mtimeMs;
 	const names = [...MEMCPY_CHART_GROUPS.flatMap(([, , charts]) => charts), MEMCPY_LZ4_CHART].map(([name]) => name);
-	for (const name of names) {
-		const png = path.join(plots, `${name}.png`);
-		if (!fs.existsSync(png)) fail(`missing ${png}`);
-		if (fs.statSync(png).mtimeMs < stamp) fail(`${png} is older than memcpy.csv, regenerate the plots`);
-	}
-	for (const f of fs.readdirSync(plots))
-		if (f.endsWith('.png') && !names.includes(f.slice(0, -4))) console.warn(`gen-benchmarks: ${f} is not on the page, add it to MEMCPY_CHART_GROUPS`);
-
-	const { default: sharp } = await import('sharp');
-	fs.rmSync(MEMCPY_CHARTS, { recursive: true, force: true });
-	fs.mkdirSync(MEMCPY_CHARTS, { recursive: true });
-	await Promise.all(names.map((n) => sharp(path.join(plots, `${n}.png`)).webp({ lossless: true, effort: 6 }).toFile(path.join(MEMCPY_CHARTS, `${n}.webp`))));
+	await importCharts('memcpy', dir, names, MEMCPY_CHARTS);
 	fs.writeFileSync(MEMCPY_DATA, JSON.stringify({ version, toolchain, flags, points, lz4 }, null, '\t') + '\n');
 	console.log(`gen-benchmarks: ${points.length} memcpy averages -> ${path.relative(ROOT, MEMCPY_DATA)}, ${names.length} charts -> ${path.relative(ROOT, MEMCPY_CHARTS)}`);
 }
@@ -274,7 +293,7 @@ function writeMemcpyPage() {
 	const speedup = (sel, ref, metric) => geomean(sel.map((p) => p[ref][metric] / p.shz_memcpy[metric]));
 	const pair = (sel, ref) => ['cached', 'uncached'].map((m) => speedup(sel, ref, m)).map((x) => bold(fmt(x), x >= 1.05));
 	const pick = (f) => data.points.filter((p) => Object.entries(f).every(([k, v]) => p[k] === v));
-	const chart = ([name, title], level) => [`${level} ${title}`, '', `[![${title}](/benchmarks/memcpy/${name}.webp)](/benchmarks/memcpy/${name}.webp)`, ''];
+	const chart = (c, level) => chartLink('memcpy', c, level);
 
 	const out = [
 		'---',
@@ -339,10 +358,146 @@ function writeMemcpyPage() {
 	console.log(`gen-benchmarks: memcpy -> ${path.relative(ROOT, MEMCPY_PAGE)}`);
 }
 
+const MEMSET_SIZES = [8, 16, 32, 64, 128, 256, 1024, 4096];
+const MEMSET_TYPED_SIZES = [4, 8, 16, 32, 48, 64];
+const MEMSET_REFS = { memset: 'newlib `memset()`', memset_fast: 'libfastmem `memset_fast()`' };
+const MEMSET_KINDS = {
+	'runtime,runtime': 'Runtime size, runtime value',
+	'runtime,const': 'Runtime size, constant 0',
+	'const,runtime': 'Compile-time size, runtime value',
+	'const,const': 'Compile-time size, constant 0',
+};
+const MEMSET_ALIGNS = { a32: '32-byte aligned', a8: '8-byte aligned', a4: '4-byte aligned', un: 'Unaligned' };
+const MEMSET_POINTERS = { small: '`void*`', typed_u16: '`uint16_t*`', typed_u32: '`uint32_t*`', typed_a8: '8-byte aligned type' };
+const MEMSET_CHART_GROUPS = [
+	['Small fills', 'The destination is 32-byte aligned.', [
+		['memset_tiny_speedup_vs_memset', 'Speedup over newlib for every size from 1 to 32 bytes'],
+		['memset_tiny_speedup_vs_memset_fast', 'Speedup over libfastmem for every size from 1 to 32 bytes'],
+		['memset_tiny', 'Cycles for every size from 1 to 32 bytes'],
+		['memset_small', 'Cycles for every size from 1 to 256 bytes'],
+	]],
+	['Large fills', '256 to 8192 bytes.', [
+		['memset_large_aligned', 'Destination 32-byte aligned'],
+		['memset_large_offset4', 'Destination 4 bytes past a cache line'],
+		['memset_large_offset1', 'Destination 1 byte past a cache line'],
+	]],
+	['Alignment', 'One cell per size and destination offset in a cache line. Green is faster than the reference, red is slower.', [
+		['memset_alignment_vs_memset', 'Against newlib'],
+		['memset_alignment_vs_memset_fast', 'Against libfastmem'],
+	]],
+	['Typed pointers', 'The pointer type tells the compiler the alignment. The destination is 32-byte aligned.', [
+		['memset_typed_vs_memset', 'Speedup over newlib by size and pointer type'],
+		['memset_typed_vs_memset_fast', 'Speedup over libfastmem by size and pointer type'],
+		['memset_typed_runtime', 'Cycles for runtime sizes from 1 to 64 bytes'],
+		['memset_typed_const', 'Cycles for compile-time sizes from 1 to 64 bytes'],
+	]],
+];
+
+const offsetClass = (offset) => (offset % 32 === 0 ? 'a32' : offset % 8 === 0 ? 'a8' : offset % 4 === 0 ? 'a4' : 'un');
+
+async function importMemset(args) {
+	const csv = readBenchCsv('memset', args);
+	const [dir, version, toolchain, flags] = args;
+	const average = (label, match) => {
+		const p = {};
+		for (const fn of ['shz_memset', ...Object.keys(MEMSET_REFS)]) {
+			const xs = csv.filter((r) => r.function === fn && match(r));
+			if (!xs.length) fail(`memset.csv has no ${fn} ${label} rows`);
+			p[fn] = Object.fromEntries(['cached', 'uncached'].map((m) => [m, Number(geomean(xs.map((r) => r[m])).toFixed(2))]));
+		}
+		return p;
+	};
+	const points = [];
+	const typed = [];
+	for (const kind of Object.keys(MEMSET_KINDS)) {
+		const [size, value] = kind.split(',');
+		const same = (r) => r.size_args === size && r.value_args === value;
+		for (const bytes of MEMSET_SIZES)
+			for (const align of Object.keys(MEMSET_ALIGNS))
+				points.push({ kind, bytes, align, ...average(`${kind} ${bytes} B ${align}`, (r) => r.workload === 'align' && same(r) && r.bytes === bytes && offsetClass(r.dst_offset) === align) });
+		for (const bytes of MEMSET_TYPED_SIZES)
+			for (const pointer of Object.keys(MEMSET_POINTERS))
+				typed.push({ kind, bytes, pointer, ...average(`${kind} ${bytes} B ${pointer}`, (r) => r.workload === pointer && same(r) && r.bytes === bytes) });
+	}
+
+	const names = MEMSET_CHART_GROUPS.flatMap(([, , charts]) => charts).map(([name]) => name);
+	await importCharts('memset', dir, names, MEMSET_CHARTS);
+	fs.writeFileSync(MEMSET_DATA, JSON.stringify({ version, toolchain, flags, points, typed }, null, '\t') + '\n');
+	console.log(`gen-benchmarks: ${points.length + typed.length} memset averages -> ${path.relative(ROOT, MEMSET_DATA)}, ${names.length} charts -> ${path.relative(ROOT, MEMSET_CHARTS)}`);
+}
+
+function writeMemsetPage() {
+	const data = JSON.parse(fs.readFileSync(MEMSET_DATA, 'utf8'));
+	const pair = (sel, ref) => ['cached', 'uncached'].map((m) => geomean(sel.map((p) => p[ref][m] / p.shz_memset[m]))).map((x) => bold(fmt(x), x >= 1.05));
+	const pick = (rows, f) => rows.filter((p) => Object.entries(f).every(([k, v]) => p[k] === v));
+	const refs = Object.keys(MEMSET_REFS);
+	const table = (first, sizes, body) => [
+		'<div class="shz-bench shz-bench-grid">', '',
+		`| ${first} | Caches | ${sizes.join(' | ')} |`, `|---|--:|${sizes.map(() => '--:').join('|')}|`,
+		...body.map(([label, cell]) => `| ${label} | cached<br/>uncached | ${sizes.map((bytes) => cell(bytes).join('<br/>')).join(' | ')} |`),
+		'', '</div>', '',
+	];
+
+	const out = [
+		'---',
+		'title: memset Benchmarks',
+		'description: shz_memset() speedups by size, alignment and pointer type on a real Dreamcast, against newlib memset() and libfastmem memset_fast(), with charts',
+		'editUrl: false',
+		'---',
+		'',
+		'How [`shz_memset()`](/api/memory/shz_memset/) compares with newlib\'s `memset()` and `memset_fast()` from libfastmem in kos-ports, measured on a physical Dreamcast with the SH4 performance counters. For every other routine, see [Benchmarks](/benchmarks/).',
+		'',
+		`- **SH4ZAM:** ${data.version}`,
+		`- **Compiler:** ${data.toolchain}`,
+		`- **Flags:** \`${data.flags}\``,
+		'',
+		'Speedup is reference cycles ÷ `shz_memset()` cycles, so higher is better and below 1.00× means `shz_memset()` is slower. **Cached** runs each fill with warm caches; **uncached** flushes the instruction and operand caches first. Bold means at least 1.05× faster.',
+		'',
+		'Each fill is measured in several builds that place the code at different addresses, and the median is used. Averages are geometric means. These are the default inline version, not [`SHZ_MEMSET_SMALL`](/api/memory/SHZ_MEMSET_SMALL/).',
+		'',
+		'The compiler may expand a `memset()` call with a compile-time size and value inline instead of calling newlib. Those results compare against whatever it generated.',
+		'',
+		'## Average speedup',
+		'',
+		`Fills through a \`void*\` of ${MEMSET_SIZES.join(', ')} bytes. Each row gives the alignment groups below equal weight.`,
+		'',
+		'<div class="shz-bench shz-bench-grid">',
+		'',
+		'| Fill | newlib, cached | newlib, uncached | libfastmem, cached | libfastmem, uncached |',
+		'|---|--:|--:|--:|--:|',
+		...[...Object.entries(MEMSET_KINDS).map(([kind, label]) => [label, { kind }]), ['All fills', {}]].map(([label, f]) => `| ${label} | ${refs.flatMap((ref) => pair(pick(data.points, f), ref)).join(' | ')} |`),
+		'',
+		'</div>',
+		'',
+		'## Speedup by size and alignment',
+		'',
+		'Columns are fill sizes in bytes, through a `void*`. Each table compares against the one routine in its heading. Each row averages every measured destination of that alignment, counted once in the first row it fits.',
+		'',
+	];
+	for (const ref of refs)
+		for (const [kind, title] of Object.entries(MEMSET_KINDS))
+			out.push(`### ${title}, against ${MEMSET_REFS[ref]}`, '', ...table('Alignment', MEMSET_SIZES, [...Object.entries(MEMSET_ALIGNS), [null, 'Average']].map(([align, label]) => [label, (bytes) => pair(pick(data.points, { kind, bytes, ...(align && { align }) }), ref)])));
+
+	out.push('## Speedup by pointer type', '', 'The same 32-byte aligned destination, filled through different pointer types. `shz_memset()` skips the alignment checks that the type makes unnecessary. Columns are fill sizes in bytes, with a runtime value.', '');
+	for (const ref of refs)
+		for (const kind of ['runtime,runtime', 'const,runtime'])
+			out.push(`### ${MEMSET_KINDS[kind].split(',')[0]} by pointer type, against ${MEMSET_REFS[ref]}`, '', ...table('Pointer', MEMSET_TYPED_SIZES, Object.entries(MEMSET_POINTERS).map(([pointer, label]) => [label, (bytes) => pair(pick(data.typed, { kind, bytes, pointer }), ref)])));
+
+	out.push('## Charts', '', 'Select a chart to open it at full size.', '');
+	for (const [title, intro, charts] of MEMSET_CHART_GROUPS) out.push(`### ${title}`, '', intro, '', ...charts.flatMap((c) => chartLink('memset', c, '####')));
+
+	out.push('## Reproducing', '', '`make memset-bench` builds the benchmark, runs it on a Dreamcast and draws these charts. It needs `KOS_ENV` set to your `environ.sh` and `DC_IP` set to the Dreamcast\'s address; `test/memset/shz_memset_bench.sh --help` lists the other options. Then, in `doc/site`, `node scripts/gen-benchmarks.mjs import-memset ../../build-bench/memset_bench/latest <version> <toolchain> <flags>` updates this page.', '');
+	fs.mkdirSync(path.dirname(MEMSET_PAGE), { recursive: true });
+	fs.writeFileSync(MEMSET_PAGE, out.join('\n'));
+	console.log(`gen-benchmarks: memset -> ${path.relative(ROOT, MEMSET_PAGE)}`);
+}
+
 const [mode, ...args] = process.argv.slice(2);
 if (mode === 'import') importLog(args);
 else if (mode === 'import-memcpy') await importMemcpy(args);
+else if (mode === 'import-memset') await importMemset(args);
 else {
 	writePage();
 	writeMemcpyPage();
+	writeMemsetPage();
 }

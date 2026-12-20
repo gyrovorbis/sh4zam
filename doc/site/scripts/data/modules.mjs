@@ -122,7 +122,7 @@ export const MODULES = [
 			'`shz_memcpy()` is a generic drop-in `memcpy()` replacement; when you know and control the alignment and batch sizes, you can micro-optimize by calling the most specific specialization instead.',
 			'`sq_` routines write through the SH4 store queues, and `_xmtrx` routines use the XMTRX register bank as a scratch buffer, clobbering it.',
 			'`memcpy()`-like routines will typically always check for proper alignment and size increments of parameters using `assert()`, so make sure to build a release build (`-DNDEBUG`) for maximal gainz when not debugging.',
-			'There is no `shz_memset()` yet; it is listed as a TODO in the header.',
+			'`shz_memset()` is a generic drop-in `memset()` replacement. Passing a typed pointer instead of a `void*` tells it the alignment, which makes it faster and smaller. `shz_memset8()` fills with a 64-bit pattern.',
 		],
 		suffixes: ['sq_', '_xmtrx', 'memcpyN'],
 		cpp: [],

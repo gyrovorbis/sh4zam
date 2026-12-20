@@ -9,7 +9,6 @@
  *      - shz_memset2()
  *      - shz_memset4()
  *      - shz_memset32()
- *      - shz_memset()
  *      - shz_memmoveN()
  *
  * \author 2025, 2026 Falco Girgis
@@ -44,9 +43,6 @@
     for maximal gainz, when not debugging.
  */
 
- //! Used to prepopulate the cache line mapping to the given address, before it is used.
- #define SHZ_PREFETCH(ptr)  SHZ_PREFETCH_(ptr)
-
 /*! \def    SHZ_MEMCPY_SMALL
     \brief  Optimizes shz_memcpy() for size, rather than performance.
 
@@ -68,6 +64,33 @@
 #   define SHZ_MEMCPY_SMALL 0
 #endif
 
+/*! \def    SHZ_MEMSET_SMALL
+    \brief  Optimizes shz_memset() for size, rather than performance.
+
+    Defaults to 0. Define it to 1 to replace the SH4 back-end's inline handling
+    of runtime-sized fills with a call to a single shared routine. The same goes
+    for constant-sized fills of 65 to 95 bytes, or of 33 to 95 bytes when the
+    pointer type isn't proven 4-byte aligned. Other constant-sized fills are
+    unaffected.
+
+    This removes about 38 to 68 instructions from every runtime-sized
+    shz_memset() call site, leaving only the function call. Runtime-sized fills
+    of 1 to 16 bytes become roughly 15-65% slower, with the difference shrinking
+    as the size grows. Those through pointer types proven 4-byte aligned become
+    roughly 35-65% slower up to 64 bytes.
+
+    It only affects translation units compiled with it, so only define it for
+    translation units in the cold paths, which you'd typically use `-Os` with.
+
+    \sa shz_memset()
+*/
+#ifndef SHZ_MEMSET_SMALL
+#   define SHZ_MEMSET_SMALL 0
+#endif
+
+ //! Used to prepopulate the cache line mapping to the given address, before it is used.
+ #define SHZ_PREFETCH(ptr)  SHZ_PREFETCH_(ptr)
+
 SHZ_DECLS_BEGIN
 
 /*! \name  C stdlib Replacements
@@ -87,7 +110,12 @@ SHZ_DECLS_BEGIN
 
     \note
     This is implemented as a macro so that certain back-ends may opt to forward
-    it directly to the compiler, allowing it to emit its own builtin calls.
+    it directly to the compiler, allowing it to emit its own builtin calls. You
+    should always call shz_memcpy() through the macro, whenever possible, but
+    should you need an actual function call or function pointer, you can escape
+    the macro and call directly into the function by using parenthesis:
+
+        (shz_memcpy)(dst, src, bytes);
 
     \warning
     \p dst and \p src buffers should not be overlapping.
@@ -96,12 +124,42 @@ SHZ_DECLS_BEGIN
     \param  src         Source buffer to copy from.
     \param  bytes       Total number of bytes to copy.
 
-    \returns        \p dst buffer pointer.
+    \returns            \p dst buffer pointer.
 
     \sa shz_memcpy1(), shz_memcpy2(), shz_memcpy4(), shz_memcpy8(), shz_memcpy32(),
     shz_memcpy64(), shz_memcpy128()
 */
  #define shz_memcpy(dst, src, bytes)    shz_memcpy_(dst, src, bytes)
+
+ /*! Generic, drop-in faster memset() replacement.
+
+    Fills the given number of \p bytes in the \p dst buffer with the given
+    \p value.
+
+    There are no alignment or size requirements for \p dst; however, it is
+    able to fill the buffer faster and faster for large fills as alignment
+    increases, from 2-, 4-, 8-, and 32-byte alignments, with bigger
+    alignments yielding bigger gainz.
+
+    \note
+    This is implemented as a macro so that certain back-ends may opt to forward
+    it directly to the compiler, allowing it to emit its own builtin calls. You
+    should always call shz_memset() through the macro, whenever possible, but
+    should you need an actual function call or function pointer, you can escape
+    the macro and call directly into the function by using parenthesis:
+
+        (shz_memset)(dst, value, bytes);
+
+    \param  dst     Destination buffer to fill.
+    \param  value   Byte value to fill the buffer with.
+    \param  bytes   Total number of bytes to fill buffer with.
+
+    \returns        \p dst buffer pointer.
+
+    \sa shz_memset8()
+ */
+#define shz_memset(dst, value, bytes)   shz_memset_(dst, value, bytes)
+
 
 /*! Generic drop-in fast memmove() replacement.
 

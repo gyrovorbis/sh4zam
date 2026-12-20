@@ -1,0 +1,3817 @@
+{
+	"version": "development build after v0.11.0",
+	"toolchain": "GCC 17.0.0 20261118 (experimental)",
+	"flags": "-O3 -mlra -fipa-pta -ffast-math -ffp-contract=fast -m4-single -ml -mfsrra -mfsca",
+	"points": [
+		{
+			"kind": "runtime,runtime",
+			"bytes": 8,
+			"align": "a32",
+			"shz_memset": {
+				"cached": 39,
+				"uncached": 162
+			},
+			"memset": {
+				"cached": 58,
+				"uncached": 175
+			},
+			"memset_fast": {
+				"cached": 49,
+				"uncached": 161
+			}
+		},
+		{
+			"kind": "runtime,runtime",
+			"bytes": 8,
+			"align": "a8",
+			"shz_memset": {
+				"cached": 39,
+				"uncached": 162
+			},
+			"memset": {
+				"cached": 58,
+				"uncached": 175
+			},
+			"memset_fast": {
+				"cached": 49,
+				"uncached": 161
+			}
+		},
+		{
+			"kind": "runtime,runtime",
+			"bytes": 8,
+			"align": "a4",
+			"shz_memset": {
+				"cached": 39,
+				"uncached": 162
+			},
+			"memset": {
+				"cached": 58,
+				"uncached": 175
+			},
+			"memset_fast": {
+				"cached": 49,
+				"uncached": 161
+			}
+		},
+		{
+			"kind": "runtime,runtime",
+			"bytes": 8,
+			"align": "un",
+			"shz_memset": {
+				"cached": 39,
+				"uncached": 167.47
+			},
+			"memset": {
+				"cached": 58,
+				"uncached": 181.62
+			},
+			"memset_fast": {
+				"cached": 49,
+				"uncached": 165.32
+			}
+		},
+		{
+			"kind": "runtime,runtime",
+			"bytes": 16,
+			"align": "a32",
+			"shz_memset": {
+				"cached": 45,
+				"uncached": 177
+			},
+			"memset": {
+				"cached": 69,
+				"uncached": 175
+			},
+			"memset_fast": {
+				"cached": 49,
+				"uncached": 186
+			}
+		},
+		{
+			"kind": "runtime,runtime",
+			"bytes": 16,
+			"align": "a8",
+			"shz_memset": {
+				"cached": 45,
+				"uncached": 177
+			},
+			"memset": {
+				"cached": 69,
+				"uncached": 175
+			},
+			"memset_fast": {
+				"cached": 49,
+				"uncached": 186
+			}
+		},
+		{
+			"kind": "runtime,runtime",
+			"bytes": 16,
+			"align": "a4",
+			"shz_memset": {
+				"cached": 45,
+				"uncached": 177
+			},
+			"memset": {
+				"cached": 69,
+				"uncached": 175
+			},
+			"memset_fast": {
+				"cached": 49,
+				"uncached": 186
+			}
+		},
+		{
+			"kind": "runtime,runtime",
+			"bytes": 16,
+			"align": "un",
+			"shz_memset": {
+				"cached": 49.75,
+				"uncached": 174.03
+			},
+			"memset": {
+				"cached": 66,
+				"uncached": 178.46
+			},
+			"memset_fast": {
+				"cached": 65,
+				"uncached": 198.14
+			}
+		},
+		{
+			"kind": "runtime,runtime",
+			"bytes": 32,
+			"align": "a32",
+			"shz_memset": {
+				"cached": 51,
+				"uncached": 183
+			},
+			"memset": {
+				"cached": 75,
+				"uncached": 193
+			},
+			"memset_fast": {
+				"cached": 55,
+				"uncached": 192
+			}
+		},
+		{
+			"kind": "runtime,runtime",
+			"bytes": 32,
+			"align": "a8",
+			"shz_memset": {
+				"cached": 51,
+				"uncached": 208.99
+			},
+			"memset": {
+				"cached": 75,
+				"uncached": 207.94
+			},
+			"memset_fast": {
+				"cached": 55,
+				"uncached": 205.49
+			}
+		},
+		{
+			"kind": "runtime,runtime",
+			"bytes": 32,
+			"align": "a4",
+			"shz_memset": {
+				"cached": 51,
+				"uncached": 201.5
+			},
+			"memset": {
+				"cached": 75,
+				"uncached": 221
+			},
+			"memset_fast": {
+				"cached": 55,
+				"uncached": 212
+			}
+		},
+		{
+			"kind": "runtime,runtime",
+			"bytes": 32,
+			"align": "un",
+			"shz_memset": {
+				"cached": 55.75,
+				"uncached": 207.82
+			},
+			"memset": {
+				"cached": 72,
+				"uncached": 207.46
+			},
+			"memset_fast": {
+				"cached": 71,
+				"uncached": 234.69
+			}
+		},
+		{
+			"kind": "runtime,runtime",
+			"bytes": 64,
+			"align": "a32",
+			"shz_memset": {
+				"cached": 63,
+				"uncached": 223.5
+			},
+			"memset": {
+				"cached": 87,
+				"uncached": 225
+			},
+			"memset_fast": {
+				"cached": 68,
+				"uncached": 186
+			}
+		},
+		{
+			"kind": "runtime,runtime",
+			"bytes": 64,
+			"align": "a8",
+			"shz_memset": {
+				"cached": 63,
+				"uncached": 242.99
+			},
+			"memset": {
+				"cached": 87,
+				"uncached": 241.95
+			},
+			"memset_fast": {
+				"cached": 77.49,
+				"uncached": 252
+			}
+		},
+		{
+			"kind": "runtime,runtime",
+			"bytes": 64,
+			"align": "a4",
+			"shz_memset": {
+				"cached": 63,
+				"uncached": 233.5
+			},
+			"memset": {
+				"cached": 87,
+				"uncached": 253
+			},
+			"memset_fast": {
+				"cached": 82,
+				"uncached": 260
+			}
+		},
+		{
+			"kind": "runtime,runtime",
+			"bytes": 64,
+			"align": "un",
+			"shz_memset": {
+				"cached": 67.75,
+				"uncached": 244.89
+			},
+			"memset": {
+				"cached": 84,
+				"uncached": 240.97
+			},
+			"memset_fast": {
+				"cached": 83,
+				"uncached": 267.14
+			}
+		},
+		{
+			"kind": "runtime,runtime",
+			"bytes": 128,
+			"align": "a32",
+			"shz_memset": {
+				"cached": 87,
+				"uncached": 291.5
+			},
+			"memset": {
+				"cached": 111,
+				"uncached": 293
+			},
+			"memset_fast": {
+				"cached": 82,
+				"uncached": 204
+			}
+		},
+		{
+			"kind": "runtime,runtime",
+			"bytes": 128,
+			"align": "a8",
+			"shz_memset": {
+				"cached": 87,
+				"uncached": 310.99
+			},
+			"memset": {
+				"cached": 111,
+				"uncached": 309.96
+			},
+			"memset_fast": {
+				"cached": 91.49,
+				"uncached": 275.49
+			}
+		},
+		{
+			"kind": "runtime,runtime",
+			"bytes": 128,
+			"align": "a4",
+			"shz_memset": {
+				"cached": 87,
+				"uncached": 297.5
+			},
+			"memset": {
+				"cached": 111,
+				"uncached": 317
+			},
+			"memset_fast": {
+				"cached": 96,
+				"uncached": 282
+			}
+		},
+		{
+			"kind": "runtime,runtime",
+			"bytes": 128,
+			"align": "un",
+			"shz_memset": {
+				"cached": 91.75,
+				"uncached": 309.92
+			},
+			"memset": {
+				"cached": 108,
+				"uncached": 305.99
+			},
+			"memset_fast": {
+				"cached": 103.99,
+				"uncached": 286.16
+			}
+		},
+		{
+			"kind": "runtime,runtime",
+			"bytes": 256,
+			"align": "a32",
+			"shz_memset": {
+				"cached": 117,
+				"uncached": 327
+			},
+			"memset": {
+				"cached": 159,
+				"uncached": 429
+			},
+			"memset_fast": {
+				"cached": 110,
+				"uncached": 240
+			}
+		},
+		{
+			"kind": "runtime,runtime",
+			"bytes": 256,
+			"align": "a8",
+			"shz_memset": {
+				"cached": 118,
+				"uncached": 389.5
+			},
+			"memset": {
+				"cached": 159,
+				"uncached": 445.97
+			},
+			"memset_fast": {
+				"cached": 119.49,
+				"uncached": 311.49
+			}
+		},
+		{
+			"kind": "runtime,runtime",
+			"bytes": 256,
+			"align": "a4",
+			"shz_memset": {
+				"cached": 134,
+				"uncached": 416
+			},
+			"memset": {
+				"cached": 159,
+				"uncached": 445
+			},
+			"memset_fast": {
+				"cached": 124,
+				"uncached": 318
+			}
+		},
+		{
+			"kind": "runtime,runtime",
+			"bytes": 256,
+			"align": "un",
+			"shz_memset": {
+				"cached": 134.74,
+				"uncached": 417.12
+			},
+			"memset": {
+				"cached": 156,
+				"uncached": 435.99
+			},
+			"memset_fast": {
+				"cached": 131.99,
+				"uncached": 322.17
+			}
+		},
+		{
+			"kind": "runtime,runtime",
+			"bytes": 1024,
+			"align": "a32",
+			"shz_memset": {
+				"cached": 261,
+				"uncached": 519
+			},
+			"memset": {
+				"cached": 447,
+				"uncached": 1245
+			},
+			"memset_fast": {
+				"cached": 278,
+				"uncached": 456
+			}
+		},
+		{
+			"kind": "runtime,runtime",
+			"bytes": 1024,
+			"align": "a8",
+			"shz_memset": {
+				"cached": 262,
+				"uncached": 583
+			},
+			"memset": {
+				"cached": 447,
+				"uncached": 1261.99
+			},
+			"memset_fast": {
+				"cached": 287.5,
+				"uncached": 526.99
+			}
+		},
+		{
+			"kind": "runtime,runtime",
+			"bytes": 1024,
+			"align": "a4",
+			"shz_memset": {
+				"cached": 278,
+				"uncached": 608
+			},
+			"memset": {
+				"cached": 447,
+				"uncached": 1213
+			},
+			"memset_fast": {
+				"cached": 292,
+				"uncached": 533
+			}
+		},
+		{
+			"kind": "runtime,runtime",
+			"bytes": 1024,
+			"align": "un",
+			"shz_memset": {
+				"cached": 278.75,
+				"uncached": 608.42
+			},
+			"memset": {
+				"cached": 444,
+				"uncached": 1215.79
+			},
+			"memset_fast": {
+				"cached": 299.99,
+				"uncached": 537.96
+			}
+		},
+		{
+			"kind": "runtime,runtime",
+			"bytes": 4096,
+			"align": "a32",
+			"shz_memset": {
+				"cached": 857.5,
+				"uncached": 1288.5
+			},
+			"memset": {
+				"cached": 1599,
+				"uncached": 4534
+			},
+			"memset_fast": {
+				"cached": 950,
+				"uncached": 1322
+			}
+		},
+		{
+			"kind": "runtime,runtime",
+			"bytes": 4096,
+			"align": "a8",
+			"shz_memset": {
+				"cached": 858,
+				"uncached": 1349.5
+			},
+			"memset": {
+				"cached": 1599,
+				"uncached": 4553.25
+			},
+			"memset_fast": {
+				"cached": 959.5,
+				"uncached": 1390
+			}
+		},
+		{
+			"kind": "runtime,runtime",
+			"bytes": 4096,
+			"align": "a4",
+			"shz_memset": {
+				"cached": 874,
+				"uncached": 1378
+			},
+			"memset": {
+				"cached": 1599,
+				"uncached": 4313
+			},
+			"memset_fast": {
+				"cached": 964,
+				"uncached": 1396
+			}
+		},
+		{
+			"kind": "runtime,runtime",
+			"bytes": 4096,
+			"align": "un",
+			"shz_memset": {
+				"cached": 875.25,
+				"uncached": 1378.72
+			},
+			"memset": {
+				"cached": 1596,
+				"uncached": 4360.84
+			},
+			"memset_fast": {
+				"cached": 972,
+				"uncached": 1401.36
+			}
+		},
+		{
+			"kind": "runtime,const",
+			"bytes": 8,
+			"align": "a32",
+			"shz_memset": {
+				"cached": 40,
+				"uncached": 156
+			},
+			"memset": {
+				"cached": 57,
+				"uncached": 173
+			},
+			"memset_fast": {
+				"cached": 48,
+				"uncached": 159
+			}
+		},
+		{
+			"kind": "runtime,const",
+			"bytes": 8,
+			"align": "a8",
+			"shz_memset": {
+				"cached": 40,
+				"uncached": 156
+			},
+			"memset": {
+				"cached": 57,
+				"uncached": 173
+			},
+			"memset_fast": {
+				"cached": 48,
+				"uncached": 159
+			}
+		},
+		{
+			"kind": "runtime,const",
+			"bytes": 8,
+			"align": "a4",
+			"shz_memset": {
+				"cached": 40,
+				"uncached": 156
+			},
+			"memset": {
+				"cached": 57,
+				"uncached": 173
+			},
+			"memset_fast": {
+				"cached": 48,
+				"uncached": 159
+			}
+		},
+		{
+			"kind": "runtime,const",
+			"bytes": 8,
+			"align": "un",
+			"shz_memset": {
+				"cached": 40,
+				"uncached": 158.92
+			},
+			"memset": {
+				"cached": 57,
+				"uncached": 179.61
+			},
+			"memset_fast": {
+				"cached": 48,
+				"uncached": 163.32
+			}
+		},
+		{
+			"kind": "runtime,const",
+			"bytes": 16,
+			"align": "a32",
+			"shz_memset": {
+				"cached": 40,
+				"uncached": 153
+			},
+			"memset": {
+				"cached": 68,
+				"uncached": 173
+			},
+			"memset_fast": {
+				"cached": 48,
+				"uncached": 184
+			}
+		},
+		{
+			"kind": "runtime,const",
+			"bytes": 16,
+			"align": "a8",
+			"shz_memset": {
+				"cached": 40,
+				"uncached": 153
+			},
+			"memset": {
+				"cached": 68,
+				"uncached": 173
+			},
+			"memset_fast": {
+				"cached": 48,
+				"uncached": 184
+			}
+		},
+		{
+			"kind": "runtime,const",
+			"bytes": 16,
+			"align": "a4",
+			"shz_memset": {
+				"cached": 40,
+				"uncached": 153
+			},
+			"memset": {
+				"cached": 68,
+				"uncached": 173
+			},
+			"memset_fast": {
+				"cached": 48,
+				"uncached": 184
+			}
+		},
+		{
+			"kind": "runtime,const",
+			"bytes": 16,
+			"align": "un",
+			"shz_memset": {
+				"cached": 42,
+				"uncached": 149.02
+			},
+			"memset": {
+				"cached": 65,
+				"uncached": 176.46
+			},
+			"memset_fast": {
+				"cached": 64,
+				"uncached": 196.13
+			}
+		},
+		{
+			"kind": "runtime,const",
+			"bytes": 32,
+			"align": "a32",
+			"shz_memset": {
+				"cached": 46,
+				"uncached": 159
+			},
+			"memset": {
+				"cached": 74,
+				"uncached": 191
+			},
+			"memset_fast": {
+				"cached": 54,
+				"uncached": 190
+			}
+		},
+		{
+			"kind": "runtime,const",
+			"bytes": 32,
+			"align": "a8",
+			"shz_memset": {
+				"cached": 46,
+				"uncached": 188.25
+			},
+			"memset": {
+				"cached": 74,
+				"uncached": 205.94
+			},
+			"memset_fast": {
+				"cached": 54,
+				"uncached": 203.49
+			}
+		},
+		{
+			"kind": "runtime,const",
+			"bytes": 32,
+			"align": "a4",
+			"shz_memset": {
+				"cached": 46,
+				"uncached": 178
+			},
+			"memset": {
+				"cached": 74,
+				"uncached": 219
+			},
+			"memset_fast": {
+				"cached": 54,
+				"uncached": 210
+			}
+		},
+		{
+			"kind": "runtime,const",
+			"bytes": 32,
+			"align": "un",
+			"shz_memset": {
+				"cached": 48,
+				"uncached": 182.47
+			},
+			"memset": {
+				"cached": 71,
+				"uncached": 205.46
+			},
+			"memset_fast": {
+				"cached": 70,
+				"uncached": 232.69
+			}
+		},
+		{
+			"kind": "runtime,const",
+			"bytes": 64,
+			"align": "a32",
+			"shz_memset": {
+				"cached": 58,
+				"uncached": 200.5
+			},
+			"memset": {
+				"cached": 86,
+				"uncached": 223
+			},
+			"memset_fast": {
+				"cached": 67,
+				"uncached": 184
+			}
+		},
+		{
+			"kind": "runtime,const",
+			"bytes": 64,
+			"align": "a8",
+			"shz_memset": {
+				"cached": 58,
+				"uncached": 222.25
+			},
+			"memset": {
+				"cached": 86,
+				"uncached": 239.95
+			},
+			"memset_fast": {
+				"cached": 76.49,
+				"uncached": 250
+			}
+		},
+		{
+			"kind": "runtime,const",
+			"bytes": 64,
+			"align": "a4",
+			"shz_memset": {
+				"cached": 58,
+				"uncached": 210
+			},
+			"memset": {
+				"cached": 86,
+				"uncached": 251
+			},
+			"memset_fast": {
+				"cached": 81,
+				"uncached": 258
+			}
+		},
+		{
+			"kind": "runtime,const",
+			"bytes": 64,
+			"align": "un",
+			"shz_memset": {
+				"cached": 60,
+				"uncached": 223.25
+			},
+			"memset": {
+				"cached": 83,
+				"uncached": 238.97
+			},
+			"memset_fast": {
+				"cached": 82,
+				"uncached": 265.14
+			}
+		},
+		{
+			"kind": "runtime,const",
+			"bytes": 128,
+			"align": "a32",
+			"shz_memset": {
+				"cached": 82,
+				"uncached": 268.5
+			},
+			"memset": {
+				"cached": 110,
+				"uncached": 291
+			},
+			"memset_fast": {
+				"cached": 81,
+				"uncached": 202
+			}
+		},
+		{
+			"kind": "runtime,const",
+			"bytes": 128,
+			"align": "a8",
+			"shz_memset": {
+				"cached": 82,
+				"uncached": 290.25
+			},
+			"memset": {
+				"cached": 110,
+				"uncached": 307.96
+			},
+			"memset_fast": {
+				"cached": 90.49,
+				"uncached": 273.49
+			}
+		},
+		{
+			"kind": "runtime,const",
+			"bytes": 128,
+			"align": "a4",
+			"shz_memset": {
+				"cached": 82,
+				"uncached": 274
+			},
+			"memset": {
+				"cached": 110,
+				"uncached": 315
+			},
+			"memset_fast": {
+				"cached": 95,
+				"uncached": 280
+			}
+		},
+		{
+			"kind": "runtime,const",
+			"bytes": 128,
+			"align": "un",
+			"shz_memset": {
+				"cached": 84,
+				"uncached": 288.29
+			},
+			"memset": {
+				"cached": 107,
+				"uncached": 303.99
+			},
+			"memset_fast": {
+				"cached": 102.99,
+				"uncached": 284.16
+			}
+		},
+		{
+			"kind": "runtime,const",
+			"bytes": 256,
+			"align": "a32",
+			"shz_memset": {
+				"cached": 115,
+				"uncached": 316
+			},
+			"memset": {
+				"cached": 158,
+				"uncached": 427
+			},
+			"memset_fast": {
+				"cached": 109,
+				"uncached": 238
+			}
+		},
+		{
+			"kind": "runtime,const",
+			"bytes": 256,
+			"align": "a8",
+			"shz_memset": {
+				"cached": 116,
+				"uncached": 380
+			},
+			"memset": {
+				"cached": 158,
+				"uncached": 443.97
+			},
+			"memset_fast": {
+				"cached": 118.49,
+				"uncached": 309.49
+			}
+		},
+		{
+			"kind": "runtime,const",
+			"bytes": 256,
+			"align": "a4",
+			"shz_memset": {
+				"cached": 132,
+				"uncached": 410
+			},
+			"memset": {
+				"cached": 158,
+				"uncached": 443
+			},
+			"memset_fast": {
+				"cached": 123,
+				"uncached": 316
+			}
+		},
+		{
+			"kind": "runtime,const",
+			"bytes": 256,
+			"align": "un",
+			"shz_memset": {
+				"cached": 132.74,
+				"uncached": 418.95
+			},
+			"memset": {
+				"cached": 155,
+				"uncached": 433.99
+			},
+			"memset_fast": {
+				"cached": 130.99,
+				"uncached": 320.17
+			}
+		},
+		{
+			"kind": "runtime,const",
+			"bytes": 1024,
+			"align": "a32",
+			"shz_memset": {
+				"cached": 263,
+				"uncached": 508
+			},
+			"memset": {
+				"cached": 446,
+				"uncached": 1243
+			},
+			"memset_fast": {
+				"cached": 277,
+				"uncached": 454
+			}
+		},
+		{
+			"kind": "runtime,const",
+			"bytes": 1024,
+			"align": "a8",
+			"shz_memset": {
+				"cached": 264,
+				"uncached": 571.5
+			},
+			"memset": {
+				"cached": 446,
+				"uncached": 1259.99
+			},
+			"memset_fast": {
+				"cached": 286.5,
+				"uncached": 525.49
+			}
+		},
+		{
+			"kind": "runtime,const",
+			"bytes": 1024,
+			"align": "a4",
+			"shz_memset": {
+				"cached": 280,
+				"uncached": 602.5
+			},
+			"memset": {
+				"cached": 446,
+				"uncached": 1211
+			},
+			"memset_fast": {
+				"cached": 291,
+				"uncached": 532
+			}
+		},
+		{
+			"kind": "runtime,const",
+			"bytes": 1024,
+			"align": "un",
+			"shz_memset": {
+				"cached": 280.75,
+				"uncached": 610.85
+			},
+			"memset": {
+				"cached": 443,
+				"uncached": 1213.79
+			},
+			"memset_fast": {
+				"cached": 298.99,
+				"uncached": 536.2
+			}
+		},
+		{
+			"kind": "runtime,const",
+			"bytes": 4096,
+			"align": "a32",
+			"shz_memset": {
+				"cached": 839,
+				"uncached": 1278.5
+			},
+			"memset": {
+				"cached": 1598,
+				"uncached": 4535.5
+			},
+			"memset_fast": {
+				"cached": 949,
+				"uncached": 1320.5
+			}
+		},
+		{
+			"kind": "runtime,const",
+			"bytes": 4096,
+			"align": "a8",
+			"shz_memset": {
+				"cached": 840,
+				"uncached": 1339
+			},
+			"memset": {
+				"cached": 1598,
+				"uncached": 4550.25
+			},
+			"memset_fast": {
+				"cached": 958.5,
+				"uncached": 1388
+			}
+		},
+		{
+			"kind": "runtime,const",
+			"bytes": 4096,
+			"align": "a4",
+			"shz_memset": {
+				"cached": 856,
+				"uncached": 1373
+			},
+			"memset": {
+				"cached": 1598,
+				"uncached": 4308.5
+			},
+			"memset_fast": {
+				"cached": 963,
+				"uncached": 1394
+			}
+		},
+		{
+			"kind": "runtime,const",
+			"bytes": 4096,
+			"align": "un",
+			"shz_memset": {
+				"cached": 856.75,
+				"uncached": 1380.86
+			},
+			"memset": {
+				"cached": 1595,
+				"uncached": 4358.88
+			},
+			"memset_fast": {
+				"cached": 971,
+				"uncached": 1399.6
+			}
+		},
+		{
+			"kind": "const,runtime",
+			"bytes": 8,
+			"align": "a32",
+			"shz_memset": {
+				"cached": 18,
+				"uncached": 77
+			},
+			"memset": {
+				"cached": 57,
+				"uncached": 173
+			},
+			"memset_fast": {
+				"cached": 48,
+				"uncached": 159
+			}
+		},
+		{
+			"kind": "const,runtime",
+			"bytes": 8,
+			"align": "a8",
+			"shz_memset": {
+				"cached": 18,
+				"uncached": 77
+			},
+			"memset": {
+				"cached": 57,
+				"uncached": 173
+			},
+			"memset_fast": {
+				"cached": 48,
+				"uncached": 159
+			}
+		},
+		{
+			"kind": "const,runtime",
+			"bytes": 8,
+			"align": "a4",
+			"shz_memset": {
+				"cached": 18,
+				"uncached": 77
+			},
+			"memset": {
+				"cached": 57,
+				"uncached": 173
+			},
+			"memset_fast": {
+				"cached": 48,
+				"uncached": 159
+			}
+		},
+		{
+			"kind": "const,runtime",
+			"bytes": 8,
+			"align": "un",
+			"shz_memset": {
+				"cached": 18,
+				"uncached": 82.4
+			},
+			"memset": {
+				"cached": 57,
+				"uncached": 179.61
+			},
+			"memset_fast": {
+				"cached": 48,
+				"uncached": 163.32
+			}
+		},
+		{
+			"kind": "const,runtime",
+			"bytes": 16,
+			"align": "a32",
+			"shz_memset": {
+				"cached": 26,
+				"uncached": 93
+			},
+			"memset": {
+				"cached": 68,
+				"uncached": 173
+			},
+			"memset_fast": {
+				"cached": 48,
+				"uncached": 184
+			}
+		},
+		{
+			"kind": "const,runtime",
+			"bytes": 16,
+			"align": "a8",
+			"shz_memset": {
+				"cached": 26,
+				"uncached": 93
+			},
+			"memset": {
+				"cached": 68,
+				"uncached": 173
+			},
+			"memset_fast": {
+				"cached": 48,
+				"uncached": 184
+			}
+		},
+		{
+			"kind": "const,runtime",
+			"bytes": 16,
+			"align": "a4",
+			"shz_memset": {
+				"cached": 26,
+				"uncached": 93
+			},
+			"memset": {
+				"cached": 68,
+				"uncached": 173
+			},
+			"memset_fast": {
+				"cached": 48,
+				"uncached": 184
+			}
+		},
+		{
+			"kind": "const,runtime",
+			"bytes": 16,
+			"align": "un",
+			"shz_memset": {
+				"cached": 26,
+				"uncached": 98.7
+			},
+			"memset": {
+				"cached": 65,
+				"uncached": 176.46
+			},
+			"memset_fast": {
+				"cached": 64,
+				"uncached": 196.13
+			}
+		},
+		{
+			"kind": "const,runtime",
+			"bytes": 32,
+			"align": "a32",
+			"shz_memset": {
+				"cached": 42,
+				"uncached": 123
+			},
+			"memset": {
+				"cached": 74,
+				"uncached": 191
+			},
+			"memset_fast": {
+				"cached": 54,
+				"uncached": 190
+			}
+		},
+		{
+			"kind": "const,runtime",
+			"bytes": 32,
+			"align": "a8",
+			"shz_memset": {
+				"cached": 42,
+				"uncached": 156
+			},
+			"memset": {
+				"cached": 74,
+				"uncached": 205.94
+			},
+			"memset_fast": {
+				"cached": 54,
+				"uncached": 203.49
+			}
+		},
+		{
+			"kind": "const,runtime",
+			"bytes": 32,
+			"align": "a4",
+			"shz_memset": {
+				"cached": 42,
+				"uncached": 156
+			},
+			"memset": {
+				"cached": 74,
+				"uncached": 219
+			},
+			"memset_fast": {
+				"cached": 54,
+				"uncached": 210
+			}
+		},
+		{
+			"kind": "const,runtime",
+			"bytes": 32,
+			"align": "un",
+			"shz_memset": {
+				"cached": 42,
+				"uncached": 155.75
+			},
+			"memset": {
+				"cached": 71,
+				"uncached": 205.46
+			},
+			"memset_fast": {
+				"cached": 70,
+				"uncached": 232.69
+			}
+		},
+		{
+			"kind": "const,runtime",
+			"bytes": 64,
+			"align": "a32",
+			"shz_memset": {
+				"cached": 53,
+				"uncached": 186
+			},
+			"memset": {
+				"cached": 86,
+				"uncached": 223
+			},
+			"memset_fast": {
+				"cached": 67,
+				"uncached": 184
+			}
+		},
+		{
+			"kind": "const,runtime",
+			"bytes": 64,
+			"align": "a8",
+			"shz_memset": {
+				"cached": 53,
+				"uncached": 207.75
+			},
+			"memset": {
+				"cached": 86,
+				"uncached": 239.95
+			},
+			"memset_fast": {
+				"cached": 76.49,
+				"uncached": 250
+			}
+		},
+		{
+			"kind": "const,runtime",
+			"bytes": 64,
+			"align": "a4",
+			"shz_memset": {
+				"cached": 53,
+				"uncached": 195.5
+			},
+			"memset": {
+				"cached": 86,
+				"uncached": 251
+			},
+			"memset_fast": {
+				"cached": 81,
+				"uncached": 258
+			}
+		},
+		{
+			"kind": "const,runtime",
+			"bytes": 64,
+			"align": "un",
+			"shz_memset": {
+				"cached": 57.25,
+				"uncached": 211.52
+			},
+			"memset": {
+				"cached": 83,
+				"uncached": 238.97
+			},
+			"memset_fast": {
+				"cached": 82,
+				"uncached": 265.14
+			}
+		},
+		{
+			"kind": "const,runtime",
+			"bytes": 128,
+			"align": "a32",
+			"shz_memset": {
+				"cached": 84,
+				"uncached": 220
+			},
+			"memset": {
+				"cached": 111,
+				"uncached": 302
+			},
+			"memset_fast": {
+				"cached": 95,
+				"uncached": 216
+			}
+		},
+		{
+			"kind": "const,runtime",
+			"bytes": 128,
+			"align": "a8",
+			"shz_memset": {
+				"cached": 85,
+				"uncached": 284
+			},
+			"memset": {
+				"cached": 111,
+				"uncached": 318.96
+			},
+			"memset_fast": {
+				"cached": 104.49,
+				"uncached": 287.49
+			}
+		},
+		{
+			"kind": "const,runtime",
+			"bytes": 128,
+			"align": "a4",
+			"shz_memset": {
+				"cached": 101,
+				"uncached": 314
+			},
+			"memset": {
+				"cached": 111,
+				"uncached": 326
+			},
+			"memset_fast": {
+				"cached": 109,
+				"uncached": 294
+			}
+		},
+		{
+			"kind": "const,runtime",
+			"bytes": 128,
+			"align": "un",
+			"shz_memset": {
+				"cached": 101.74,
+				"uncached": 311.91
+			},
+			"memset": {
+				"cached": 108,
+				"uncached": 314.99
+			},
+			"memset_fast": {
+				"cached": 115.99,
+				"uncached": 298.17
+			}
+		},
+		{
+			"kind": "const,runtime",
+			"bytes": 256,
+			"align": "a32",
+			"shz_memset": {
+				"cached": 107,
+				"uncached": 252.5
+			},
+			"memset": {
+				"cached": 158,
+				"uncached": 438.5
+			},
+			"memset_fast": {
+				"cached": 109,
+				"uncached": 250
+			}
+		},
+		{
+			"kind": "const,runtime",
+			"bytes": 256,
+			"align": "a8",
+			"shz_memset": {
+				"cached": 108,
+				"uncached": 316.5
+			},
+			"memset": {
+				"cached": 158,
+				"uncached": 455.47
+			},
+			"memset_fast": {
+				"cached": 118.49,
+				"uncached": 321.24
+			}
+		},
+		{
+			"kind": "const,runtime",
+			"bytes": 256,
+			"align": "a4",
+			"shz_memset": {
+				"cached": 124,
+				"uncached": 352.5
+			},
+			"memset": {
+				"cached": 158,
+				"uncached": 454.5
+			},
+			"memset_fast": {
+				"cached": 123,
+				"uncached": 328
+			}
+		},
+		{
+			"kind": "const,runtime",
+			"bytes": 256,
+			"align": "un",
+			"shz_memset": {
+				"cached": 124.74,
+				"uncached": 353.59
+			},
+			"memset": {
+				"cached": 155,
+				"uncached": 444.49
+			},
+			"memset_fast": {
+				"cached": 130.99,
+				"uncached": 330.79
+			}
+		},
+		{
+			"kind": "const,runtime",
+			"bytes": 1024,
+			"align": "a32",
+			"shz_memset": {
+				"cached": 251,
+				"uncached": 444.5
+			},
+			"memset": {
+				"cached": 446,
+				"uncached": 1254.5
+			},
+			"memset_fast": {
+				"cached": 277,
+				"uncached": 466
+			}
+		},
+		{
+			"kind": "const,runtime",
+			"bytes": 1024,
+			"align": "a8",
+			"shz_memset": {
+				"cached": 252,
+				"uncached": 508.5
+			},
+			"memset": {
+				"cached": 446,
+				"uncached": 1271.49
+			},
+			"memset_fast": {
+				"cached": 286.5,
+				"uncached": 536.99
+			}
+		},
+		{
+			"kind": "const,runtime",
+			"bytes": 1024,
+			"align": "a4",
+			"shz_memset": {
+				"cached": 268,
+				"uncached": 534.5
+			},
+			"memset": {
+				"cached": 446,
+				"uncached": 1222.5
+			},
+			"memset_fast": {
+				"cached": 291,
+				"uncached": 543
+			}
+		},
+		{
+			"kind": "const,runtime",
+			"bytes": 1024,
+			"align": "un",
+			"shz_memset": {
+				"cached": 268.75,
+				"uncached": 534.42
+			},
+			"memset": {
+				"cached": 443,
+				"uncached": 1224.28
+			},
+			"memset_fast": {
+				"cached": 298.99,
+				"uncached": 546.82
+			}
+		},
+		{
+			"kind": "const,runtime",
+			"bytes": 4096,
+			"align": "a32",
+			"shz_memset": {
+				"cached": 829,
+				"uncached": 1212.5
+			},
+			"memset": {
+				"cached": 1598,
+				"uncached": 4547
+			},
+			"memset_fast": {
+				"cached": 949,
+				"uncached": 1334
+			}
+		},
+		{
+			"kind": "const,runtime",
+			"bytes": 4096,
+			"align": "a8",
+			"shz_memset": {
+				"cached": 830,
+				"uncached": 1276.5
+			},
+			"memset": {
+				"cached": 1598,
+				"uncached": 4561.5
+			},
+			"memset_fast": {
+				"cached": 958.5,
+				"uncached": 1403
+			}
+		},
+		{
+			"kind": "const,runtime",
+			"bytes": 4096,
+			"align": "a4",
+			"shz_memset": {
+				"cached": 846,
+				"uncached": 1302.5
+			},
+			"memset": {
+				"cached": 1598,
+				"uncached": 4319.5
+			},
+			"memset_fast": {
+				"cached": 963,
+				"uncached": 1410
+			}
+		},
+		{
+			"kind": "const,runtime",
+			"bytes": 4096,
+			"align": "un",
+			"shz_memset": {
+				"cached": 846.75,
+				"uncached": 1302.97
+			},
+			"memset": {
+				"cached": 1595,
+				"uncached": 4369.51
+			},
+			"memset_fast": {
+				"cached": 971,
+				"uncached": 1413.98
+			}
+		},
+		{
+			"kind": "const,const",
+			"bytes": 8,
+			"align": "a32",
+			"shz_memset": {
+				"cached": 17,
+				"uncached": 75
+			},
+			"memset": {
+				"cached": 17,
+				"uncached": 75
+			},
+			"memset_fast": {
+				"cached": 48,
+				"uncached": 162.5
+			}
+		},
+		{
+			"kind": "const,const",
+			"bytes": 8,
+			"align": "a8",
+			"shz_memset": {
+				"cached": 17,
+				"uncached": 75
+			},
+			"memset": {
+				"cached": 17,
+				"uncached": 75
+			},
+			"memset_fast": {
+				"cached": 48,
+				"uncached": 162.5
+			}
+		},
+		{
+			"kind": "const,const",
+			"bytes": 8,
+			"align": "a4",
+			"shz_memset": {
+				"cached": 17,
+				"uncached": 75
+			},
+			"memset": {
+				"cached": 17,
+				"uncached": 75
+			},
+			"memset_fast": {
+				"cached": 48,
+				"uncached": 162.5
+			}
+		},
+		{
+			"kind": "const,const",
+			"bytes": 8,
+			"align": "un",
+			"shz_memset": {
+				"cached": 17,
+				"uncached": 79.77
+			},
+			"memset": {
+				"cached": 17,
+				"uncached": 79.77
+			},
+			"memset_fast": {
+				"cached": 48,
+				"uncached": 166.82
+			}
+		},
+		{
+			"kind": "const,const",
+			"bytes": 16,
+			"align": "a32",
+			"shz_memset": {
+				"cached": 25,
+				"uncached": 92.5
+			},
+			"memset": {
+				"cached": 26,
+				"uncached": 79.5
+			},
+			"memset_fast": {
+				"cached": 48,
+				"uncached": 187.5
+			}
+		},
+		{
+			"kind": "const,const",
+			"bytes": 16,
+			"align": "a8",
+			"shz_memset": {
+				"cached": 25,
+				"uncached": 92.5
+			},
+			"memset": {
+				"cached": 26,
+				"uncached": 79.5
+			},
+			"memset_fast": {
+				"cached": 48,
+				"uncached": 187.5
+			}
+		},
+		{
+			"kind": "const,const",
+			"bytes": 16,
+			"align": "a4",
+			"shz_memset": {
+				"cached": 25,
+				"uncached": 92.5
+			},
+			"memset": {
+				"cached": 26,
+				"uncached": 79.5
+			},
+			"memset_fast": {
+				"cached": 48,
+				"uncached": 187.5
+			}
+		},
+		{
+			"kind": "const,const",
+			"bytes": 16,
+			"align": "un",
+			"shz_memset": {
+				"cached": 25,
+				"uncached": 96.15
+			},
+			"memset": {
+				"cached": 75,
+				"uncached": 166.63
+			},
+			"memset_fast": {
+				"cached": 64,
+				"uncached": 199.64
+			}
+		},
+		{
+			"kind": "const,const",
+			"bytes": 32,
+			"align": "a32",
+			"shz_memset": {
+				"cached": 41,
+				"uncached": 127
+			},
+			"memset": {
+				"cached": 42,
+				"uncached": 95.5
+			},
+			"memset_fast": {
+				"cached": 54,
+				"uncached": 193.5
+			}
+		},
+		{
+			"kind": "const,const",
+			"bytes": 32,
+			"align": "a8",
+			"shz_memset": {
+				"cached": 41,
+				"uncached": 162.5
+			},
+			"memset": {
+				"cached": 42,
+				"uncached": 112.5
+			},
+			"memset_fast": {
+				"cached": 54,
+				"uncached": 206.99
+			}
+		},
+		{
+			"kind": "const,const",
+			"bytes": 32,
+			"align": "a4",
+			"shz_memset": {
+				"cached": 41,
+				"uncached": 162.5
+			},
+			"memset": {
+				"cached": 42,
+				"uncached": 115
+			},
+			"memset_fast": {
+				"cached": 54,
+				"uncached": 213.5
+			}
+		},
+		{
+			"kind": "const,const",
+			"bytes": 32,
+			"align": "un",
+			"shz_memset": {
+				"cached": 41,
+				"uncached": 158.48
+			},
+			"memset": {
+				"cached": 139,
+				"uncached": 244
+			},
+			"memset_fast": {
+				"cached": 70,
+				"uncached": 236.19
+			}
+		},
+		{
+			"kind": "const,const",
+			"bytes": 64,
+			"align": "a32",
+			"shz_memset": {
+				"cached": 49,
+				"uncached": 171.5
+			},
+			"memset": {
+				"cached": 74,
+				"uncached": 144
+			},
+			"memset_fast": {
+				"cached": 67,
+				"uncached": 187.5
+			}
+		},
+		{
+			"kind": "const,const",
+			"bytes": 64,
+			"align": "a8",
+			"shz_memset": {
+				"cached": 49,
+				"uncached": 192.49
+			},
+			"memset": {
+				"cached": 74,
+				"uncached": 160.5
+			},
+			"memset_fast": {
+				"cached": 76.49,
+				"uncached": 253.5
+			}
+		},
+		{
+			"kind": "const,const",
+			"bytes": 64,
+			"align": "a4",
+			"shz_memset": {
+				"cached": 49,
+				"uncached": 182
+			},
+			"memset": {
+				"cached": 74,
+				"uncached": 163
+			},
+			"memset_fast": {
+				"cached": 81,
+				"uncached": 261.5
+			}
+		},
+		{
+			"kind": "const,const",
+			"bytes": 64,
+			"align": "un",
+			"shz_memset": {
+				"cached": 53.25,
+				"uncached": 206.63
+			},
+			"memset": {
+				"cached": 267,
+				"uncached": 388
+			},
+			"memset_fast": {
+				"cached": 82,
+				"uncached": 268.65
+			}
+		},
+		{
+			"kind": "const,const",
+			"bytes": 128,
+			"align": "a32",
+			"shz_memset": {
+				"cached": 83,
+				"uncached": 221
+			},
+			"memset": {
+				"cached": 110,
+				"uncached": 303
+			},
+			"memset_fast": {
+				"cached": 82,
+				"uncached": 214
+			}
+		},
+		{
+			"kind": "const,const",
+			"bytes": 128,
+			"align": "a8",
+			"shz_memset": {
+				"cached": 84,
+				"uncached": 285
+			},
+			"memset": {
+				"cached": 110,
+				"uncached": 319.96
+			},
+			"memset_fast": {
+				"cached": 100.99,
+				"uncached": 285.49
+			}
+		},
+		{
+			"kind": "const,const",
+			"bytes": 128,
+			"align": "a4",
+			"shz_memset": {
+				"cached": 100,
+				"uncached": 315
+			},
+			"memset": {
+				"cached": 110,
+				"uncached": 327
+			},
+			"memset_fast": {
+				"cached": 103,
+				"uncached": 292
+			}
+		},
+		{
+			"kind": "const,const",
+			"bytes": 128,
+			"align": "un",
+			"shz_memset": {
+				"cached": 100.74,
+				"uncached": 312.91
+			},
+			"memset": {
+				"cached": 107,
+				"uncached": 316.99
+			},
+			"memset_fast": {
+				"cached": 111.32,
+				"uncached": 296.16
+			}
+		},
+		{
+			"kind": "const,const",
+			"bytes": 256,
+			"align": "a32",
+			"shz_memset": {
+				"cached": 122.5,
+				"uncached": 260
+			},
+			"memset": {
+				"cached": 159,
+				"uncached": 443.5
+			},
+			"memset_fast": {
+				"cached": 110,
+				"uncached": 255
+			}
+		},
+		{
+			"kind": "const,const",
+			"bytes": 256,
+			"align": "a8",
+			"shz_memset": {
+				"cached": 123,
+				"uncached": 324
+			},
+			"memset": {
+				"cached": 159,
+				"uncached": 460.47
+			},
+			"memset_fast": {
+				"cached": 119.49,
+				"uncached": 326.24
+			}
+		},
+		{
+			"kind": "const,const",
+			"bytes": 256,
+			"align": "a4",
+			"shz_memset": {
+				"cached": 167.5,
+				"uncached": 351.5
+			},
+			"memset": {
+				"cached": 159,
+				"uncached": 459.5
+			},
+			"memset_fast": {
+				"cached": 124,
+				"uncached": 333
+			}
+		},
+		{
+			"kind": "const,const",
+			"bytes": 256,
+			"align": "un",
+			"shz_memset": {
+				"cached": 165.87,
+				"uncached": 351.92
+			},
+			"memset": {
+				"cached": 156,
+				"uncached": 450.49
+			},
+			"memset_fast": {
+				"cached": 131.99,
+				"uncached": 336.79
+			}
+		},
+		{
+			"kind": "const,const",
+			"bytes": 1024,
+			"align": "a32",
+			"shz_memset": {
+				"cached": 252,
+				"uncached": 452
+			},
+			"memset": {
+				"cached": 447,
+				"uncached": 1259.5
+			},
+			"memset_fast": {
+				"cached": 278,
+				"uncached": 471
+			}
+		},
+		{
+			"kind": "const,const",
+			"bytes": 1024,
+			"align": "a8",
+			"shz_memset": {
+				"cached": 253,
+				"uncached": 516
+			},
+			"memset": {
+				"cached": 447,
+				"uncached": 1276.49
+			},
+			"memset_fast": {
+				"cached": 287.5,
+				"uncached": 542.24
+			}
+		},
+		{
+			"kind": "const,const",
+			"bytes": 1024,
+			"align": "a4",
+			"shz_memset": {
+				"cached": 269,
+				"uncached": 543.5
+			},
+			"memset": {
+				"cached": 447,
+				"uncached": 1227.5
+			},
+			"memset_fast": {
+				"cached": 292,
+				"uncached": 549
+			}
+		},
+		{
+			"kind": "const,const",
+			"bytes": 1024,
+			"align": "un",
+			"shz_memset": {
+				"cached": 269.75,
+				"uncached": 543.95
+			},
+			"memset": {
+				"cached": 444,
+				"uncached": 1230.28
+			},
+			"memset_fast": {
+				"cached": 299.99,
+				"uncached": 552.82
+			}
+		},
+		{
+			"kind": "const,const",
+			"bytes": 4096,
+			"align": "a32",
+			"shz_memset": {
+				"cached": 832,
+				"uncached": 1220
+			},
+			"memset": {
+				"cached": 1620.5,
+				"uncached": 4548
+			},
+			"memset_fast": {
+				"cached": 950,
+				"uncached": 1335
+			}
+		},
+		{
+			"kind": "const,const",
+			"bytes": 4096,
+			"align": "a8",
+			"shz_memset": {
+				"cached": 833,
+				"uncached": 1283.25
+			},
+			"memset": {
+				"cached": 1620.75,
+				"uncached": 4565.75
+			},
+			"memset_fast": {
+				"cached": 959.5,
+				"uncached": 1404.25
+			}
+		},
+		{
+			"kind": "const,const",
+			"bytes": 4096,
+			"align": "a4",
+			"shz_memset": {
+				"cached": 849,
+				"uncached": 1313.5
+			},
+			"memset": {
+				"cached": 1619,
+				"uncached": 4324.5
+			},
+			"memset_fast": {
+				"cached": 964,
+				"uncached": 1411
+			}
+		},
+		{
+			"kind": "const,const",
+			"bytes": 4096,
+			"align": "un",
+			"shz_memset": {
+				"cached": 849.75,
+				"uncached": 1312.11
+			},
+			"memset": {
+				"cached": 1616.87,
+				"uncached": 4375.89
+			},
+			"memset_fast": {
+				"cached": 972,
+				"uncached": 1416.23
+			}
+		}
+	],
+	"typed": [
+		{
+			"kind": "runtime,runtime",
+			"bytes": 4,
+			"pointer": "small",
+			"shz_memset": {
+				"cached": 27,
+				"uncached": 146
+			},
+			"memset": {
+				"cached": 42,
+				"uncached": 159
+			},
+			"memset_fast": {
+				"cached": 37,
+				"uncached": 149
+			}
+		},
+		{
+			"kind": "runtime,runtime",
+			"bytes": 4,
+			"pointer": "typed_u16",
+			"shz_memset": {
+				"cached": 28,
+				"uncached": 149
+			},
+			"memset": {
+				"cached": 42,
+				"uncached": 159
+			},
+			"memset_fast": {
+				"cached": 37,
+				"uncached": 149
+			}
+		},
+		{
+			"kind": "runtime,runtime",
+			"bytes": 4,
+			"pointer": "typed_u32",
+			"shz_memset": {
+				"cached": 29,
+				"uncached": 110.5
+			},
+			"memset": {
+				"cached": 42,
+				"uncached": 159
+			},
+			"memset_fast": {
+				"cached": 37,
+				"uncached": 149
+			}
+		},
+		{
+			"kind": "runtime,runtime",
+			"bytes": 4,
+			"pointer": "typed_a8",
+			"shz_memset": {
+				"cached": 29,
+				"uncached": 110.5
+			},
+			"memset": {
+				"cached": 42,
+				"uncached": 159
+			},
+			"memset_fast": {
+				"cached": 37,
+				"uncached": 149
+			}
+		},
+		{
+			"kind": "runtime,runtime",
+			"bytes": 8,
+			"pointer": "small",
+			"shz_memset": {
+				"cached": 39,
+				"uncached": 162
+			},
+			"memset": {
+				"cached": 58,
+				"uncached": 175
+			},
+			"memset_fast": {
+				"cached": 49,
+				"uncached": 161
+			}
+		},
+		{
+			"kind": "runtime,runtime",
+			"bytes": 8,
+			"pointer": "typed_u16",
+			"shz_memset": {
+				"cached": 40,
+				"uncached": 165
+			},
+			"memset": {
+				"cached": 58,
+				"uncached": 175
+			},
+			"memset_fast": {
+				"cached": 49,
+				"uncached": 161
+			}
+		},
+		{
+			"kind": "runtime,runtime",
+			"bytes": 8,
+			"pointer": "typed_u32",
+			"shz_memset": {
+				"cached": 31,
+				"uncached": 120
+			},
+			"memset": {
+				"cached": 58,
+				"uncached": 175
+			},
+			"memset_fast": {
+				"cached": 49,
+				"uncached": 161
+			}
+		},
+		{
+			"kind": "runtime,runtime",
+			"bytes": 8,
+			"pointer": "typed_a8",
+			"shz_memset": {
+				"cached": 31,
+				"uncached": 120
+			},
+			"memset": {
+				"cached": 58,
+				"uncached": 175
+			},
+			"memset_fast": {
+				"cached": 49,
+				"uncached": 161
+			}
+		},
+		{
+			"kind": "runtime,runtime",
+			"bytes": 16,
+			"pointer": "small",
+			"shz_memset": {
+				"cached": 45,
+				"uncached": 177
+			},
+			"memset": {
+				"cached": 69,
+				"uncached": 175
+			},
+			"memset_fast": {
+				"cached": 49,
+				"uncached": 186
+			}
+		},
+		{
+			"kind": "runtime,runtime",
+			"bytes": 16,
+			"pointer": "typed_u16",
+			"shz_memset": {
+				"cached": 45,
+				"uncached": 178.5
+			},
+			"memset": {
+				"cached": 69,
+				"uncached": 175
+			},
+			"memset_fast": {
+				"cached": 49,
+				"uncached": 186
+			}
+		},
+		{
+			"kind": "runtime,runtime",
+			"bytes": 16,
+			"pointer": "typed_u32",
+			"shz_memset": {
+				"cached": 34,
+				"uncached": 122
+			},
+			"memset": {
+				"cached": 69,
+				"uncached": 175
+			},
+			"memset_fast": {
+				"cached": 49,
+				"uncached": 186
+			}
+		},
+		{
+			"kind": "runtime,runtime",
+			"bytes": 16,
+			"pointer": "typed_a8",
+			"shz_memset": {
+				"cached": 34,
+				"uncached": 122
+			},
+			"memset": {
+				"cached": 69,
+				"uncached": 175
+			},
+			"memset_fast": {
+				"cached": 49,
+				"uncached": 186
+			}
+		},
+		{
+			"kind": "runtime,runtime",
+			"bytes": 32,
+			"pointer": "small",
+			"shz_memset": {
+				"cached": 51,
+				"uncached": 183
+			},
+			"memset": {
+				"cached": 75,
+				"uncached": 193
+			},
+			"memset_fast": {
+				"cached": 55,
+				"uncached": 192
+			}
+		},
+		{
+			"kind": "runtime,runtime",
+			"bytes": 32,
+			"pointer": "typed_u16",
+			"shz_memset": {
+				"cached": 51,
+				"uncached": 186
+			},
+			"memset": {
+				"cached": 75,
+				"uncached": 193
+			},
+			"memset_fast": {
+				"cached": 55,
+				"uncached": 192
+			}
+		},
+		{
+			"kind": "runtime,runtime",
+			"bytes": 32,
+			"pointer": "typed_u32",
+			"shz_memset": {
+				"cached": 40,
+				"uncached": 129
+			},
+			"memset": {
+				"cached": 75,
+				"uncached": 193
+			},
+			"memset_fast": {
+				"cached": 55,
+				"uncached": 192
+			}
+		},
+		{
+			"kind": "runtime,runtime",
+			"bytes": 32,
+			"pointer": "typed_a8",
+			"shz_memset": {
+				"cached": 40,
+				"uncached": 129
+			},
+			"memset": {
+				"cached": 75,
+				"uncached": 193
+			},
+			"memset_fast": {
+				"cached": 55,
+				"uncached": 192
+			}
+		},
+		{
+			"kind": "runtime,runtime",
+			"bytes": 48,
+			"pointer": "small",
+			"shz_memset": {
+				"cached": 57,
+				"uncached": 217.5
+			},
+			"memset": {
+				"cached": 81,
+				"uncached": 209
+			},
+			"memset_fast": {
+				"cached": 61,
+				"uncached": 214
+			}
+		},
+		{
+			"kind": "runtime,runtime",
+			"bytes": 48,
+			"pointer": "typed_u16",
+			"shz_memset": {
+				"cached": 57,
+				"uncached": 218.5
+			},
+			"memset": {
+				"cached": 81,
+				"uncached": 209
+			},
+			"memset_fast": {
+				"cached": 61,
+				"uncached": 214
+			}
+		},
+		{
+			"kind": "runtime,runtime",
+			"bytes": 48,
+			"pointer": "typed_u32",
+			"shz_memset": {
+				"cached": 46,
+				"uncached": 161.5
+			},
+			"memset": {
+				"cached": 81,
+				"uncached": 209
+			},
+			"memset_fast": {
+				"cached": 61,
+				"uncached": 214
+			}
+		},
+		{
+			"kind": "runtime,runtime",
+			"bytes": 48,
+			"pointer": "typed_a8",
+			"shz_memset": {
+				"cached": 46,
+				"uncached": 161.5
+			},
+			"memset": {
+				"cached": 81,
+				"uncached": 209
+			},
+			"memset_fast": {
+				"cached": 61,
+				"uncached": 214
+			}
+		},
+		{
+			"kind": "runtime,runtime",
+			"bytes": 64,
+			"pointer": "small",
+			"shz_memset": {
+				"cached": 63,
+				"uncached": 223.5
+			},
+			"memset": {
+				"cached": 87,
+				"uncached": 225
+			},
+			"memset_fast": {
+				"cached": 68,
+				"uncached": 186
+			}
+		},
+		{
+			"kind": "runtime,runtime",
+			"bytes": 64,
+			"pointer": "typed_u16",
+			"shz_memset": {
+				"cached": 63,
+				"uncached": 224.5
+			},
+			"memset": {
+				"cached": 87,
+				"uncached": 225
+			},
+			"memset_fast": {
+				"cached": 68,
+				"uncached": 186
+			}
+		},
+		{
+			"kind": "runtime,runtime",
+			"bytes": 64,
+			"pointer": "typed_u32",
+			"shz_memset": {
+				"cached": 52,
+				"uncached": 167.5
+			},
+			"memset": {
+				"cached": 87,
+				"uncached": 225
+			},
+			"memset_fast": {
+				"cached": 68,
+				"uncached": 186
+			}
+		},
+		{
+			"kind": "runtime,runtime",
+			"bytes": 64,
+			"pointer": "typed_a8",
+			"shz_memset": {
+				"cached": 52,
+				"uncached": 167.5
+			},
+			"memset": {
+				"cached": 87,
+				"uncached": 225
+			},
+			"memset_fast": {
+				"cached": 68,
+				"uncached": 186
+			}
+		},
+		{
+			"kind": "runtime,const",
+			"bytes": 4,
+			"pointer": "small",
+			"shz_memset": {
+				"cached": 28,
+				"uncached": 140
+			},
+			"memset": {
+				"cached": 41,
+				"uncached": 157
+			},
+			"memset_fast": {
+				"cached": 36,
+				"uncached": 147
+			}
+		},
+		{
+			"kind": "runtime,const",
+			"bytes": 4,
+			"pointer": "typed_u16",
+			"shz_memset": {
+				"cached": 28,
+				"uncached": 142
+			},
+			"memset": {
+				"cached": 41,
+				"uncached": 157
+			},
+			"memset_fast": {
+				"cached": 36,
+				"uncached": 147
+			}
+		},
+		{
+			"kind": "runtime,const",
+			"bytes": 4,
+			"pointer": "typed_u32",
+			"shz_memset": {
+				"cached": 24,
+				"uncached": 100
+			},
+			"memset": {
+				"cached": 41,
+				"uncached": 157
+			},
+			"memset_fast": {
+				"cached": 36,
+				"uncached": 147
+			}
+		},
+		{
+			"kind": "runtime,const",
+			"bytes": 4,
+			"pointer": "typed_a8",
+			"shz_memset": {
+				"cached": 24,
+				"uncached": 100
+			},
+			"memset": {
+				"cached": 41,
+				"uncached": 157
+			},
+			"memset_fast": {
+				"cached": 36,
+				"uncached": 147
+			}
+		},
+		{
+			"kind": "runtime,const",
+			"bytes": 8,
+			"pointer": "small",
+			"shz_memset": {
+				"cached": 40,
+				"uncached": 156
+			},
+			"memset": {
+				"cached": 57,
+				"uncached": 173
+			},
+			"memset_fast": {
+				"cached": 48,
+				"uncached": 159
+			}
+		},
+		{
+			"kind": "runtime,const",
+			"bytes": 8,
+			"pointer": "typed_u16",
+			"shz_memset": {
+				"cached": 40,
+				"uncached": 158
+			},
+			"memset": {
+				"cached": 57,
+				"uncached": 173
+			},
+			"memset_fast": {
+				"cached": 48,
+				"uncached": 159
+			}
+		},
+		{
+			"kind": "runtime,const",
+			"bytes": 8,
+			"pointer": "typed_u32",
+			"shz_memset": {
+				"cached": 26,
+				"uncached": 103
+			},
+			"memset": {
+				"cached": 57,
+				"uncached": 173
+			},
+			"memset_fast": {
+				"cached": 48,
+				"uncached": 159
+			}
+		},
+		{
+			"kind": "runtime,const",
+			"bytes": 8,
+			"pointer": "typed_a8",
+			"shz_memset": {
+				"cached": 26,
+				"uncached": 103
+			},
+			"memset": {
+				"cached": 57,
+				"uncached": 173
+			},
+			"memset_fast": {
+				"cached": 48,
+				"uncached": 159
+			}
+		},
+		{
+			"kind": "runtime,const",
+			"bytes": 16,
+			"pointer": "small",
+			"shz_memset": {
+				"cached": 40,
+				"uncached": 153
+			},
+			"memset": {
+				"cached": 68,
+				"uncached": 173
+			},
+			"memset_fast": {
+				"cached": 48,
+				"uncached": 184
+			}
+		},
+		{
+			"kind": "runtime,const",
+			"bytes": 16,
+			"pointer": "typed_u16",
+			"shz_memset": {
+				"cached": 43,
+				"uncached": 180.5
+			},
+			"memset": {
+				"cached": 68,
+				"uncached": 173
+			},
+			"memset_fast": {
+				"cached": 48,
+				"uncached": 184
+			}
+		},
+		{
+			"kind": "runtime,const",
+			"bytes": 16,
+			"pointer": "typed_u32",
+			"shz_memset": {
+				"cached": 29,
+				"uncached": 108.5
+			},
+			"memset": {
+				"cached": 68,
+				"uncached": 173
+			},
+			"memset_fast": {
+				"cached": 48,
+				"uncached": 184
+			}
+		},
+		{
+			"kind": "runtime,const",
+			"bytes": 16,
+			"pointer": "typed_a8",
+			"shz_memset": {
+				"cached": 29,
+				"uncached": 108.5
+			},
+			"memset": {
+				"cached": 68,
+				"uncached": 173
+			},
+			"memset_fast": {
+				"cached": 48,
+				"uncached": 184
+			}
+		},
+		{
+			"kind": "runtime,const",
+			"bytes": 32,
+			"pointer": "small",
+			"shz_memset": {
+				"cached": 46,
+				"uncached": 159
+			},
+			"memset": {
+				"cached": 74,
+				"uncached": 191
+			},
+			"memset_fast": {
+				"cached": 54,
+				"uncached": 190
+			}
+		},
+		{
+			"kind": "runtime,const",
+			"bytes": 32,
+			"pointer": "typed_u16",
+			"shz_memset": {
+				"cached": 49,
+				"uncached": 186.5
+			},
+			"memset": {
+				"cached": 74,
+				"uncached": 191
+			},
+			"memset_fast": {
+				"cached": 54,
+				"uncached": 190
+			}
+		},
+		{
+			"kind": "runtime,const",
+			"bytes": 32,
+			"pointer": "typed_u32",
+			"shz_memset": {
+				"cached": 35,
+				"uncached": 114.5
+			},
+			"memset": {
+				"cached": 74,
+				"uncached": 191
+			},
+			"memset_fast": {
+				"cached": 54,
+				"uncached": 190
+			}
+		},
+		{
+			"kind": "runtime,const",
+			"bytes": 32,
+			"pointer": "typed_a8",
+			"shz_memset": {
+				"cached": 35,
+				"uncached": 114.5
+			},
+			"memset": {
+				"cached": 74,
+				"uncached": 191
+			},
+			"memset_fast": {
+				"cached": 54,
+				"uncached": 190
+			}
+		},
+		{
+			"kind": "runtime,const",
+			"bytes": 48,
+			"pointer": "small",
+			"shz_memset": {
+				"cached": 52,
+				"uncached": 194.5
+			},
+			"memset": {
+				"cached": 80,
+				"uncached": 207
+			},
+			"memset_fast": {
+				"cached": 60,
+				"uncached": 212
+			}
+		},
+		{
+			"kind": "runtime,const",
+			"bytes": 48,
+			"pointer": "typed_u16",
+			"shz_memset": {
+				"cached": 55,
+				"uncached": 208.5
+			},
+			"memset": {
+				"cached": 80,
+				"uncached": 207
+			},
+			"memset_fast": {
+				"cached": 60,
+				"uncached": 212
+			}
+		},
+		{
+			"kind": "runtime,const",
+			"bytes": 48,
+			"pointer": "typed_u32",
+			"shz_memset": {
+				"cached": 41,
+				"uncached": 141
+			},
+			"memset": {
+				"cached": 80,
+				"uncached": 207
+			},
+			"memset_fast": {
+				"cached": 60,
+				"uncached": 212
+			}
+		},
+		{
+			"kind": "runtime,const",
+			"bytes": 48,
+			"pointer": "typed_a8",
+			"shz_memset": {
+				"cached": 41,
+				"uncached": 141
+			},
+			"memset": {
+				"cached": 80,
+				"uncached": 207
+			},
+			"memset_fast": {
+				"cached": 60,
+				"uncached": 212
+			}
+		},
+		{
+			"kind": "runtime,const",
+			"bytes": 64,
+			"pointer": "small",
+			"shz_memset": {
+				"cached": 58,
+				"uncached": 200.5
+			},
+			"memset": {
+				"cached": 86,
+				"uncached": 223
+			},
+			"memset_fast": {
+				"cached": 67,
+				"uncached": 184
+			}
+		},
+		{
+			"kind": "runtime,const",
+			"bytes": 64,
+			"pointer": "typed_u16",
+			"shz_memset": {
+				"cached": 61,
+				"uncached": 216
+			},
+			"memset": {
+				"cached": 86,
+				"uncached": 223
+			},
+			"memset_fast": {
+				"cached": 67,
+				"uncached": 184
+			}
+		},
+		{
+			"kind": "runtime,const",
+			"bytes": 64,
+			"pointer": "typed_u32",
+			"shz_memset": {
+				"cached": 47,
+				"uncached": 147
+			},
+			"memset": {
+				"cached": 86,
+				"uncached": 223
+			},
+			"memset_fast": {
+				"cached": 67,
+				"uncached": 184
+			}
+		},
+		{
+			"kind": "runtime,const",
+			"bytes": 64,
+			"pointer": "typed_a8",
+			"shz_memset": {
+				"cached": 47,
+				"uncached": 147
+			},
+			"memset": {
+				"cached": 86,
+				"uncached": 223
+			},
+			"memset_fast": {
+				"cached": 67,
+				"uncached": 184
+			}
+		},
+		{
+			"kind": "const,runtime",
+			"bytes": 4,
+			"pointer": "small",
+			"shz_memset": {
+				"cached": 14,
+				"uncached": 73
+			},
+			"memset": {
+				"cached": 41,
+				"uncached": 162
+			},
+			"memset_fast": {
+				"cached": 36,
+				"uncached": 147
+			}
+		},
+		{
+			"kind": "const,runtime",
+			"bytes": 4,
+			"pointer": "typed_u16",
+			"shz_memset": {
+				"cached": 16,
+				"uncached": 73
+			},
+			"memset": {
+				"cached": 41,
+				"uncached": 157
+			},
+			"memset_fast": {
+				"cached": 36,
+				"uncached": 147
+			}
+		},
+		{
+			"kind": "const,runtime",
+			"bytes": 4,
+			"pointer": "typed_u32",
+			"shz_memset": {
+				"cached": 15,
+				"uncached": 72
+			},
+			"memset": {
+				"cached": 41,
+				"uncached": 157
+			},
+			"memset_fast": {
+				"cached": 36,
+				"uncached": 147
+			}
+		},
+		{
+			"kind": "const,runtime",
+			"bytes": 4,
+			"pointer": "typed_a8",
+			"shz_memset": {
+				"cached": 15,
+				"uncached": 72
+			},
+			"memset": {
+				"cached": 41,
+				"uncached": 157
+			},
+			"memset_fast": {
+				"cached": 36,
+				"uncached": 147
+			}
+		},
+		{
+			"kind": "const,runtime",
+			"bytes": 8,
+			"pointer": "small",
+			"shz_memset": {
+				"cached": 18,
+				"uncached": 77
+			},
+			"memset": {
+				"cached": 57,
+				"uncached": 173
+			},
+			"memset_fast": {
+				"cached": 48,
+				"uncached": 159
+			}
+		},
+		{
+			"kind": "const,runtime",
+			"bytes": 8,
+			"pointer": "typed_u16",
+			"shz_memset": {
+				"cached": 18,
+				"uncached": 75
+			},
+			"memset": {
+				"cached": 57,
+				"uncached": 173
+			},
+			"memset_fast": {
+				"cached": 48,
+				"uncached": 159
+			}
+		},
+		{
+			"kind": "const,runtime",
+			"bytes": 8,
+			"pointer": "typed_u32",
+			"shz_memset": {
+				"cached": 16,
+				"uncached": 73
+			},
+			"memset": {
+				"cached": 57,
+				"uncached": 173
+			},
+			"memset_fast": {
+				"cached": 48,
+				"uncached": 159
+			}
+		},
+		{
+			"kind": "const,runtime",
+			"bytes": 8,
+			"pointer": "typed_a8",
+			"shz_memset": {
+				"cached": 16,
+				"uncached": 73
+			},
+			"memset": {
+				"cached": 57,
+				"uncached": 173
+			},
+			"memset_fast": {
+				"cached": 48,
+				"uncached": 159
+			}
+		},
+		{
+			"kind": "const,runtime",
+			"bytes": 16,
+			"pointer": "small",
+			"shz_memset": {
+				"cached": 26,
+				"uncached": 93
+			},
+			"memset": {
+				"cached": 68,
+				"uncached": 173
+			},
+			"memset_fast": {
+				"cached": 48,
+				"uncached": 184
+			}
+		},
+		{
+			"kind": "const,runtime",
+			"bytes": 16,
+			"pointer": "typed_u16",
+			"shz_memset": {
+				"cached": 22,
+				"uncached": 80
+			},
+			"memset": {
+				"cached": 68,
+				"uncached": 173
+			},
+			"memset_fast": {
+				"cached": 48,
+				"uncached": 184
+			}
+		},
+		{
+			"kind": "const,runtime",
+			"bytes": 16,
+			"pointer": "typed_u32",
+			"shz_memset": {
+				"cached": 18,
+				"uncached": 75
+			},
+			"memset": {
+				"cached": 68,
+				"uncached": 173
+			},
+			"memset_fast": {
+				"cached": 48,
+				"uncached": 184
+			}
+		},
+		{
+			"kind": "const,runtime",
+			"bytes": 16,
+			"pointer": "typed_a8",
+			"shz_memset": {
+				"cached": 18,
+				"uncached": 75
+			},
+			"memset": {
+				"cached": 68,
+				"uncached": 173
+			},
+			"memset_fast": {
+				"cached": 48,
+				"uncached": 184
+			}
+		},
+		{
+			"kind": "const,runtime",
+			"bytes": 32,
+			"pointer": "small",
+			"shz_memset": {
+				"cached": 42,
+				"uncached": 123
+			},
+			"memset": {
+				"cached": 74,
+				"uncached": 191
+			},
+			"memset_fast": {
+				"cached": 54,
+				"uncached": 190
+			}
+		},
+		{
+			"kind": "const,runtime",
+			"bytes": 32,
+			"pointer": "typed_u16",
+			"shz_memset": {
+				"cached": 30,
+				"uncached": 102
+			},
+			"memset": {
+				"cached": 74,
+				"uncached": 191
+			},
+			"memset_fast": {
+				"cached": 54,
+				"uncached": 190
+			}
+		},
+		{
+			"kind": "const,runtime",
+			"bytes": 32,
+			"pointer": "typed_u32",
+			"shz_memset": {
+				"cached": 22,
+				"uncached": 80
+			},
+			"memset": {
+				"cached": 74,
+				"uncached": 191
+			},
+			"memset_fast": {
+				"cached": 54,
+				"uncached": 190
+			}
+		},
+		{
+			"kind": "const,runtime",
+			"bytes": 32,
+			"pointer": "typed_a8",
+			"shz_memset": {
+				"cached": 22,
+				"uncached": 80
+			},
+			"memset": {
+				"cached": 74,
+				"uncached": 191
+			},
+			"memset_fast": {
+				"cached": 54,
+				"uncached": 190
+			}
+		},
+		{
+			"kind": "const,runtime",
+			"bytes": 48,
+			"pointer": "small",
+			"shz_memset": {
+				"cached": 47,
+				"uncached": 180
+			},
+			"memset": {
+				"cached": 80,
+				"uncached": 207
+			},
+			"memset_fast": {
+				"cached": 60,
+				"uncached": 212
+			}
+		},
+		{
+			"kind": "const,runtime",
+			"bytes": 48,
+			"pointer": "typed_u16",
+			"shz_memset": {
+				"cached": 40,
+				"uncached": 148.5
+			},
+			"memset": {
+				"cached": 80,
+				"uncached": 207
+			},
+			"memset_fast": {
+				"cached": 60,
+				"uncached": 212
+			}
+		},
+		{
+			"kind": "const,runtime",
+			"bytes": 48,
+			"pointer": "typed_u32",
+			"shz_memset": {
+				"cached": 26,
+				"uncached": 114
+			},
+			"memset": {
+				"cached": 80,
+				"uncached": 207
+			},
+			"memset_fast": {
+				"cached": 60,
+				"uncached": 212
+			}
+		},
+		{
+			"kind": "const,runtime",
+			"bytes": 48,
+			"pointer": "typed_a8",
+			"shz_memset": {
+				"cached": 26,
+				"uncached": 114
+			},
+			"memset": {
+				"cached": 80,
+				"uncached": 213.5
+			},
+			"memset_fast": {
+				"cached": 60,
+				"uncached": 212
+			}
+		},
+		{
+			"kind": "const,runtime",
+			"bytes": 64,
+			"pointer": "small",
+			"shz_memset": {
+				"cached": 53,
+				"uncached": 186
+			},
+			"memset": {
+				"cached": 86,
+				"uncached": 223
+			},
+			"memset_fast": {
+				"cached": 67,
+				"uncached": 184
+			}
+		},
+		{
+			"kind": "const,runtime",
+			"bytes": 64,
+			"pointer": "typed_u16",
+			"shz_memset": {
+				"cached": 46,
+				"uncached": 154.5
+			},
+			"memset": {
+				"cached": 86,
+				"uncached": 223
+			},
+			"memset_fast": {
+				"cached": 87,
+				"uncached": 184
+			}
+		},
+		{
+			"kind": "const,runtime",
+			"bytes": 64,
+			"pointer": "typed_u32",
+			"shz_memset": {
+				"cached": 30,
+				"uncached": 122.5
+			},
+			"memset": {
+				"cached": 86,
+				"uncached": 229.5
+			},
+			"memset_fast": {
+				"cached": 67,
+				"uncached": 184
+			}
+		},
+		{
+			"kind": "const,runtime",
+			"bytes": 64,
+			"pointer": "typed_a8",
+			"shz_memset": {
+				"cached": 30,
+				"uncached": 122.5
+			},
+			"memset": {
+				"cached": 86,
+				"uncached": 223
+			},
+			"memset_fast": {
+				"cached": 67,
+				"uncached": 184
+			}
+		},
+		{
+			"kind": "const,const",
+			"bytes": 4,
+			"pointer": "small",
+			"shz_memset": {
+				"cached": 13,
+				"uncached": 71
+			},
+			"memset": {
+				"cached": 13,
+				"uncached": 71
+			},
+			"memset_fast": {
+				"cached": 36,
+				"uncached": 150.5
+			}
+		},
+		{
+			"kind": "const,const",
+			"bytes": 4,
+			"pointer": "typed_u16",
+			"shz_memset": {
+				"cached": 11,
+				"uncached": 69
+			},
+			"memset": {
+				"cached": 13,
+				"uncached": 71
+			},
+			"memset_fast": {
+				"cached": 36,
+				"uncached": 150.5
+			}
+		},
+		{
+			"kind": "const,const",
+			"bytes": 4,
+			"pointer": "typed_u32",
+			"shz_memset": {
+				"cached": 11,
+				"uncached": 68
+			},
+			"memset": {
+				"cached": 13,
+				"uncached": 71
+			},
+			"memset_fast": {
+				"cached": 36,
+				"uncached": 150.5
+			}
+		},
+		{
+			"kind": "const,const",
+			"bytes": 4,
+			"pointer": "typed_a8",
+			"shz_memset": {
+				"cached": 11,
+				"uncached": 68
+			},
+			"memset": {
+				"cached": 13,
+				"uncached": 71
+			},
+			"memset_fast": {
+				"cached": 36,
+				"uncached": 150.5
+			}
+		},
+		{
+			"kind": "const,const",
+			"bytes": 8,
+			"pointer": "small",
+			"shz_memset": {
+				"cached": 17,
+				"uncached": 75
+			},
+			"memset": {
+				"cached": 17,
+				"uncached": 75
+			},
+			"memset_fast": {
+				"cached": 48,
+				"uncached": 162.5
+			}
+		},
+		{
+			"kind": "const,const",
+			"bytes": 8,
+			"pointer": "typed_u16",
+			"shz_memset": {
+				"cached": 13,
+				"uncached": 71
+			},
+			"memset": {
+				"cached": 17,
+				"uncached": 75
+			},
+			"memset_fast": {
+				"cached": 48,
+				"uncached": 169
+			}
+		},
+		{
+			"kind": "const,const",
+			"bytes": 8,
+			"pointer": "typed_u32",
+			"shz_memset": {
+				"cached": 11,
+				"uncached": 69
+			},
+			"memset": {
+				"cached": 17,
+				"uncached": 75
+			},
+			"memset_fast": {
+				"cached": 48,
+				"uncached": 162.5
+			}
+		},
+		{
+			"kind": "const,const",
+			"bytes": 8,
+			"pointer": "typed_a8",
+			"shz_memset": {
+				"cached": 11,
+				"uncached": 69
+			},
+			"memset": {
+				"cached": 17,
+				"uncached": 75
+			},
+			"memset_fast": {
+				"cached": 48,
+				"uncached": 162.5
+			}
+		},
+		{
+			"kind": "const,const",
+			"bytes": 16,
+			"pointer": "small",
+			"shz_memset": {
+				"cached": 25,
+				"uncached": 92.5
+			},
+			"memset": {
+				"cached": 26,
+				"uncached": 79.5
+			},
+			"memset_fast": {
+				"cached": 48,
+				"uncached": 187.5
+			}
+		},
+		{
+			"kind": "const,const",
+			"bytes": 16,
+			"pointer": "typed_u16",
+			"shz_memset": {
+				"cached": 17,
+				"uncached": 75
+			},
+			"memset": {
+				"cached": 26,
+				"uncached": 79.5
+			},
+			"memset_fast": {
+				"cached": 48,
+				"uncached": 187.5
+			}
+		},
+		{
+			"kind": "const,const",
+			"bytes": 16,
+			"pointer": "typed_u32",
+			"shz_memset": {
+				"cached": 13,
+				"uncached": 71
+			},
+			"memset": {
+				"cached": 26,
+				"uncached": 79.5
+			},
+			"memset_fast": {
+				"cached": 48,
+				"uncached": 187.5
+			}
+		},
+		{
+			"kind": "const,const",
+			"bytes": 16,
+			"pointer": "typed_a8",
+			"shz_memset": {
+				"cached": 13,
+				"uncached": 71
+			},
+			"memset": {
+				"cached": 26,
+				"uncached": 79.5
+			},
+			"memset_fast": {
+				"cached": 48,
+				"uncached": 199
+			}
+		},
+		{
+			"kind": "const,const",
+			"bytes": 32,
+			"pointer": "small",
+			"shz_memset": {
+				"cached": 41,
+				"uncached": 127
+			},
+			"memset": {
+				"cached": 42,
+				"uncached": 95.5
+			},
+			"memset_fast": {
+				"cached": 54,
+				"uncached": 193.5
+			}
+		},
+		{
+			"kind": "const,const",
+			"bytes": 32,
+			"pointer": "typed_u16",
+			"shz_memset": {
+				"cached": 25,
+				"uncached": 92.5
+			},
+			"memset": {
+				"cached": 42,
+				"uncached": 95.5
+			},
+			"memset_fast": {
+				"cached": 68,
+				"uncached": 193.5
+			}
+		},
+		{
+			"kind": "const,const",
+			"bytes": 32,
+			"pointer": "typed_u32",
+			"shz_memset": {
+				"cached": 17,
+				"uncached": 75
+			},
+			"memset": {
+				"cached": 42,
+				"uncached": 95.5
+			},
+			"memset_fast": {
+				"cached": 54,
+				"uncached": 193.5
+			}
+		},
+		{
+			"kind": "const,const",
+			"bytes": 32,
+			"pointer": "typed_a8",
+			"shz_memset": {
+				"cached": 17,
+				"uncached": 75
+			},
+			"memset": {
+				"cached": 42,
+				"uncached": 95.5
+			},
+			"memset_fast": {
+				"cached": 54,
+				"uncached": 193.5
+			}
+		},
+		{
+			"kind": "const,const",
+			"bytes": 48,
+			"pointer": "small",
+			"shz_memset": {
+				"cached": 43,
+				"uncached": 166
+			},
+			"memset": {
+				"cached": 58,
+				"uncached": 128
+			},
+			"memset_fast": {
+				"cached": 82,
+				"uncached": 215.5
+			}
+		},
+		{
+			"kind": "const,const",
+			"bytes": 48,
+			"pointer": "typed_u16",
+			"shz_memset": {
+				"cached": 36,
+				"uncached": 144.5
+			},
+			"memset": {
+				"cached": 58,
+				"uncached": 128
+			},
+			"memset_fast": {
+				"cached": 60,
+				"uncached": 215.5
+			}
+		},
+		{
+			"kind": "const,const",
+			"bytes": 48,
+			"pointer": "typed_u32",
+			"shz_memset": {
+				"cached": 21,
+				"uncached": 103
+			},
+			"memset": {
+				"cached": 58,
+				"uncached": 128
+			},
+			"memset_fast": {
+				"cached": 60,
+				"uncached": 215.5
+			}
+		},
+		{
+			"kind": "const,const",
+			"bytes": 48,
+			"pointer": "typed_a8",
+			"shz_memset": {
+				"cached": 21,
+				"uncached": 103
+			},
+			"memset": {
+				"cached": 58,
+				"uncached": 128
+			},
+			"memset_fast": {
+				"cached": 60,
+				"uncached": 215.5
+			}
+		},
+		{
+			"kind": "const,const",
+			"bytes": 64,
+			"pointer": "small",
+			"shz_memset": {
+				"cached": 49,
+				"uncached": 171.5
+			},
+			"memset": {
+				"cached": 74,
+				"uncached": 144
+			},
+			"memset_fast": {
+				"cached": 67,
+				"uncached": 187.5
+			}
+		},
+		{
+			"kind": "const,const",
+			"bytes": 64,
+			"pointer": "typed_u16",
+			"shz_memset": {
+				"cached": 42,
+				"uncached": 146.5
+			},
+			"memset": {
+				"cached": 74,
+				"uncached": 144
+			},
+			"memset_fast": {
+				"cached": 67,
+				"uncached": 187.5
+			}
+		},
+		{
+			"kind": "const,const",
+			"bytes": 64,
+			"pointer": "typed_u32",
+			"shz_memset": {
+				"cached": 25,
+				"uncached": 113.5
+			},
+			"memset": {
+				"cached": 74,
+				"uncached": 144
+			},
+			"memset_fast": {
+				"cached": 67,
+				"uncached": 187.5
+			}
+		},
+		{
+			"kind": "const,const",
+			"bytes": 64,
+			"pointer": "typed_a8",
+			"shz_memset": {
+				"cached": 25,
+				"uncached": 113.5
+			},
+			"memset": {
+				"cached": 74,
+				"uncached": 144
+			},
+			"memset_fast": {
+				"cached": 67,
+				"uncached": 187.5
+			}
+		}
+	]
+}

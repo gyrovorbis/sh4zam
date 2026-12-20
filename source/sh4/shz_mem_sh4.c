@@ -16,6 +16,9 @@
 #undef  SHZ_BACKEND
 #define SHZ_BACKEND     SHZ_SH4
 
+#undef  SHZ_MEMSET_SMALL
+#define SHZ_MEMSET_SMALL 0
+
 #include "sh4zam/shz_mem.h"
 
 #include <assert.h>
@@ -454,4 +457,69 @@ void* shz_memmove_sh4_(void* dst, const void* src, size_t bytes) SHZ_NOEXCEPT {
         return shz_memcpy_sh4(dst, src, bytes, 1, 1);
     else
         return memmove(dst, src, bytes);
+}
+
+SHZ_ALIGNAS(32)
+void* shz_memset_large_sh4_(void* dst, int value, size_t bytes) SHZ_NOEXCEPT {
+    uint8_t* d = (uint8_t*)dst;
+    uint32_t v = (uint8_t)value;
+
+    assert(bytes >= 96);
+
+    v |= v << 8;
+    v |= v << 16;
+
+    if(SHZ_UNLIKELY((uintptr_t)d & 0x7)) {
+        if((uintptr_t)d & 0x1) {
+            *d++ = v;
+            --bytes;
+        }
+
+        if((uintptr_t)d & 0x2) {
+            *(shz_alias_uint16_t*)d = v;
+            d     += 2;
+            bytes -= 2;
+        }
+
+        if((uintptr_t)d & 0x4) {
+            *(shz_alias_uint32_t*)d = v;
+            d     += 4;
+            bytes -= 4;
+        }
+    }
+
+    size_t   blocks = bytes & ~0x7;
+    uint32_t v4[2]  = { v, v };
+    uint64_t v8;
+
+    __builtin_memcpy(&v8, v4, sizeof(v8));
+
+    if(blocks < 32)
+        __builtin_unreachable();
+
+    shz_memset8_sh4(d, v8, blocks);
+
+    if(bytes & 0x7) {
+        d += blocks;
+
+        if(bytes & 0x4) {
+            *(shz_alias_uint32_t*)d = v;
+            d += 4;
+        }
+
+        if(bytes & 0x2) {
+            *(shz_alias_uint16_t*)d = v;
+            d += 2;
+        }
+
+        if(bytes & 0x1)
+            *d = v;
+    }
+
+    return dst;
+}
+
+SHZ_ALIGNAS(32)
+void* shz_memset_runtime_sh4_(void* dst, int value, size_t bytes) SHZ_NOEXCEPT {
+    return shz_memset(dst, value, bytes);
 }

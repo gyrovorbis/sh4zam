@@ -2,14 +2,17 @@
 # Measures every benchmark on the site on a Dreamcast, then updates and checks the site:
 #   ./update-benchmarks.sh            version comes from git describe
 #   ./update-benchmarks.sh v1.2.3     version to show on the pages
+#   ./update-benchmarks.sh --check    only check that everything it needs is there
 # Same as `make site-benchmarks [VERSION=v1.2.3]`. The site's data is only replaced once
 # every measurement has succeeded.
 set -eo pipefail
 
 die() { echo "update-benchmarks: $1" >&2; exit 1; }
 
+CHECK=
 case $1 in
-    -h|--help) sed -n '2,6s/^# \{0,1\}//p' "$0"; exit 0 ;;
+    --check)   CHECK=1; shift ;;
+    -h|--help) sed -n '2,7s/^# \{0,1\}//p' "$0"; exit 0 ;;
     -*)        die "unknown option: $1" ;;
 esac
 
@@ -18,16 +21,20 @@ ROOT=$(cd "$SITE/../.." && pwd)
 BUILD=build-bench/site
 LOG=$ROOT/$BUILD.log
 MEMCPY=$ROOT/build-bench/memcpy_bench/latest
+MEMSET=$ROOT/build-bench/memset_bench/latest
 HANG_SECS=${HANG_SECS:-60}
 cd "$ROOT"
 
 [ -n "$KOS_ENV" ] || die "set KOS_ENV to your KOS environ.sh"
 [ -f "$KOS_ENV" ] || die "no such file: $KOS_ENV"
 command -v npm >/dev/null || die "Node.js 20 or newer is needed, see doc/site/README.md"
+[ -n "$DC_IP" ] || die "set DC_IP to the Dreamcast's address"
+python3 -c 'import numpy, pandas, matplotlib' 2>/dev/null || die "the charts need python3 with numpy, pandas and matplotlib"
 set +e
 source "$KOS_ENV" >/dev/null 2>&1
 set -e
 [ -n "$KOS_LOADER" ] || die "$KOS_ENV did not set KOS_LOADER"
+[ -z "$CHECK" ] || exit 0
 
 VERSION=$1
 if [ -z "$VERSION" ]; then
@@ -89,6 +96,9 @@ make -j"$(getconf _NPROCESSORS_ONLN)" CMAKE_BUILD_DIR="$BUILD" tests > "$LOG" 2>
 echo "== memcpy benchmarks"
 env -u STAGE -u BUILD_DIR -u OUT_DIR ./test/memcpy/shz_memcpy_bench.sh
 
+echo "== memset benchmarks"
+env -u STAGE -u BUILD_DIR -u OUT_DIR ./test/memset/shz_memset_bench.sh
+
 echo "== all other benchmarks"
 run_tests
 
@@ -96,6 +106,7 @@ echo "== updating the site"
 cd "$SITE"
 node scripts/gen-benchmarks.mjs import "$LOG" "$VERSION" "$TOOLCHAIN" "$(flags "$ROOT/$BUILD/test/CMakeFiles/Sh4zamTests.dir/flags.make")"
 node scripts/gen-benchmarks.mjs import-memcpy "$MEMCPY" "$VERSION" "$TOOLCHAIN" "$(flags "$ROOT/build-bench/pad_0/test/memcpy/CMakeFiles/Sh4zamMemcpyPlot.dir/flags.make" nolto)"
+node scripts/gen-benchmarks.mjs import-memset "$MEMSET" "$VERSION" "$TOOLCHAIN" "$(flags "$ROOT/build-bench/pad_0/test/memset/CMakeFiles/Sh4zamMemsetPlot.dir/flags.make" nolto)"
 npm run --silent build > "$ROOT/$BUILD-npm.log" 2>&1 || { tail -20 "$ROOT/$BUILD-npm.log"; die "the site did not build"; }
 npm run --silent check
 
@@ -103,4 +114,5 @@ echo
 echo "Done. Review with doc/site/run.sh, then commit:"
 echo "  doc/site/src/data/benchmarks.json"
 echo "  doc/site/src/data/benchmarks-memcpy.json"
-echo "  doc/site/public/benchmarks/memcpy/"
+echo "  doc/site/src/data/benchmarks-memset.json"
+echo "  doc/site/public/benchmarks/"

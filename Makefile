@@ -45,6 +45,10 @@ flycast: tests
 memcpy-bench:
 	./test/memcpy/shz_memcpy_bench.sh
 
+# Builds, runs, and plots the memset benchmarks on a Dreamcast.
+memset-bench:
+	./test/memset/shz_memset_bench.sh
+
 # Installs the static library as a KOS port.
 install: lib
 	-ln -sf $(CURDIR)/$(CMAKE_BUILD_DIR)/libsh4zam.a $(KOS_PORTS)/lib/libsh4zam.a
@@ -96,6 +100,12 @@ site:
 # Run for each release: make site-benchmarks VERSION=v1.2.3
 site-benchmarks:
 	./doc/site/update-benchmarks.sh $(VERSION)
+
+# Prepares a release: updates the version everywhere, reruns every benchmark on a
+# Dreamcast, regenerates and checks the website, then commits and tags. Doesn't push.
+# make release VERSION=v1.2.3
+release:
+	./util/release.sh $(VERSION)
 
 # Updates the git repository to the latest.
 update:

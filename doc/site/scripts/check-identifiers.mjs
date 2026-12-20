@@ -13,7 +13,7 @@ const DOCS = path.join(ROOT, 'src/content/docs');
 // Names that are deliberately mentioned as *not* existing, or
 // that only occur in prose as patterns.
 const ALLOW = new Set([
-	'shz_memset', 'shz_memset2', 'shz_memset4', 'shz_memset32', 'shz_macw',
+	'shz_memset2', 'shz_memset4', 'shz_memset32', 'shz_macw',
 	'shz_xmtrx_trans_vec4', 'shz_xmtrx_load_4x4_wxyz', 'shz_xmtrx_angles', 'shz_xmtrx_position', 'shz_xmtrx_size',
 	'shz_foo_sh4', 'shz_foo_sw', 'shz_xmtrx_reg', 'SHZ_X',
 	// CMake options, not C identifiers.
