@@ -372,15 +372,14 @@ GBL_TEST_CASE(memset)
     auto verify = [&](const char* name, size_t offset, size_t bytes, int value, auto&& fn) {
         const uint8_t expected = static_cast<uint8_t>(value);
         const uint8_t poison   = static_cast<uint8_t>(~expected);
-        const size_t  window   = 2 * PAD_ + 32 + bytes;
         uint8_t*      d        = dstbuf + PAD_ + offset;
 
-        for(size_t i = 0; i < window; ++i)
+        for(size_t i = 0; i < sizeof(dstbuf); ++i)
             dstbuf[i] = poison;
 
         bool good = fn(static_cast<void*>(d)) == d;
 
-        for(size_t i = 0; i < window; ++i)
+        for(size_t i = 0; i < sizeof(dstbuf); ++i)
             if(dstbuf[i] != ((i >= PAD_ + offset && i < PAD_ + offset + bytes)? expected : poison))
                 good = false;
 
