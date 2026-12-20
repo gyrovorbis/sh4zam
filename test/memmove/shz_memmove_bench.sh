@@ -6,7 +6,7 @@ usage() {
 usage: $0 [options] [tag] [pad...]
 
 Builds the memmove benchmark in several code layouts, runs each one on a Dreamcast,
-then writes the median results and plots to <build dir>/memmove_bench/<tag>/.
+then writes the combined results and plots to <build dir>/memmove_bench/<tag>/.
 Defaults: tag=latest, pads=0 2080 4160 6240
 
 options:
@@ -199,10 +199,10 @@ import sys, pandas as pd
 out, pads = sys.argv[1], sys.argv[2:]
 k = ["workload", "function", "size_args", "src_offset", "delta", "bytes"]
 cat = pd.concat([pd.read_csv(f"{out}/pad_{p}.csv") for p in pads])
-med = cat.groupby(k, sort=False).agg(uncached=("uncached", "median"), cached=("cached", "median"),
+med = cat.groupby(k, sort=False).agg(uncached=("uncached", "median"), cached=("cached", "min"),
                                      unit=("unit", "first")).reset_index()
 med.to_csv(f"{out}/memmove.csv", index=False)
-print(f"median of {len(pads)} layouts -> {out}/memmove.csv ({len(med)} rows)")
+print(f"{len(pads)} layouts, uncached median and cached best -> {out}/memmove.csv ({len(med)} rows)")
 PY
 
 mkdir -p "$OUT/plots"

@@ -69,7 +69,7 @@ Cycles with the destination in cache, for a runtime size:
 - To keep the faster code in an `-Os` build, define it to 0.
 - Give it a value. A bare `#define SHZ_MEMSET_SMALL` does not compile.
 - It only affects the files it is defined in, so leave it off for hot code.
-- It is separate from `SHZ_MEMCPY_SMALL`, which only affects `shz_memcpy()`.
+- It is separate from `SHZ_MEMCPY_SMALL` and `SHZ_MEMMOVE_SMALL`, which only affect `shz_memcpy()` and `shz_memmove()`.
 
 ## Output
 

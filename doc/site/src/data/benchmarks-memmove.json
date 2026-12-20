@@ -8,8 +8,8 @@
 			"bytes": 8,
 			"align": "a4",
 			"shz_memmove": {
-				"cached": 58,
-				"uncached": 290
+				"cached": 54,
+				"uncached": 186
 			},
 			"memmove": {
 				"cached": 54,
@@ -25,8 +25,8 @@
 			"bytes": 8,
 			"align": "off2",
 			"shz_memmove": {
-				"cached": 58,
-				"uncached": 290
+				"cached": 54,
+				"uncached": 186
 			},
 			"memmove": {
 				"cached": 66,
@@ -42,8 +42,8 @@
 			"bytes": 8,
 			"align": "odd",
 			"shz_memmove": {
-				"cached": 58,
-				"uncached": 290
+				"cached": 54,
+				"uncached": 186
 			},
 			"memmove": {
 				"cached": 66,
@@ -76,8 +76,8 @@
 			"bytes": 8,
 			"align": "a4",
 			"shz_memmove": {
-				"cached": 64,
-				"uncached": 242
+				"cached": 62,
+				"uncached": 213
 			},
 			"memmove": {
 				"cached": 59,
@@ -93,8 +93,8 @@
 			"bytes": 8,
 			"align": "off2",
 			"shz_memmove": {
-				"cached": 64,
-				"uncached": 242
+				"cached": 62,
+				"uncached": 213
 			},
 			"memmove": {
 				"cached": 76,
@@ -110,8 +110,8 @@
 			"bytes": 8,
 			"align": "odd",
 			"shz_memmove": {
-				"cached": 64,
-				"uncached": 242
+				"cached": 62,
+				"uncached": 213
 			},
 			"memmove": {
 				"cached": 76,
@@ -144,8 +144,8 @@
 			"bytes": 16,
 			"align": "a4",
 			"shz_memmove": {
-				"cached": 62,
-				"uncached": 314
+				"cached": 60,
+				"uncached": 229
 			},
 			"memmove": {
 				"cached": 62,
@@ -161,8 +161,8 @@
 			"bytes": 16,
 			"align": "off2",
 			"shz_memmove": {
-				"cached": 81,
-				"uncached": 360
+				"cached": 76,
+				"uncached": 336
 			},
 			"memmove": {
 				"cached": 98,
@@ -170,7 +170,7 @@
 			},
 			"memmove_fast": {
 				"cached": 78,
-				"uncached": 351.5
+				"uncached": 346
 			}
 		},
 		{
@@ -178,8 +178,8 @@
 			"bytes": 16,
 			"align": "odd",
 			"shz_memmove": {
-				"cached": 83,
-				"uncached": 296
+				"cached": 77,
+				"uncached": 235
 			},
 			"memmove": {
 				"cached": 98,
@@ -187,7 +187,7 @@
 			},
 			"memmove_fast": {
 				"cached": 83.5,
-				"uncached": 304.22
+				"uncached": 298.72
 			}
 		},
 		{
@@ -212,8 +212,8 @@
 			"bytes": 16,
 			"align": "a4",
 			"shz_memmove": {
-				"cached": 63,
-				"uncached": 253
+				"cached": 61,
+				"uncached": 224
 			},
 			"memmove": {
 				"cached": 67,
@@ -229,8 +229,8 @@
 			"bytes": 16,
 			"align": "off2",
 			"shz_memmove": {
-				"cached": 73,
-				"uncached": 310
+				"cached": 71,
+				"uncached": 281
 			},
 			"memmove": {
 				"cached": 116,
@@ -238,7 +238,7 @@
 			},
 			"memmove_fast": {
 				"cached": 82,
-				"uncached": 239
+				"uncached": 244
 			}
 		},
 		{
@@ -246,16 +246,16 @@
 			"bytes": 16,
 			"align": "odd",
 			"shz_memmove": {
-				"cached": 83.98,
-				"uncached": 259.99
+				"cached": 81.98,
+				"uncached": 235.99
 			},
 			"memmove": {
 				"cached": 116,
 				"uncached": 254
 			},
 			"memmove_fast": {
-				"cached": 114.49,
-				"uncached": 326.98
+				"cached": 114,
+				"uncached": 330.5
 			}
 		},
 		{
@@ -280,8 +280,8 @@
 			"bytes": 32,
 			"align": "a4",
 			"shz_memmove": {
-				"cached": 70,
-				"uncached": 344
+				"cached": 68,
+				"uncached": 258
 			},
 			"memmove": {
 				"cached": 78,
@@ -297,8 +297,8 @@
 			"bytes": 32,
 			"align": "off2",
 			"shz_memmove": {
-				"cached": 97,
-				"uncached": 396
+				"cached": 88,
+				"uncached": 378
 			},
 			"memmove": {
 				"cached": 162,
@@ -306,7 +306,7 @@
 			},
 			"memmove_fast": {
 				"cached": 94,
-				"uncached": 399.5
+				"uncached": 394
 			}
 		},
 		{
@@ -314,8 +314,8 @@
 			"bytes": 32,
 			"align": "odd",
 			"shz_memmove": {
-				"cached": 115,
-				"uncached": 348
+				"cached": 105,
+				"uncached": 285
 			},
 			"memmove": {
 				"cached": 162,
@@ -323,7 +323,7 @@
 			},
 			"memmove_fast": {
 				"cached": 111.33,
-				"uncached": 367.22
+				"uncached": 361.72
 			}
 		},
 		{
@@ -348,8 +348,8 @@
 			"bytes": 32,
 			"align": "a4",
 			"shz_memmove": {
-				"cached": 73,
-				"uncached": 283.67
+				"cached": 71,
+				"uncached": 254.67
 			},
 			"memmove": {
 				"cached": 80,
@@ -365,8 +365,8 @@
 			"bytes": 32,
 			"align": "off2",
 			"shz_memmove": {
-				"cached": 91,
-				"uncached": 364
+				"cached": 89,
+				"uncached": 335
 			},
 			"memmove": {
 				"cached": 196,
@@ -374,7 +374,7 @@
 			},
 			"memmove_fast": {
 				"cached": 114,
-				"uncached": 292
+				"uncached": 297
 			}
 		},
 		{
@@ -382,16 +382,16 @@
 			"bytes": 32,
 			"align": "odd",
 			"shz_memmove": {
-				"cached": 107.32,
-				"uncached": 307.83
+				"cached": 105.32,
+				"uncached": 283.66
 			},
 			"memmove": {
 				"cached": 196,
 				"uncached": 355
 			},
 			"memmove_fast": {
-				"cached": 148.31,
-				"uncached": 393.64
+				"cached": 146.33,
+				"uncached": 396.65
 			}
 		},
 		{
@@ -416,8 +416,8 @@
 			"bytes": 64,
 			"align": "a4",
 			"shz_memmove": {
-				"cached": 86,
-				"uncached": 380
+				"cached": 84,
+				"uncached": 295
 			},
 			"memmove": {
 				"cached": 110,
@@ -425,7 +425,7 @@
 			},
 			"memmove_fast": {
 				"cached": 111.63,
-				"uncached": 491.8
+				"uncached": 488.17
 			}
 		},
 		{
@@ -433,8 +433,8 @@
 			"bytes": 64,
 			"align": "off2",
 			"shz_memmove": {
-				"cached": 129,
-				"uncached": 466
+				"cached": 112,
+				"uncached": 444
 			},
 			"memmove": {
 				"cached": 290,
@@ -442,7 +442,7 @@
 			},
 			"memmove_fast": {
 				"cached": 126,
-				"uncached": 473.5
+				"uncached": 468
 			}
 		},
 		{
@@ -450,8 +450,8 @@
 			"bytes": 64,
 			"align": "odd",
 			"shz_memmove": {
-				"cached": 179,
-				"uncached": 430
+				"cached": 161,
+				"uncached": 359
 			},
 			"memmove": {
 				"cached": 290,
@@ -459,7 +459,7 @@
 			},
 			"memmove_fast": {
 				"cached": 167.33,
-				"uncached": 450.27
+				"uncached": 444.77
 			}
 		},
 		{
@@ -484,8 +484,8 @@
 			"bytes": 64,
 			"align": "a4",
 			"shz_memmove": {
-				"cached": 93,
-				"uncached": 324.5
+				"cached": 91,
+				"uncached": 295.5
 			},
 			"memmove": {
 				"cached": 106,
@@ -501,8 +501,8 @@
 			"bytes": 64,
 			"align": "off2",
 			"shz_memmove": {
-				"cached": 127,
-				"uncached": 420
+				"cached": 125,
+				"uncached": 391
 			},
 			"memmove": {
 				"cached": 356,
@@ -510,7 +510,7 @@
 			},
 			"memmove_fast": {
 				"cached": 178,
-				"uncached": 376
+				"uncached": 381
 			}
 		},
 		{
@@ -518,16 +518,16 @@
 			"bytes": 64,
 			"align": "odd",
 			"shz_memmove": {
-				"cached": 155.32,
-				"uncached": 379.29
+				"cached": 153.32,
+				"uncached": 355.29
 			},
 			"memmove": {
 				"cached": 356,
 				"uncached": 535
 			},
 			"memmove_fast": {
-				"cached": 214.96,
-				"uncached": 477.8
+				"cached": 210.33,
+				"uncached": 478.65
 			}
 		},
 		{
@@ -552,8 +552,8 @@
 			"bytes": 128,
 			"align": "a4",
 			"shz_memmove": {
-				"cached": 118,
-				"uncached": 456.32
+				"cached": 101.55,
+				"uncached": 403.71
 			},
 			"memmove": {
 				"cached": 174,
@@ -561,7 +561,7 @@
 			},
 			"memmove_fast": {
 				"cached": 131.94,
-				"uncached": 551.31
+				"uncached": 548.53
 			}
 		},
 		{
@@ -569,16 +569,16 @@
 			"bytes": 128,
 			"align": "off2",
 			"shz_memmove": {
-				"cached": 193,
-				"uncached": 566
+				"cached": 160,
+				"uncached": 536
 			},
 			"memmove": {
 				"cached": 546,
 				"uncached": 745
 			},
 			"memmove_fast": {
-				"cached": 174,
-				"uncached": 595.5
+				"cached": 173,
+				"uncached": 590
 			}
 		},
 		{
@@ -586,8 +586,8 @@
 			"bytes": 128,
 			"align": "odd",
 			"shz_memmove": {
-				"cached": 307,
-				"uncached": 590
+				"cached": 237.32,
+				"uncached": 545.31
 			},
 			"memmove": {
 				"cached": 546,
@@ -595,7 +595,7 @@
 			},
 			"memmove_fast": {
 				"cached": 279.33,
-				"uncached": 598.33
+				"uncached": 592.83
 			}
 		},
 		{
@@ -604,7 +604,7 @@
 			"side": "above",
 			"shz_memmove": {
 				"cached": 114,
-				"uncached": 485
+				"uncached": 495
 			},
 			"memmove": {
 				"cached": 161,
@@ -620,8 +620,8 @@
 			"bytes": 128,
 			"align": "a4",
 			"shz_memmove": {
-				"cached": 133,
-				"uncached": 409.7
+				"cached": 131,
+				"uncached": 380.7
 			},
 			"memmove": {
 				"cached": 158,
@@ -637,16 +637,16 @@
 			"bytes": 128,
 			"align": "off2",
 			"shz_memmove": {
-				"cached": 199,
-				"uncached": 532
+				"cached": 197,
+				"uncached": 503
 			},
 			"memmove": {
 				"cached": 676,
-				"uncached": 895.5
+				"uncached": 895
 			},
 			"memmove_fast": {
 				"cached": 306,
-				"uncached": 544
+				"uncached": 549
 			}
 		},
 		{
@@ -654,16 +654,16 @@
 			"bytes": 128,
 			"align": "odd",
 			"shz_memmove": {
-				"cached": 251.33,
-				"uncached": 515.3
+				"cached": 249.33,
+				"uncached": 491.3
 			},
 			"memmove": {
 				"cached": 676,
 				"uncached": 895.83
 			},
 			"memmove_fast": {
-				"cached": 348.24,
-				"uncached": 641.97
+				"cached": 338.33,
+				"uncached": 642.66
 			}
 		},
 		{
@@ -672,7 +672,7 @@
 			"side": "below",
 			"shz_memmove": {
 				"cached": 114,
-				"uncached": 485
+				"uncached": 495
 			},
 			"memmove": {
 				"cached": 158,
@@ -688,16 +688,16 @@
 			"bytes": 256,
 			"align": "a4",
 			"shz_memmove": {
-				"cached": 199,
-				"uncached": 759.78
+				"cached": 137.11,
+				"uncached": 537.31
 			},
 			"memmove": {
 				"cached": 302,
-				"uncached": 662.79
+				"uncached": 662.87
 			},
 			"memmove_fast": {
 				"cached": 183.87,
-				"uncached": 760.22
+				"uncached": 758.11
 			}
 		},
 		{
@@ -705,16 +705,16 @@
 			"bytes": 256,
 			"align": "off2",
 			"shz_memmove": {
-				"cached": 303,
-				"uncached": 1102.5
+				"cached": 256,
+				"uncached": 722
 			},
 			"memmove": {
 				"cached": 1058,
 				"uncached": 1337
 			},
 			"memmove_fast": {
-				"cached": 244,
-				"uncached": 739.5
+				"cached": 241,
+				"uncached": 734
 			}
 		},
 		{
@@ -722,8 +722,8 @@
 			"bytes": 256,
 			"align": "odd",
 			"shz_memmove": {
-				"cached": 470.99,
-				"uncached": 1167
+				"cached": 397.33,
+				"uncached": 777.32
 			},
 			"memmove": {
 				"cached": 1058,
@@ -731,7 +731,7 @@
 			},
 			"memmove_fast": {
 				"cached": 503.33,
-				"uncached": 895.05
+				"uncached": 890.06
 			}
 		},
 		{
@@ -740,11 +740,11 @@
 			"side": "above",
 			"shz_memmove": {
 				"cached": 158,
-				"uncached": 605
+				"uncached": 615
 			},
 			"memmove": {
 				"cached": 265,
-				"uncached": 936.5
+				"uncached": 933
 			},
 			"memmove_fast": {
 				"cached": 162,
@@ -761,7 +761,7 @@
 			},
 			"memmove": {
 				"cached": 262,
-				"uncached": 673.38
+				"uncached": 673.55
 			},
 			"memmove_fast": {
 				"cached": 307,
@@ -778,11 +778,11 @@
 			},
 			"memmove": {
 				"cached": 1316,
-				"uncached": 1614
+				"uncached": 1617
 			},
 			"memmove_fast": {
 				"cached": 562,
-				"uncached": 882
+				"uncached": 886
 			}
 		},
 		{
@@ -791,15 +791,15 @@
 			"align": "odd",
 			"shz_memmove": {
 				"cached": 355,
-				"uncached": 909
+				"uncached": 916.66
 			},
 			"memmove": {
 				"cached": 1316,
 				"uncached": 1615
 			},
 			"memmove_fast": {
-				"cached": 607.25,
-				"uncached": 970.65
+				"cached": 594.33,
+				"uncached": 971.66
 			}
 		},
 		{
@@ -808,7 +808,7 @@
 			"side": "below",
 			"shz_memmove": {
 				"cached": 158,
-				"uncached": 605
+				"uncached": 615
 			},
 			"memmove": {
 				"cached": 262,
@@ -816,7 +816,7 @@
 			},
 			"memmove_fast": {
 				"cached": 307,
-				"uncached": 903
+				"uncached": 902.5
 			}
 		},
 		{
@@ -824,16 +824,16 @@
 			"bytes": 1024,
 			"align": "a4",
 			"shz_memmove": {
-				"cached": 534.12,
-				"uncached": 1447
+				"cached": 380.75,
+				"uncached": 1426.49
 			},
 			"memmove": {
 				"cached": 1070,
-				"uncached": 1916.07
+				"uncached": 1913.72
 			},
 			"memmove_fast": {
-				"cached": 506.37,
-				"uncached": 1420.95
+				"cached": 490.16,
+				"uncached": 1418.53
 			}
 		},
 		{
@@ -841,16 +841,16 @@
 			"bytes": 1024,
 			"align": "off2",
 			"shz_memmove": {
-				"cached": 771.5,
-				"uncached": 1876.5
+				"cached": 736,
+				"uncached": 1875.5
 			},
 			"memmove": {
 				"cached": 4130,
-				"uncached": 4899.5
+				"uncached": 4897.5
 			},
 			"memmove_fast": {
-				"cached": 667,
-				"uncached": 1603.5
+				"cached": 649,
+				"uncached": 1601.5
 			}
 		},
 		{
@@ -858,16 +858,16 @@
 			"bytes": 1024,
 			"align": "odd",
 			"shz_memmove": {
-				"cached": 1438.16,
-				"uncached": 2553.08
+				"cached": 1384.33,
+				"uncached": 2322.49
 			},
 			"memmove": {
 				"cached": 4130,
-				"uncached": 4900.33
+				"uncached": 4897.33
 			},
 			"memmove_fast": {
-				"cached": 1865.33,
-				"uncached": 2676.29
+				"cached": 1847.33,
+				"uncached": 2670.8
 			}
 		},
 		{
@@ -875,15 +875,15 @@
 			"bytes": 1024,
 			"side": "above",
 			"shz_memmove": {
-				"cached": 444,
-				"uncached": 1325
+				"cached": 422,
+				"uncached": 1335
 			},
 			"memmove": {
 				"cached": 889,
-				"uncached": 2997
+				"uncached": 2998
 			},
 			"memmove_fast": {
-				"cached": 456,
+				"cached": 438,
 				"uncached": 1390
 			}
 		},
@@ -892,16 +892,16 @@
 			"bytes": 1024,
 			"align": "a4",
 			"shz_memmove": {
-				"cached": 478.65,
-				"uncached": 1327.6
+				"cached": 460.53,
+				"uncached": 1325.37
 			},
 			"memmove": {
 				"cached": 886,
-				"uncached": 1778.47
+				"uncached": 1778.8
 			},
 			"memmove_fast": {
-				"cached": 1094.5,
-				"uncached": 1906.5
+				"cached": 1075,
+				"uncached": 1906.42
 			}
 		},
 		{
@@ -909,7 +909,7 @@
 			"bytes": 1024,
 			"align": "off2",
 			"shz_memmove": {
-				"cached": 678,
+				"cached": 664,
 				"uncached": 1474
 			},
 			"memmove": {
@@ -917,8 +917,8 @@
 				"uncached": 5946
 			},
 			"memmove_fast": {
-				"cached": 2117.5,
-				"uncached": 2902
+				"cached": 2098,
+				"uncached": 2907
 			}
 		},
 		{
@@ -926,16 +926,16 @@
 			"bytes": 1024,
 			"align": "odd",
 			"shz_memmove": {
-				"cached": 1166.5,
-				"uncached": 2176.57
+				"cached": 1147,
+				"uncached": 2184.74
 			},
 			"memmove": {
 				"cached": 5156,
 				"uncached": 5947
 			},
 			"memmove_fast": {
-				"cached": 2165.47,
-				"uncached": 2943.99
+				"cached": 2130.33,
+				"uncached": 2944.66
 			}
 		},
 		{
@@ -943,16 +943,16 @@
 			"bytes": 1024,
 			"side": "below",
 			"shz_memmove": {
-				"cached": 424,
-				"uncached": 1325
+				"cached": 422,
+				"uncached": 1335
 			},
 			"memmove": {
 				"cached": 886,
-				"uncached": 3001.5
+				"uncached": 3000
 			},
 			"memmove_fast": {
-				"cached": 1094.5,
-				"uncached": 3063.5
+				"cached": 1075,
+				"uncached": 3063
 			}
 		},
 		{
@@ -960,16 +960,16 @@
 			"bytes": 4096,
 			"align": "a4",
 			"shz_memmove": {
-				"cached": 1720.48,
-				"uncached": 4199.86
+				"cached": 1738.37,
+				"uncached": 4183.2
 			},
 			"memmove": {
 				"cached": 4142,
-				"uncached": 6934.22
+				"uncached": 6933.39
 			},
 			"memmove_fast": {
-				"cached": 1732.77,
-				"uncached": 3910.38
+				"cached": 1700.9,
+				"uncached": 3907.12
 			}
 		},
 		{
@@ -977,16 +977,16 @@
 			"bytes": 4096,
 			"align": "off2",
 			"shz_memmove": {
-				"cached": 2530,
-				"uncached": 4971.5
+				"cached": 2533,
+				"uncached": 4982.5
 			},
 			"memmove": {
 				"cached": 16418,
-				"uncached": 19156.5
+				"uncached": 19157
 			},
 			"memmove_fast": {
-				"cached": 2319,
-				"uncached": 5087.5
+				"cached": 2281,
+				"uncached": 5083.5
 			}
 		},
 		{
@@ -994,16 +994,16 @@
 			"bytes": 4096,
 			"align": "odd",
 			"shz_memmove": {
-				"cached": 5111,
-				"uncached": 8084.06
+				"cached": 5125,
+				"uncached": 8050.75
 			},
 			"memmove": {
 				"cached": 16418,
-				"uncached": 19156.83
+				"uncached": 19161
 			},
 			"memmove_fast": {
-				"cached": 7260.83,
-				"uncached": 9808.65
+				"cached": 7223.33,
+				"uncached": 9804.49
 			}
 		},
 		{
@@ -1011,16 +1011,16 @@
 			"bytes": 4096,
 			"side": "above",
 			"shz_memmove": {
-				"cached": 1600,
-				"uncached": 3754
+				"cached": 1487,
+				"uncached": 3755
 			},
 			"memmove": {
 				"cached": 3385,
-				"uncached": 11254.5
+				"uncached": 11256.5
 			},
 			"memmove_fast": {
-				"cached": 1577,
-				"uncached": 3880.5
+				"cached": 1542,
+				"uncached": 3879.5
 			}
 		},
 		{
@@ -1028,16 +1028,16 @@
 			"bytes": 4096,
 			"align": "a4",
 			"shz_memmove": {
-				"cached": 1691.26,
-				"uncached": 4197.64
+				"cached": 1617.38,
+				"uncached": 4195.76
 			},
 			"memmove": {
 				"cached": 3382,
-				"uncached": 6226.13
+				"uncached": 6225.3
 			},
 			"memmove_fast": {
-				"cached": 4188.5,
-				"uncached": 6923.56
+				"cached": 4147,
+				"uncached": 6923.31
 			}
 		},
 		{
@@ -1045,16 +1045,16 @@
 			"bytes": 4096,
 			"align": "off2",
 			"shz_memmove": {
-				"cached": 2454,
+				"cached": 2392,
 				"uncached": 4573.5
 			},
 			"memmove": {
 				"cached": 20516,
-				"uncached": 23273.5
+				"uncached": 23274.5
 			},
 			"memmove_fast": {
-				"cached": 8285.5,
-				"uncached": 11001.5
+				"cached": 8242,
+				"uncached": 11003.5
 			}
 		},
 		{
@@ -1062,16 +1062,16 @@
 			"bytes": 4096,
 			"align": "odd",
 			"shz_memmove": {
-				"cached": 4391.17,
-				"uncached": 7257.81
+				"cached": 4315,
+				"uncached": 7265.46
 			},
 			"memmove": {
 				"cached": 20516,
-				"uncached": 23275
+				"uncached": 23274.33
 			},
 			"memmove_fast": {
-				"cached": 8316.33,
-				"uncached": 10854.16
+				"cached": 8274.33,
+				"uncached": 10854.67
 			}
 		},
 		{
@@ -1079,16 +1079,16 @@
 			"bytes": 4096,
 			"side": "below",
 			"shz_memmove": {
-				"cached": 1576,
-				"uncached": 3770
+				"cached": 1487,
+				"uncached": 3768.5
 			},
 			"memmove": {
 				"cached": 3382,
-				"uncached": 11252
+				"uncached": 11251.5
 			},
 			"memmove_fast": {
-				"cached": 4194,
-				"uncached": 11712.5
+				"cached": 4147,
+				"uncached": 11715
 			}
 		}
 	]

@@ -23,7 +23,8 @@ namespace shz {
     //! C++ wrappers sharing names with libc, kept out of argument-dependent lookup.
     namespace libc {
         //! C++ wrapper around shz_memmove().
-        SHZ_FORCE_INLINE void* memmove(void* dst, const void* src, size_t bytes) noexcept {
+        template<typename D, typename S>
+        SHZ_FORCE_INLINE void* memmove(D* dst, const S* src, size_t bytes) noexcept {
             return shz_memmove(dst, src, bytes);
         }
 

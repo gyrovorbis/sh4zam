@@ -105,6 +105,27 @@
 #   endif
 #endif
 
+/*! \def    SHZ_MEMMOVE_SMALL
+    \brief  Optimizes shz_memmove() for size, rather than performance.
+
+    Defaults to 1 when compiling for size (`-Os` or `-Oz`) and to 0 otherwise.
+    When it is 1, the SH4 back-end replaces its inline handling of
+    constant-sized moves with a call to the same routine that already handles
+    runtime-sized moves. Runtime-sized moves are unaffected.
+
+    It only affects translation units compiled with it, so only define it for
+    translation units in the cold paths, which you'd typically use `-Os` with.
+
+    \sa shz_memmove()
+*/
+#ifndef SHZ_MEMMOVE_SMALL
+#   ifndef __OPTIMIZE_SIZE__
+#       define SHZ_MEMMOVE_SMALL 0
+#   else
+#       define SHZ_MEMMOVE_SMALL 1
+#   endif
+#endif
+
  //! Used to prepopulate the cache line mapping to the given address, before it is used.
  #define SHZ_PREFETCH(ptr)  SHZ_PREFETCH_(ptr)
 

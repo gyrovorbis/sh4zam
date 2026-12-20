@@ -582,7 +582,7 @@ function writeMemmovePage() {
 		'',
 		'Speedup is reference cycles ÷ `shz_memmove()` cycles, so higher is better and below 1.00× means `shz_memmove()` is slower. **Cached** runs each move with warm caches; **uncached** flushes the instruction and operand caches first. Bold means at least 1.05× faster.',
 		'',
-		'Each move is measured in several builds that place the code at different addresses, and the median is used. Averages are geometric means.',
+		'Each move is measured in several builds that place the code at different addresses. Uncached results use the median, and cached results use the best build, because a routine that shares instruction cache lines with the benchmark itself looks slower than it is. Averages are geometric means.',
 		'',
 		'Buffers that do not overlap are copied with [`shz_memcpy()`](/api/memory/shz_memcpy/). If they overlap, a destination above the source has to be copied backward, and one below it forward. If you know the buffers never overlap, call `shz_memcpy()` directly.',
 		'',

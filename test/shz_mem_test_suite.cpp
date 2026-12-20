@@ -287,11 +287,16 @@ GBL_TEST_CASE(memmove)
                             { 0, 1, 2, 3, 4, 8, 17, 31 },
                             { -1100, -64, -39, -37, -33, -32, -31, -12, -8, -4, -3, -2, -1, 0,
                               1, 2, 3, 4, 8, 12, 31, 32, 33, 37, 39, 64, 1100 },
-                            { 0, 1, 3, 4, 15, 16, 17, 19, 31, 33, 64, 95, 96, 97, 99, 127, 128, 255, 256, 257, 259, 287, 319, 1024 }));
+                            { 0, 1, 3, 4, 15, 16, 17, 19, 31, 33, 64, 95, 96, 97, 99, 127, 128, 135, 156, 187, 208, 255, 256, 257, 259, 287, 319,
+                              1023, 1024, 1025, 1055, 1280 }));
+    GBL_TEST_VERIFY(runtime("large", shz_memmove_,
+                            { 0, 1, 2, 3, 4, 8, 17, 31 },
+                            { -64, -33, -32, -8, -4, -2, -1, 1, 2, 3, 4, 8, 12, 31, 32, 33, 64 },
+                            { 511, 512, 513, 2047, 2048, 2049, 2080, 2111 }));
     GBL_TEST_VERIFY(runtime("function", function,
                             { 0, 1, 2 }, { -1100, -37, -4, -2, -1, 0, 1, 2, 4, 37, 1100 },
-                            { 0, 3, 16, 95, 255, 256, 1024 }));
-    GBL_TEST_VERIFY(constant(std::index_sequence<0, 1, 3, 4, 8, 15, 16, 32, 33, 64, 96, 128, 256, 1024>{}));
+                            { 0, 3, 16, 95, 255, 256, 1024, 1280 }));
+    GBL_TEST_VERIFY(constant(std::index_sequence<0, 1, 3, 4, 8, 15, 16, 32, 33, 64, 96, 128, 256, 1024, 1280>{}));
 
     bench.template operator()<  64,    8>("shz::memmove backward     64");
     bench.template operator()<  64,   -8>("shz::memmove forward      64");
@@ -299,6 +304,10 @@ GBL_TEST_CASE(memmove)
     bench.template operator()<1024,    8>("shz::memmove bwd 8-off  1024");
     bench.template operator()<1024,   -8>("shz::memmove fwd 8-off  1024");
     bench.template operator()<1024,    4>("shz::memmove bwd 4-off  1024");
+    bench.template operator()<2304,    8>("shz::memmove bwd 8-off  2304");
+    bench.template operator()<2304,    4>("shz::memmove bwd 4-off  2304");
+    bench.template operator()<2304,    1>("shz::memmove bwd near   2304");
+    bench.template operator()<2304,   33>("shz::memmove bwd 1/3-off 2304");
     bench.template operator()<1024,   -4>("shz::memmove fwd 4-off  1024");
     bench.template operator()<1024,    2>("shz::memmove bwd 2-off  1024");
     bench.template operator()<1024,   -2>("shz::memmove fwd 2-off  1024");

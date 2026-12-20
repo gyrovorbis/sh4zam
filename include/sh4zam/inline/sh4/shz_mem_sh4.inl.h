@@ -25,7 +25,7 @@
     (shz_memcpy_sh4)((dst), (src), (bytes), SHZ_ALIGNOF_DEREF(dst), SHZ_ALIGNOF_DEREF(src))
 
 #define shz_memmove_(dst, src, bytes) \
-    (shz_memmove_sh4)((dst), (src), (bytes))
+    (shz_memmove_sh4)((dst), (src), (bytes), SHZ_ALIGNOF_DEREF(dst), SHZ_ALIGNOF_DEREF(src))
 
 #define shz_memset_(dst, value, bytes) \
     (shz_memset_sh4)((dst), (value), (bytes), SHZ_ALIGNOF_DEREF(dst))
@@ -42,6 +42,8 @@ extern void* shz_memcpy_fmov_lines_sh4_      (void* SHZ_RESTRICT dst, const void
 extern void* shz_memmove_sh4_                (void* dst, const void* src, size_t bytes) SHZ_NOEXCEPT;
 extern void* shz_memmove_small_fwd_sh4_      (void* dst, const void* src, size_t bytes) SHZ_NOEXCEPT;
 extern void* shz_memmove_small_bwd_sh4_      (void* dst, const void* src, size_t bytes) SHZ_NOEXCEPT;
+extern void* shz_memmove_large_fwd_sh4_      (void* dst, const void* src, size_t bytes) SHZ_NOEXCEPT;
+extern void* shz_memmove_large_bwd_sh4_      (void* dst, const void* src, size_t bytes) SHZ_NOEXCEPT;
 extern void* shz_memset_large_sh4_           (void* dst, int value, size_t bytes) SHZ_NOEXCEPT;
 
 SHZ_FORCE_INLINE void shz_dcache_alloc_line_sh4(void* src) SHZ_NOEXCEPT {
@@ -1119,14 +1121,31 @@ large:
     return shz_memcpy_large_inline_sh4_(dst, src, bytes);
 }
 
-SHZ_FORCE_INLINE void* shz_memmove_sh4(void* dst, const void* src, size_t bytes) SHZ_NOEXCEPT {
-    if(!__builtin_constant_p(bytes))
+SHZ_FORCE_INLINE void* shz_memmove_sh4(      void* dst,
+                                       const void* src,
+                                           size_t  bytes,
+                                           size_t  dstalign,
+                                           size_t  srcalign) SHZ_NOEXCEPT {
+    if(SHZ_MEMMOVE_SMALL || !__builtin_constant_p(bytes))
         return shz_memmove_sh4_(dst, src, bytes);
 
-    if((uintptr_t)dst + bytes <= (uintptr_t)src || (uintptr_t)src + bytes <= (uintptr_t)dst)
-        return shz_memcpy(dst, src, bytes);
-    else
-        return shz_memmove_sh4_(dst, src, bytes);
+    const uintptr_t distance = (uintptr_t)dst - (uintptr_t)src;
+
+    if(SHZ_UNLIKELY(distance < bytes)) {
+        if(bytes <= 512)
+            return shz_memmove_small_bwd_sh4_(dst, src, bytes);
+
+        return shz_memmove_large_bwd_sh4_(dst, src, bytes);
+    }
+
+    if(SHZ_UNLIKELY(-distance < bytes)) {
+        if(bytes < 256)
+            return shz_memmove_small_fwd_sh4_(dst, src, bytes);
+
+        return shz_memmove_large_fwd_sh4_(dst, src, bytes);
+    }
+
+    return shz_memcpy_sh4(dst, src, bytes, dstalign, srcalign);
 }
 
 SHZ_INLINE void shz_memcpy2_8_sh4(      void* SHZ_RESTRICT dst,
