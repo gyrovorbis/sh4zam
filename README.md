@@ -139,6 +139,15 @@ int main(int argc, const char* argv[]) {
 
 NOTE: <i>C++ can still use the C API by design, and every C++ type is also compatible with its corresponding C types and C API, so you can mix and match.</i>
 
+## Overriding memcpy(), memset(), and memmove()
+On the Dreamcast, you can replace the C library's slow `memcpy()`, `memset()`, and `memmove()` across your entire program, including within KallistiOS and any other libraries, by adding this to your linker flags:
+
+```
+-Wl,--defsym=_memcpy=_shz_memcpy,--defsym=_memset=_shz_memset,--defsym=_memmove=_shz_memmove
+```
+
+NOTE: <i>Only do this for Dreamcast builds. The software back-end is implemented with the C library's routines, so they would end up calling themselves forever.</i>
+
 # Installation
 
 > [!IMPORTANT]

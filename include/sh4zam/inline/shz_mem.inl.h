@@ -21,29 +21,15 @@
 #   include "sw/shz_mem_sw.inl.h"
 #endif
 
-SHZ_FORCE_INLINE void* (shz_memset)(void* dst, int value, size_t bytes) SHZ_NOEXCEPT {
-    return shz_memset(dst, value, bytes);
-}
-
-SHZ_FORCE_INLINE void* (shz_memcpy)(      void* SHZ_RESTRICT dst,
-                                    const void* SHZ_RESTRICT src,
-                                         size_t              bytes) SHZ_NOEXCEPT {
-    return shz_memcpy(dst, src, bytes);
-}
+extern void* (shz_memcpy) (void* SHZ_RESTRICT dst, const void* SHZ_RESTRICT src, size_t bytes) SHZ_NOEXCEPT;
+extern void* (shz_memmove)(void* dst, const void* src, size_t bytes) SHZ_NOEXCEPT;
+extern void* (shz_memset) (void* dst, int value, size_t bytes) SHZ_NOEXCEPT;
 
 SHZ_FORCE_INLINE void shz_dcache_alloc_line(void* src) SHZ_NOEXCEPT {
 #if SHZ_BACKEND == SHZ_SH4
     shz_dcache_alloc_line_sh4(src);
 #else
     shz_dcache_alloc_line_sw(src);
-#endif
-}
-
-SHZ_FORCE_INLINE void* shz_memmove(void* dst, const void* src, size_t bytes) SHZ_NOEXCEPT {
-#if SHZ_BACKEND == SHZ_SH4
-    return shz_memmove_sh4(dst, src, bytes);
-#else
-    return shz_memmove_sw(dst, src, bytes);
 #endif
 }
 

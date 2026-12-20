@@ -49,6 +49,10 @@ memcpy-bench:
 memset-bench:
 	./test/memset/shz_memset_bench.sh
 
+# Builds, runs, and plots the memmove benchmarks on a Dreamcast.
+memmove-bench:
+	./test/memmove/shz_memmove_bench.sh
+
 # Installs the static library as a KOS port.
 install: lib
 	-ln -sf $(CURDIR)/$(CMAKE_BUILD_DIR)/libsh4zam.a $(KOS_PORTS)/lib/libsh4zam.a

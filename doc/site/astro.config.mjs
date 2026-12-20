@@ -114,7 +114,7 @@ export default defineConfig({
 				},
 				{
 					label: 'More',
-					items: [{ label: 'Benchmarks', items: [{ label: 'All routines', slug: 'benchmarks' }, { label: 'memcpy', slug: 'benchmarks/memcpy' }, { label: 'memset', slug: 'benchmarks/memset' }] }, 'showcase', 'resources', 'community', 'contributing', 'changelog', 'for-agents'],
+					items: [{ label: 'Benchmarks', items: [{ label: 'All routines', slug: 'benchmarks' }, { label: 'memcpy', slug: 'benchmarks/memcpy' }, { label: 'memset', slug: 'benchmarks/memset' }, { label: 'memmove', slug: 'benchmarks/memmove' }] }, 'showcase', 'resources', 'community', 'contributing', 'changelog', 'for-agents'],
 				},
 			],
 		}),

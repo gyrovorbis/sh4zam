@@ -2,14 +2,9 @@
  *  \brief   Memory API
  *  \ingroup memory
  *
- *  API built around copying, assigning, and working with memory.
- *
- *  \todo
- *      - shz_macw()
- *      - shz_memset2()
- *      - shz_memset4()
- *      - shz_memset32()
- *      - shz_memmoveN()
+ *  API built around copying, assigning, and working with memory, providing
+ *  drop-in replacements for standard C's memcpy(), memset(), and memmove()
+ *  routines along with hand-optimized special-purpose routines.
  *
  * \author 2025, 2026 Falco Girgis
  * \author 2020 MoopTheHedgehog
@@ -36,11 +31,23 @@
         - cache operations
         - memcpy()-type routines
 
-    \note
+    \warning
     memcpy()-like routines will typically always check for
     proper alignment and size increments of parameters using
     assert(), so make sure to build a release build (-DNDEBUG)
     for maximal gainz, when not debugging.
+
+    \note
+    On the Dreamcast, you can replace the C library's slow memcpy(), memset(),
+    and memmove() across your entire program, including within KallistiOS and
+    any other libraries, by adding this to your linker flags:
+
+        -Wl,--defsym=_memcpy=_shz_memcpy,--defsym=_memset=_shz_memset,--defsym=_memmove=_shz_memmove
+
+    Only do this with the SH4 back-end: the SW back-end is implemented with the
+    C library's routines, so they would end up calling themselves forever.
+    Calling shz_memcpy(), shz_memset(), and shz_memmove() directly is still the
+    fastest option for hot code, since they can be inlined.
  */
 
 /*! \def    SHZ_MEMCPY_SMALL
@@ -170,10 +177,24 @@ SHZ_DECLS_BEGIN
 
     There is no alignment or size requirement for this routine.
 
+    \note
+    This is implemented as a macro so that certain back-ends may opt to forward
+    it directly to the compiler, allowing it to emit its own builtin calls. You
+    should always call shz_memmove() through the macro, whenever possible, but
+    should you need an actual function call or function pointer, you can escape
+    the macro and call directly into the function by using parenthesis:
+
+        (shz_memmove)(dst, src, bytes);
+
+    \param  dst         Destination buffer to copy into.
+    \param  src         Source buffer to copy from.
+    \param  bytes       Total number of bytes to copy.
+
+    \returns            \p dst buffer pointer.
+
     \sa shz_memcpy()
 */
-SHZ_ACCESS(write_only, 1, 3) SHZ_ACCESS(read_only, 2, 3)
-SHZ_INLINE void* shz_memmove(void* dst, const void* src, size_t bytes) SHZ_NOEXCEPT;
+#define shz_memmove(dst, src, bytes)    shz_memmove_(dst, src, bytes)
 
 //! @}
 

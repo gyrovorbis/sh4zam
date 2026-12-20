@@ -30,17 +30,15 @@
 
 #ifdef __cplusplus
 #   define shz_memcpy_(dst, src, bytes)     (::memcpy)((dst), (src), (bytes))
+#   define shz_memmove_(dst, src, bytes)    (::memmove)((dst), (src), (bytes))
 #   define shz_memset_(dst, value, bytes)   (::memset)((dst), (value), (bytes))
 #else
 #   define shz_memcpy_(dst, src, bytes)     (memcpy)((dst), (src), (bytes))
+#   define shz_memmove_(dst, src, bytes)    (memmove)((dst), (src), (bytes))
 #   define shz_memset_(dst, value, bytes)   (memset)((dst), (value), (bytes))
 #endif
 
 SHZ_FORCE_INLINE void shz_dcache_alloc_line_sw(void* src) SHZ_NOEXCEPT { (void)src; }
-
-SHZ_FORCE_INLINE void* shz_memmove_sw(void* dst, const void* src, size_t bytes) SHZ_NOEXCEPT {
-    return memmove(dst, src, bytes);
-}
 
 SHZ_FORCE_INLINE void* shz_memcpy1_sw(      void* SHZ_RESTRICT dst,
                                       const void* SHZ_RESTRICT src,

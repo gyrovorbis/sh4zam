@@ -206,3 +206,326 @@ _shz_sq_memcpy32_sh4_:
 1:
     rts
     fschg
+
+!
+! void* shz_memmove_small_fwd_sh4_(void* dst, const void* src, size_t bytes)
+!
+! r4  : dst   (no alignment requirement, should be below src if overlapping)
+! r5  : src   (no alignment requirement)
+! r6  : bytes (number of bytes to copy (should be nonzero))
+!
+    .section .text._shz_memmove_small_fwd_sh4_, "ax", %progbits
+    .globl _shz_memmove_small_fwd_sh4_
+    .align 5
+_shz_memmove_small_fwd_sh4_:
+    mov       #16, r3
+    mov       r4, r1        ! r1 = dst cursor
+    cmp/hs    r3, r6
+    mov       r4, r0
+    bf.s      .Lfwd_bytes   ! if(bytes < 16) goto bytes
+    xor       r5, r0
+    tst       #1, r0
+    bt        .Lfwd_even    ! if(!((dst ^ src) & 1)) goto even
+
+    ! src is 1 or 3 bytes off: align src, then split each long.
+    mov       r5, r0
+    tst       #3, r0
+    bt        2f
+1:
+    mov.b     @r5+, r2
+    add       #1, r0
+    add       #-1, r6
+    mov.b     r2, @r1
+    tst       #3, r0
+    bf.s      1b
+    add       #1, r1
+2:
+    mov       r6, r3
+    mov       #3, r7
+    shlr2     r3            ! r3 = longs
+    and       r7, r6        ! r6 = trailing bytes
+    add       #-1, r1
+3:
+    mov.l     @r5+, r0
+    dt        r3
+    mov.b     r0, @(1, r1)
+    shlr8     r0
+    mov.w     r0, @(2, r1)
+    shlr16    r0
+    mov.b     r0, @(4, r1)
+    bf.s      3b
+    add       #4, r1
+    add       #1, r1
+
+.Lfwd_tail:
+    tst       r6, r6
+    bt        5f
+4:
+    mov.b     @r5+, r2
+    dt        r6
+    mov.b     r2, @r1
+    bf.s      4b
+    add       #1, r1
+5:
+    rts
+    mov       r4, r0
+
+    ! Under 16 bytes: copy 2 bytes at a time.
+.Lfwd_bytes:
+    shlr      r6
+    bf        6f
+    mov.b     @r5+, r2
+    tst       r6, r6
+    mov.b     r2, @r1
+    bt.s      7f
+    add       #1, r1
+6:
+    mov.b     @r5+, r2
+    dt        r6
+    mov.b     @r5+, r0
+    mov.b     r2, @r1
+    mov.b     r0, @(1, r1)
+    bf.s      6b
+    add       #2, r1
+7:
+    rts
+    mov       r4, r0
+
+    ! Align dst to 4 bytes.
+.Lfwd_even:
+    mov       r4, r0
+    tst       #3, r0
+    bt        9f
+8:
+    mov.b     @r5+, r2
+    add       #1, r0
+    add       #-1, r6
+    mov.b     r2, @r1
+    tst       #3, r0
+    bf.s      8b
+    add       #1, r1
+9:
+    mov       r6, r3
+    mov       #3, r7
+    and       r7, r6        ! r6 = trailing bytes
+    tst       r7, r5
+    bf.s      .Lfwd_two     ! if(src & 2) goto two
+    shlr2     r3            ! r3 = longs
+
+    ! Both aligned: copy 8 bytes at a time.
+    shlr      r3
+    bf        10f
+    mov.l     @r5+, r2
+    mov.l     r2, @r1
+    add       #4, r1
+10:
+    mov.l     @r5+, r2
+    dt        r3
+    mov.l     @r5+, r7
+    mov.l     r2, @r1
+    mov.l     r7, @(4, r1)
+    bf.s      10b
+    add       #8, r1
+    tst       r6, r6
+    bf        .Lfwd_tail
+    rts
+    mov       r4, r0
+
+    ! src is 2 bytes off: copy 8 bytes at a time with XTRCT.
+.Lfwd_two:
+    mov.w     @r5+, r2
+    shlr      r3
+    bf.s      11f
+    swap.w    r2, r2
+    mov.l     @r5+, r7
+    xtrct     r7, r2
+    mov.l     r2, @r1
+    mov       r7, r2
+    add       #4, r1
+11:
+    mov.l     @r5+, r7
+    dt        r3
+    xtrct     r7, r2
+    mov.l     r2, @r1
+    mov.l     @r5+, r2
+    xtrct     r2, r7
+    mov.l     r7, @(4, r1)
+    bf.s      11b
+    add       #8, r1
+    tst       r6, r6
+    bt.s      13f
+    add       #-2, r5
+12:
+    mov.b     @r5+, r2
+    dt        r6
+    mov.b     r2, @r1
+    bf.s      12b
+    add       #1, r1
+13:
+    rts
+    mov       r4, r0
+
+!
+! void* shz_memmove_small_bwd_sh4_(void* dst, const void* src, size_t bytes)
+!
+! r4  : dst   (no alignment requirement, should be above src if overlapping)
+! r5  : src   (no alignment requirement)
+! r6  : bytes (number of bytes to copy (should be nonzero))
+!
+    .section .text._shz_memmove_small_bwd_sh4_, "ax", %progbits
+    .globl _shz_memmove_small_bwd_sh4_
+    .align 5
+_shz_memmove_small_bwd_sh4_:
+    mov       r4, r0
+    mov       #16, r3
+    add       r6, r0        ! r0 = dst cursor, ends up back at dst
+    mov       r5, r1
+    cmp/hs    r3, r6
+    sub       r4, r1
+    bf.s      .Lbwd_bytes   ! if(bytes < 16) goto bytes
+    add       #-1, r1       ! r1 = src - dst - 1
+    mov       r1, r2
+    shlr      r2
+    bt        .Lbwd_even    ! if(!((dst ^ src) & 1)) goto even
+
+    ! src is 1 or 3 bytes off: align end of src, then split each long.
+    mov       r0, r2
+    add       r1, r2
+    mov       #3, r7
+    add       #1, r2        ! r2 = src cursor
+    tst       r7, r2
+    bt        2f
+1:
+    add       #-1, r2
+    mov.b     @r2, r3
+    add       #-1, r6
+    tst       r7, r2
+    bf.s      1b
+    mov.b     r3, @-r0
+2:
+    mov       r6, r3
+    and       r7, r6        ! r6 = trailing bytes
+    shlr2     r3            ! r3 = longs
+    add       #-4, r2
+3:
+    mov.l     @r2, r4
+    dt        r3
+    add       #-4, r2
+    mov       r4, r5
+    shlr8     r5
+    mov       r5, r7
+    shlr16    r7
+    mov.b     r7, @-r0
+    mov.w     r5, @-r0
+    bf.s      3b
+    mov.b     r4, @-r0
+
+.Lbwd_tail:
+    tst       r6, r6
+    bt        5f
+4:
+    mov.b     @(r0, r1), r2
+    dt        r6
+    bf.s      4b
+    mov.b     r2, @-r0
+5:
+    rts
+    nop
+
+    ! Under 16 bytes: copy 2 bytes at a time.
+.Lbwd_bytes:
+    mov       r1, r2
+    shlr      r6
+    bf.s      6f
+    add       #-1, r2       ! r2 = src - dst - 2
+    mov.b     @(r0, r1), r3
+    tst       r6, r6
+    bt.s      7f
+    mov.b     r3, @-r0
+6:
+    mov.b     @(r0, r1), r3
+    mov.b     @(r0, r2), r7
+    dt        r6
+    mov.b     r3, @-r0
+    bf.s      6b
+    mov.b     r7, @-r0
+7:
+    rts
+    nop
+
+    ! Align end of dst to 4 bytes.
+.Lbwd_even:
+    tst       #3, r0
+    bt        9f
+8:
+    mov.b     @(r0, r1), r2
+    add       #-1, r6
+    mov.b     r2, @-r0
+    tst       #3, r0
+    bf        8b
+9:
+    mov       r6, r3
+    mov       #3, r7
+    add       #-3, r1       ! r1 = src - dst - 4
+    and       r7, r6        ! r6 = trailing bytes
+    tst       r7, r1
+    mov       r1, r2
+    bf.s      .Lbwd_two     ! if(src & 2) goto two
+    shlr2     r3            ! r3 = longs
+
+    ! Both aligned: copy 8 bytes at a time.
+    shlr      r3
+    bf.s      10f
+    add       #-4, r2       ! r2 = src - dst - 8
+    mov.l     @(r0, r1), r4
+    mov.l     r4, @-r0
+10:
+    mov.l     @(r0, r1), r4
+    mov.l     @(r0, r2), r5
+    dt        r3
+    mov.l     r4, @-r0
+    bf.s      10b
+    mov.l     r5, @-r0
+    tst       r6, r6
+    bf.s      .Lbwd_tail
+    add       #3, r1        ! r1 = src - dst - 1
+    rts
+    nop
+
+    ! src is 2 bytes off: copy 8 bytes at a time with XTRCT.
+.Lbwd_two:
+    add       r0, r2
+    add       #2, r2
+    mov.l     @r2, r4
+    shlr      r3
+    bf.s      11f
+    add       #-8, r2
+    mov.l     @(4, r2), r5
+    add       #-4, r2
+    mov       r5, r7
+    xtrct     r4, r7
+    mov       r5, r4
+    mov.l     r7, @-r0
+11:
+    mov.l     @(4, r2), r5
+    dt        r3
+    mov       r5, r7
+    xtrct     r4, r7
+    mov.l     @r2, r4
+    mov.l     r7, @-r0
+    mov       r4, r7
+    xtrct     r5, r7
+    add       #-8, r2
+    bf.s      11b
+    mov.l     r7, @-r0
+    tst       r6, r6
+    bt.s      13f
+    add       #3, r1        ! r1 = src - dst - 1
+12:
+    mov.b     @(r0, r1), r2
+    dt        r6
+    bf.s      12b
+    mov.b     r2, @-r0
+13:
+    rts
+    nop

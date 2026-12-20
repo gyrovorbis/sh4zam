@@ -114,6 +114,7 @@ GBL_TEST_CASE(memcpy128)
 GBL_TEST_CASE_END
 
 GBL_TEST_CASE(memcpy)
+    void* (*volatile function)(void*, const void*, size_t) = shz_memcpy;
     auto shz_memcpy_ = [](void* d, const void* s, size_t n) { return shz::memcpy(d, s, n); };
 
     auto typed = []<typename D, typename S, size_t... Ns>(std::index_sequence<Ns...>) {
@@ -220,6 +221,7 @@ GBL_TEST_CASE(memcpy)
         });
 
     GBL_TEST_VERIFY((memcpy_verify<BUFFER_SIZE, 8, 32, PADDING>)(shz_memcpy_));
+    GBL_TEST_VERIFY((memcpy_verify<BUFFER_SIZE, 8, 32, PADDING>)([&](void* d, const void* s, size_t n) { return function(d, s, n); }));
     GBL_TEST_VERIFY((memcpy_bench <BUFFER_SIZE, 8, 32, PADDING>)(shz_memcpy_));
 GBL_TEST_CASE_END
 
@@ -227,29 +229,83 @@ GBL_TEST_CASE(memmove)
     alignas(32) static uint8_t pristine[4096];
     alignas(32) static uint8_t expected[4096];
     alignas(32) static uint8_t actual[4096];
-    bool ok = true;
+    constexpr size_t ORIGIN = 1536;
+
+    auto shz_memmove_ = [](void* d, const void* s, size_t n) { return shz::memmove(d, s, n); };
+    void* (*volatile function)(void*, const void*, size_t) = shz_memmove;
 
     gblRandBuffer(pristine, sizeof(pristine));
 
-    for(size_t n : { 0u, 1u, 3u, 16u, 31u, 33u, 127u, 128u, 255u, 1024u })
-        for(int shift : { -37, -8, -2, -1, 0, 1, 2, 8, 37, 1100 })
-            for(size_t off : { 0u, 1u, 2u, 4u }) {
-                const size_t src = 1536 + off;
-                const size_t dst = src + shift;
+    auto verify = [&](const char* name, size_t offset, int shift, size_t bytes, auto&& fn) {
+        const size_t src = ORIGIN + offset;
+        const size_t dst = src + shift;
 
-                ::memcpy(expected, pristine, sizeof(expected));
-                ::memcpy(actual, pristine, sizeof(actual));
+        ::memcpy(expected, pristine, sizeof(expected));
+        ::memcpy(actual, pristine, sizeof(actual));
+        ::memcpy(expected + dst, pristine + src, bytes);
 
-                ::memmove(expected + dst, expected + src, n);
-                shz::memmove(actual + dst, actual + src, n);
+        const bool good = fn(actual + dst, actual + src) == actual + dst &&
+                          !::memcmp(expected, actual, sizeof(actual));
 
-                if(::memcmp(expected, actual, sizeof(actual))) {
-                    std::println("FAIL memmove n={} shift={} off={}", n, shift, off);
-                    ok = false;
-                }
-            }
+        if(!good)
+            std::println("FAIL {} memmove n={} shift={} off={}", name, bytes, shift, offset);
 
-    GBL_TEST_VERIFY(ok);
+        return good;
+    };
+
+    auto runtime = [&](const char* name, auto&& fn, std::initializer_list<size_t> offsets,
+                       std::initializer_list<int> shifts, std::initializer_list<size_t> sizes) {
+        bool ok = true;
+
+        for(size_t n : sizes)
+            for(int shift : shifts)
+                for(size_t offset : offsets)
+                    ok &= verify(name, offset, shift, n, [&](void* d, const void* s) { return fn(d, s, n); });
+
+        return ok;
+    };
+
+    auto constant = [&]<size_t... Ns>(std::index_sequence<Ns...>) {
+        bool ok = true;
+
+        for(int shift : { -1100, -32, -4, -1, 0, 1, 4, 32, 1100 })
+            for(size_t offset : { 0u, 1u, 2u, 4u })
+                ((ok &= verify("constant", offset, shift, Ns,
+                               [](void* d, const void* s) { return shz::memmove(d, s, Ns); })), ...);
+
+        return ok;
+    };
+
+    auto bench = [&]<size_t Bytes, int Shift>(const char* name) {
+        return (benchmark_cmp<void*>)(
+            name, shz_memmove_,
+            "memmove", [](void* d, const void* s, size_t n) { return ::memmove(d, s, n); },
+            actual + ORIGIN + Shift, actual + ORIGIN, Bytes);
+    };
+
+    GBL_TEST_VERIFY(runtime("runtime", shz_memmove_,
+                            { 0, 1, 2, 3, 4, 8, 17, 31 },
+                            { -1100, -64, -39, -37, -33, -32, -31, -12, -8, -4, -3, -2, -1, 0,
+                              1, 2, 3, 4, 8, 12, 31, 32, 33, 37, 39, 64, 1100 },
+                            { 0, 1, 3, 4, 15, 16, 17, 19, 31, 33, 64, 95, 96, 97, 99, 127, 128, 255, 256, 257, 259, 287, 319, 1024 }));
+    GBL_TEST_VERIFY(runtime("function", function,
+                            { 0, 1, 2 }, { -1100, -37, -4, -2, -1, 0, 1, 2, 4, 37, 1100 },
+                            { 0, 3, 16, 95, 255, 256, 1024 }));
+    GBL_TEST_VERIFY(constant(std::index_sequence<0, 1, 3, 4, 8, 15, 16, 32, 33, 64, 96, 128, 256, 1024>{}));
+
+    bench.template operator()<  64,    8>("shz::memmove backward     64");
+    bench.template operator()<  64,   -8>("shz::memmove forward      64");
+    bench.template operator()<1024, 1056>("shz::memmove apart      1024");
+    bench.template operator()<1024,    8>("shz::memmove bwd 8-off  1024");
+    bench.template operator()<1024,   -8>("shz::memmove fwd 8-off  1024");
+    bench.template operator()<1024,    4>("shz::memmove bwd 4-off  1024");
+    bench.template operator()<1024,   -4>("shz::memmove fwd 4-off  1024");
+    bench.template operator()<1024,    2>("shz::memmove bwd 2-off  1024");
+    bench.template operator()<1024,   -2>("shz::memmove fwd 2-off  1024");
+    bench.template operator()<1024,    1>("shz::memmove bwd near   1024");
+    bench.template operator()<1024,   -1>("shz::memmove fwd near   1024");
+    bench.template operator()<1024,   33>("shz::memmove bwd 1/3-off 1024");
+    bench.template operator()<1024,  -33>("shz::memmove fwd 1/3-off 1024");
 GBL_TEST_CASE_END
 
 GBL_TEST_CASE(memcpy_fast)

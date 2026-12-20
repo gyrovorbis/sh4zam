@@ -62,6 +62,34 @@ SH4ZAM's checks cover pointer alignment, size multiples, row and column indices,
 
 If you run into issues and need help debugging, rebuild a debug binary with `assert()` enabled to see if it catches anything bad.
 
+## Replacing memcpy, memset and memmove everywhere
+
+On the Dreamcast, you can override the C library's slow `memcpy()`, `memset()` and `memmove()` for your whole program by adding this to your linker flags, along with `-lsh4zam`:
+
+```sh
+-Wl,--defsym=_memcpy=_shz_memcpy,--defsym=_memset=_shz_memset,--defsym=_memmove=_shz_memmove
+```
+
+Every call that isn't inlined by the compiler then goes to [`shz_memcpy()`](/api/memory/shz_memcpy/), [`shz_memset()`](/api/memory/shz_memset/) or [`shz_memmove()`](/api/memory/shz_memmove/), including calls from KallistiOS, newlib and any other library you link, with no source changes. In a Makefile:
+
+```make
+$(TARGET): $(OBJS)
+	kos-cc -o $(TARGET) $(OBJS) -lsh4zam -Wl,--defsym=_memcpy=_shz_memcpy,--defsym=_memset=_shz_memset,--defsym=_memmove=_shz_memmove
+```
+
+With CMake:
+
+```cmake
+target_link_options(MyProject PRIVATE
+    -Wl,--defsym=_memcpy=_shz_memcpy,--defsym=_memset=_shz_memset,--defsym=_memmove=_shz_memmove)
+```
+
+- This needs a version newer than v0.11.0. Older ones fail to link, because they don't have all three functions.
+- Only use it for Dreamcast builds. The software back-end calls the C library's routines, so on other platforms they would end up calling themselves forever.
+- In hot code, still call the SH4ZAM routines directly. They can be inlined, and `shz_memcpy()` and `shz_memset()` also use the alignment of the pointer types, which a plain function call can't.
+
+See the [memcpy](/benchmarks/memcpy/), [memset](/benchmarks/memset/) and [memmove](/benchmarks/memmove/) benchmarks for what to expect.
+
 ## Fast division and inversion
 
 When you know the denominator will always be positive, and some precision loss is acceptable, multiply the numerator by `shz_invf_fsrra(denominator)`. When the denominator is not guaranteed to be positive, use `shz_invf(denominator)`. This trick is most commonly leveraged for perspective division during T&L.

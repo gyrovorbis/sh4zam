@@ -22,6 +22,7 @@ BUILD=build-bench/site
 LOG=$ROOT/$BUILD.log
 MEMCPY=$ROOT/build-bench/memcpy_bench/latest
 MEMSET=$ROOT/build-bench/memset_bench/latest
+MEMMOVE=$ROOT/build-bench/memmove_bench/latest
 HANG_SECS=${HANG_SECS:-60}
 cd "$ROOT"
 
@@ -99,6 +100,9 @@ env -u STAGE -u BUILD_DIR -u OUT_DIR ./test/memcpy/shz_memcpy_bench.sh
 echo "== memset benchmarks"
 env -u STAGE -u BUILD_DIR -u OUT_DIR ./test/memset/shz_memset_bench.sh
 
+echo "== memmove benchmarks"
+env -u STAGE -u BUILD_DIR -u OUT_DIR ./test/memmove/shz_memmove_bench.sh
+
 echo "== all other benchmarks"
 run_tests
 
@@ -107,6 +111,7 @@ cd "$SITE"
 node scripts/gen-benchmarks.mjs import "$LOG" "$VERSION" "$TOOLCHAIN" "$(flags "$ROOT/$BUILD/test/CMakeFiles/Sh4zamTests.dir/flags.make")"
 node scripts/gen-benchmarks.mjs import-memcpy "$MEMCPY" "$VERSION" "$TOOLCHAIN" "$(flags "$ROOT/build-bench/pad_0/test/memcpy/CMakeFiles/Sh4zamMemcpyPlot.dir/flags.make" nolto)"
 node scripts/gen-benchmarks.mjs import-memset "$MEMSET" "$VERSION" "$TOOLCHAIN" "$(flags "$ROOT/build-bench/pad_0/test/memset/CMakeFiles/Sh4zamMemsetPlot.dir/flags.make" nolto)"
+node scripts/gen-benchmarks.mjs import-memmove "$MEMMOVE" "$VERSION" "$TOOLCHAIN" "$(flags "$ROOT/build-bench/pad_0/test/memmove/CMakeFiles/Sh4zamMemmovePlot.dir/flags.make" nolto)"
 npm run --silent build > "$ROOT/$BUILD-npm.log" 2>&1 || { tail -20 "$ROOT/$BUILD-npm.log"; die "the site did not build"; }
 npm run --silent check
 
@@ -115,4 +120,5 @@ echo "Done. Review with doc/site/run.sh, then commit:"
 echo "  doc/site/src/data/benchmarks.json"
 echo "  doc/site/src/data/benchmarks-memcpy.json"
 echo "  doc/site/src/data/benchmarks-memset.json"
+echo "  doc/site/src/data/benchmarks-memmove.json"
 echo "  doc/site/public/benchmarks/"

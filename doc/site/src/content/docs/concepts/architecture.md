@@ -28,8 +28,9 @@ include/sh4zam/
 source/
   shz_version.c                                              out-of-line, any back-end
   shz_matrix.inc.c                                           shared body, compiled once per back-end
-  sh4/shz_xmtrx_sh4.s  sh4/shz_mem_sh4.s  sh4/shz_complex_sh4.c  sh4/shz_matrix_sh4.c
-  sw/shz_xmtrx_sw.c    sw/shz_complex_sw.c    sw/shz_matrix_sw.c
+  shz_mem.inc.c                                              shared body, compiled for the active back-end only
+  sh4/shz_xmtrx_sh4.s  sh4/shz_mem_sh4.s  sh4/shz_mem_sh4.c  sh4/shz_complex_sh4.c  sh4/shz_matrix_sh4.c
+  sw/shz_xmtrx_sw.c    sw/shz_complex_sw.c    sw/shz_matrix_sw.c    sw/shz_mem_sw.c
 example/   bruces_balls/  pvr_dma/
 test/      one *_test_suite.cpp per module, libGimbal + cglm submodules
 ```

@@ -7,9 +7,11 @@
 //       and converts its plots into public/benchmarks/memcpy/.
 //   node scripts/gen-benchmarks.mjs import-memset <bench-output-dir> <version> <toolchain> <flags>
 //       Does the same for memset.csv from `make memset-bench`.
+//   node scripts/gen-benchmarks.mjs import-memmove <bench-output-dir> <version> <toolchain> <flags>
+//       Does the same for memmove.csv from `make memmove-bench`.
 //   node scripts/gen-benchmarks.mjs
-//       Writes src/content/docs/benchmarks.md, benchmarks/memcpy.md and benchmarks/memset.md
-//       from src/data/.
+//       Writes src/content/docs/benchmarks.md, benchmarks/memcpy.md, benchmarks/memset.md
+//       and benchmarks/memmove.md from src/data/.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -25,6 +27,9 @@ const MEMCPY_CHARTS = path.join(ROOT, 'public/benchmarks/memcpy');
 const MEMSET_DATA = path.join(ROOT, 'src/data/benchmarks-memset.json');
 const MEMSET_PAGE = path.join(ROOT, 'src/content/docs/benchmarks/memset.md');
 const MEMSET_CHARTS = path.join(ROOT, 'public/benchmarks/memset');
+const MEMMOVE_DATA = path.join(ROOT, 'src/data/benchmarks-memmove.json');
+const MEMMOVE_PAGE = path.join(ROOT, 'src/content/docs/benchmarks/memmove.md');
+const MEMMOVE_CHARTS = path.join(ROOT, 'public/benchmarks/memmove');
 
 const API_ORDER = ['scalar', 'trig', 'vector', 'quat', 'xmtrx', 'matrix', 'complex', 'mem'];
 const API_TITLE = { scalar: 'Scalar', trig: 'Trigonometry', vector: 'Vector', quat: 'Quaternion', xmtrx: 'XMTRX', matrix: 'Matrix', complex: 'Complex', mem: 'Memory' };
@@ -57,7 +62,7 @@ function cname(r, syms) {
 	const suite = r.suite.replace(/^shz_|_test_suite$/g, '');
 	const lbl = r.shz;
 	if (suite === 'mem') {
-		const m = lbl.match(/^shz::(memcpy|memset) (.+?)\s+(\d+)$/);
+		const m = lbl.match(/^shz::(memcpy|memset|memmove) (.+?)\s+(\d+)$/);
 		if (m) return [`shz_${m[1]}`, `${m[3]} B, ${m[2].replace(/\*/g, '\\*')}`];
 		if (lbl === 'pFn') return [{ memcpy_sq_32: 'shz_sq_memcpy32', memcpy_sq_32_xmtrx: 'shz_sq_memcpy32_xmtrx' }[r.case] ?? `shz_${r.case}`, '4 KB'];
 	}
@@ -141,7 +146,7 @@ function writePage() {
 		'',
 		'Numbers are updated for every release. Accuracy and preconditions differ between routines, and some are fast approximations: check a routine\'s API page before swapping it in.',
 		'',
-		'`shz_memcpy()` and `shz_memset()` have their own pages with results by size and alignment, plus charts: [memcpy Benchmarks](/benchmarks/memcpy/) and [memset Benchmarks](/benchmarks/memset/).',
+		'`shz_memcpy()`, `shz_memset()` and `shz_memmove()` have their own pages with results by size and alignment, plus charts: [memcpy Benchmarks](/benchmarks/memcpy/), [memset Benchmarks](/benchmarks/memset/) and [memmove Benchmarks](/benchmarks/memmove/).',
 		'',
 	];
 
@@ -232,7 +237,7 @@ function readBenchCsv(name, [dir, version, toolchain, flags]) {
 	}
 	const [head, ...lines] = fs.readFileSync(path.join(dir, `${name}.csv`), 'utf8').trim().split(/\r?\n/);
 	const cols = head.split(',');
-	const csv = lines.map((l) => Object.fromEntries(l.split(',').map((v, i) => [cols[i], /^[\d.]+$/.test(v) ? Number(v) : v])));
+	const csv = lines.map((l) => Object.fromEntries(l.split(',').map((v, i) => [cols[i], /^-?[\d.]+$/.test(v) ? Number(v) : v])));
 	if (csv.some((r) => r.unit !== 'cycles')) fail(`${name}.csv was not measured on a Dreamcast`);
 	return csv;
 }
@@ -393,6 +398,13 @@ const MEMSET_CHART_GROUPS = [
 	]],
 ];
 
+const gridTable = (first, sizes, body) => [
+	'<div class="shz-bench shz-bench-grid">', '',
+	`| ${first} | Caches | ${sizes.join(' | ')} |`, `|---|--:|${sizes.map(() => '--:').join('|')}|`,
+	...body.map(([label, cell]) => `| ${label} | cached<br/>uncached | ${sizes.map((bytes) => cell(bytes).join('<br/>')).join(' | ')} |`),
+	'', '</div>', '',
+];
+
 const offsetClass = (offset) => (offset % 32 === 0 ? 'a32' : offset % 8 === 0 ? 'a8' : offset % 4 === 0 ? 'a4' : 'un');
 
 async function importMemset(args) {
@@ -431,12 +443,6 @@ function writeMemsetPage() {
 	const pair = (sel, ref) => ['cached', 'uncached'].map((m) => geomean(sel.map((p) => p[ref][m] / p.shz_memset[m]))).map((x) => bold(fmt(x), x >= 1.05));
 	const pick = (rows, f) => rows.filter((p) => Object.entries(f).every(([k, v]) => p[k] === v));
 	const refs = Object.keys(MEMSET_REFS);
-	const table = (first, sizes, body) => [
-		'<div class="shz-bench shz-bench-grid">', '',
-		`| ${first} | Caches | ${sizes.join(' | ')} |`, `|---|--:|${sizes.map(() => '--:').join('|')}|`,
-		...body.map(([label, cell]) => `| ${label} | cached<br/>uncached | ${sizes.map((bytes) => cell(bytes).join('<br/>')).join(' | ')} |`),
-		'', '</div>', '',
-	];
 
 	const out = [
 		'---',
@@ -476,12 +482,12 @@ function writeMemsetPage() {
 	];
 	for (const ref of refs)
 		for (const [kind, title] of Object.entries(MEMSET_KINDS))
-			out.push(`### ${title}, against ${MEMSET_REFS[ref]}`, '', ...table('Alignment', MEMSET_SIZES, [...Object.entries(MEMSET_ALIGNS), [null, 'Average']].map(([align, label]) => [label, (bytes) => pair(pick(data.points, { kind, bytes, ...(align && { align }) }), ref)])));
+			out.push(`### ${title}, against ${MEMSET_REFS[ref]}`, '', ...gridTable('Alignment', MEMSET_SIZES, [...Object.entries(MEMSET_ALIGNS), [null, 'Average']].map(([align, label]) => [label, (bytes) => pair(pick(data.points, { kind, bytes, ...(align && { align }) }), ref)])));
 
 	out.push('## Speedup by pointer type', '', 'The same 32-byte aligned destination, filled through different pointer types. `shz_memset()` skips the alignment checks that the type makes unnecessary. Columns are fill sizes in bytes, with a runtime value.', '');
 	for (const ref of refs)
 		for (const kind of ['runtime,runtime', 'const,runtime'])
-			out.push(`### ${MEMSET_KINDS[kind].split(',')[0]} by pointer type, against ${MEMSET_REFS[ref]}`, '', ...table('Pointer', MEMSET_TYPED_SIZES, Object.entries(MEMSET_POINTERS).map(([pointer, label]) => [label, (bytes) => pair(pick(data.typed, { kind, bytes, pointer }), ref)])));
+			out.push(`### ${MEMSET_KINDS[kind].split(',')[0]} by pointer type, against ${MEMSET_REFS[ref]}`, '', ...gridTable('Pointer', MEMSET_TYPED_SIZES, Object.entries(MEMSET_POINTERS).map(([pointer, label]) => [label, (bytes) => pair(pick(data.typed, { kind, bytes, pointer }), ref)])));
 
 	out.push('## Charts', '', 'Select a chart to open it at full size.', '');
 	for (const [title, intro, charts] of MEMSET_CHART_GROUPS) out.push(`### ${title}`, '', intro, '', ...charts.flatMap((c) => chartLink('memset', c, '####')));
@@ -492,12 +498,134 @@ function writeMemsetPage() {
 	console.log(`gen-benchmarks: memset -> ${path.relative(ROOT, MEMSET_PAGE)}`);
 }
 
+const MEMMOVE_SIZES = [8, 16, 32, 64, 128, 256, 1024, 4096];
+const MEMMOVE_REFS = { memmove: 'newlib `memmove()`', memmove_fast: 'libfastmem `memmove_fast()`' };
+const MEMMOVE_KINDS = { above: 'Overlapping, destination above source', below: 'Overlapping, destination below source', apart: 'Not overlapping' };
+const MEMMOVE_ALIGNS = { a4: '4-byte aligned', off2: '2 bytes apart', odd: '1 or 3 bytes apart' };
+const MEMMOVE_SIDES = { above: 'Destination above source', below: 'Destination below source' };
+const MEMMOVE_CHART_GROUPS = [
+	['Small moves', 'Cycles for every size from 1 to 256 bytes. The source is 32-byte aligned, and each chart shows the destination above and below it.', [
+		['memmove_small_4_off', 'Buffers 4 bytes apart'],
+		['memmove_small_2_off', 'Buffers 2 bytes apart'],
+		['memmove_small_1_off', 'Buffers 1 byte apart'],
+		['memmove_small_apart', 'Buffers that do not overlap'],
+	]],
+	['Large moves', 'Cycles for 128 to 4096 bytes. The source is 32-byte aligned.', [
+		['memmove_large_4_off', 'Large moves, buffers 4 bytes apart'],
+		['memmove_large_2_off', 'Large moves, buffers 2 bytes apart'],
+		['memmove_large_1_off', 'Large moves, buffers 1 byte apart'],
+		['memmove_large_apart', 'Large moves, buffers that do not overlap'],
+	]],
+	['Distance', 'One cell per size and distance from source to destination. Green is faster than the reference, red is slower.', [
+		['memmove_distance_vs_memmove', 'Distance, against newlib'],
+		['memmove_distance_vs_memmove_fast', 'Distance, against libfastmem'],
+	]],
+	['Alignment', 'One cell per size and source offset in a cache line, with the buffers 32 bytes apart. Green is faster than the reference, red is slower.', [
+		['memmove_alignment_vs_memmove', 'Alignment, against newlib'],
+		['memmove_alignment_vs_memmove_fast', 'Alignment, against libfastmem'],
+	]],
+	['Compile-time sizes', 'One cell per size and distance, with the size known at compile time. Green is faster than the reference, red is slower.', [
+		['memmove_const_vs_memmove', 'Compile-time sizes, against newlib'],
+		['memmove_const_vs_memmove_fast', 'Compile-time sizes, against libfastmem'],
+	]],
+];
+
+const distanceClass = (delta) => (delta % 4 === 0 ? 'a4' : delta % 2 === 0 ? 'off2' : 'odd');
+
+async function importMemmove(args) {
+	const [dir, version, toolchain, flags] = args;
+	const csv = readBenchCsv('memmove', args).filter((r) => r.workload === 'shift');
+	const apart = Math.max(...csv.map((r) => r.delta));
+	if (!(apart >= Math.max(...MEMMOVE_SIZES))) fail('memmove.csv has no buffers that never overlap');
+	const average = (label, match) => {
+		const p = {};
+		for (const fn of ['shz_memmove', ...Object.keys(MEMMOVE_REFS)]) {
+			const xs = csv.filter((r) => r.function === fn && match(r));
+			if (!xs.length) fail(`memmove.csv has no ${fn} ${label} rows`);
+			p[fn] = Object.fromEntries(['cached', 'uncached'].map((m) => [m, Number(geomean(xs.map((r) => r[m])).toFixed(2))]));
+		}
+		return p;
+	};
+	const points = [];
+	for (const bytes of MEMMOVE_SIZES)
+		for (const side of Object.keys(MEMMOVE_SIDES)) {
+			const same = (r) => r.bytes === bytes && r.delta > 0 === (side === 'above');
+			for (const align of Object.keys(MEMMOVE_ALIGNS))
+				points.push({ kind: side, bytes, align, ...average(`${side} ${bytes} B ${align}`, (r) => same(r) && Math.abs(r.delta) < bytes && distanceClass(r.delta) === align) });
+			points.push({ kind: 'apart', bytes, side, ...average(`apart ${bytes} B ${side}`, (r) => same(r) && Math.abs(r.delta) === apart) });
+		}
+
+	const names = MEMMOVE_CHART_GROUPS.flatMap(([, , charts]) => charts).map(([name]) => name);
+	await importCharts('memmove', dir, names, MEMMOVE_CHARTS);
+	fs.writeFileSync(MEMMOVE_DATA, JSON.stringify({ version, toolchain, flags, points }, null, '\t') + '\n');
+	console.log(`gen-benchmarks: ${points.length} memmove averages -> ${path.relative(ROOT, MEMMOVE_DATA)}, ${names.length} charts -> ${path.relative(ROOT, MEMMOVE_CHARTS)}`);
+}
+
+function writeMemmovePage() {
+	const data = JSON.parse(fs.readFileSync(MEMMOVE_DATA, 'utf8'));
+	const pair = (sel, ref) => ['cached', 'uncached'].map((m) => geomean(sel.map((p) => p[ref][m] / p.shz_memmove[m]))).map((x) => bold(fmt(x), x >= 1.05));
+	const pick = (f) => data.points.filter((p) => Object.entries(f).every(([k, v]) => p[k] === v));
+	const refs = Object.keys(MEMMOVE_REFS);
+
+	const out = [
+		'---',
+		'title: memmove Benchmarks',
+		'description: shz_memmove() speedups by size, overlap and alignment on a real Dreamcast, against newlib memmove() and libfastmem memmove_fast(), with charts',
+		'editUrl: false',
+		'---',
+		'',
+		'How [`shz_memmove()`](/api/memory/shz_memmove/) compares with newlib\'s `memmove()` and `memmove_fast()` from libfastmem in kos-ports, measured on a physical Dreamcast with the SH4 performance counters. For every other routine, see [Benchmarks](/benchmarks/).',
+		'',
+		`- **SH4ZAM:** ${data.version}`,
+		`- **Compiler:** ${data.toolchain}`,
+		`- **Flags:** \`${data.flags}\``,
+		'',
+		'Speedup is reference cycles ÷ `shz_memmove()` cycles, so higher is better and below 1.00× means `shz_memmove()` is slower. **Cached** runs each move with warm caches; **uncached** flushes the instruction and operand caches first. Bold means at least 1.05× faster.',
+		'',
+		'Each move is measured in several builds that place the code at different addresses, and the median is used. Averages are geometric means.',
+		'',
+		'Buffers that do not overlap are copied with [`shz_memcpy()`](/api/memory/shz_memcpy/). If they overlap, a destination above the source has to be copied backward, and one below it forward. If you know the buffers never overlap, call `shz_memcpy()` directly.',
+		'',
+		'## Average speedup',
+		'',
+		`Moves of ${MEMMOVE_SIZES.join(', ')} bytes, with the size known only at run time and a 32-byte aligned source. Each row gives every cell of its tables below equal weight.`,
+		'',
+		'<div class="shz-bench shz-bench-grid">',
+		'',
+		'| Move | newlib, cached | newlib, uncached | libfastmem, cached | libfastmem, uncached |',
+		'|---|--:|--:|--:|--:|',
+		...Object.entries(MEMMOVE_KINDS).map(([kind, label]) => `| ${label} | ${refs.flatMap((ref) => pair(pick({ kind }), ref)).join(' | ')} |`),
+		'',
+		'</div>',
+		'',
+		'## Speedup by size and distance',
+		'',
+		'Columns are move sizes in bytes. Each table compares against the one routine in its heading. For overlapping buffers, rows are the distance between source and destination, ignoring multiples of 4 bytes, and average every measured distance shorter than the move.',
+		'',
+	];
+	for (const ref of refs)
+		for (const [kind, title] of Object.entries(MEMMOVE_KINDS)) {
+			const [key, rows] = kind === 'apart' ? ['side', MEMMOVE_SIDES] : ['align', MEMMOVE_ALIGNS];
+			out.push(`### ${title}, against ${MEMMOVE_REFS[ref]}`, '', ...gridTable(kind === 'apart' ? 'Position' : 'Distance', MEMMOVE_SIZES, [...Object.entries(rows), [null, 'Average']].map(([row, label]) => [label, (bytes) => pair(pick({ kind, bytes, ...(row && { [key]: row }) }), ref)])));
+		}
+
+	out.push('## Charts', '', 'Select a chart to open it at full size.', '');
+	for (const [title, intro, charts] of MEMMOVE_CHART_GROUPS) out.push(`### ${title}`, '', intro, '', ...charts.flatMap((c) => chartLink('memmove', c, '####')));
+
+	out.push('## Reproducing', '', '`make memmove-bench` builds the benchmark, runs it on a Dreamcast and draws these charts. It needs `KOS_ENV` set to your `environ.sh` and `DC_IP` set to the Dreamcast\'s address; `test/memmove/shz_memmove_bench.sh --help` lists the other options. Then, in `doc/site`, `node scripts/gen-benchmarks.mjs import-memmove ../../build-bench/memmove_bench/latest <version> <toolchain> <flags>` updates this page.', '');
+	fs.mkdirSync(path.dirname(MEMMOVE_PAGE), { recursive: true });
+	fs.writeFileSync(MEMMOVE_PAGE, out.join('\n'));
+	console.log(`gen-benchmarks: memmove -> ${path.relative(ROOT, MEMMOVE_PAGE)}`);
+}
+
 const [mode, ...args] = process.argv.slice(2);
 if (mode === 'import') importLog(args);
 else if (mode === 'import-memcpy') await importMemcpy(args);
 else if (mode === 'import-memset') await importMemset(args);
+else if (mode === 'import-memmove') await importMemmove(args);
 else {
 	writePage();
 	writeMemcpyPage();
 	writeMemsetPage();
+	writeMemmovePage();
 }

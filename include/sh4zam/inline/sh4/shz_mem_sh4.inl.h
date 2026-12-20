@@ -24,6 +24,9 @@
 #define shz_memcpy_(dst, src, bytes) \
     (shz_memcpy_sh4)((dst), (src), (bytes), SHZ_ALIGNOF_DEREF(dst), SHZ_ALIGNOF_DEREF(src))
 
+#define shz_memmove_(dst, src, bytes) \
+    (shz_memmove_sh4)((dst), (src), (bytes))
+
 #define shz_memset_(dst, value, bytes) \
     (shz_memset_sh4)((dst), (value), (bytes), SHZ_ALIGNOF_DEREF(dst))
 
@@ -37,8 +40,9 @@ extern void* shz_memcpy_misaligned_small_sh4_(void* SHZ_RESTRICT dst, const void
 extern void* shz_memcpy_large_sh4_           (void* SHZ_RESTRICT dst, const void* SHZ_RESTRICT src, size_t bytes) SHZ_NOEXCEPT;
 extern void* shz_memcpy_fmov_lines_sh4_      (void* SHZ_RESTRICT dst, const void* SHZ_RESTRICT src, size_t bytes) SHZ_NOEXCEPT;
 extern void* shz_memmove_sh4_                (void* dst, const void* src, size_t bytes) SHZ_NOEXCEPT;
+extern void* shz_memmove_small_fwd_sh4_      (void* dst, const void* src, size_t bytes) SHZ_NOEXCEPT;
+extern void* shz_memmove_small_bwd_sh4_      (void* dst, const void* src, size_t bytes) SHZ_NOEXCEPT;
 extern void* shz_memset_large_sh4_           (void* dst, int value, size_t bytes) SHZ_NOEXCEPT;
-extern void* shz_memset_runtime_sh4_         (void* dst, int value, size_t bytes) SHZ_NOEXCEPT;
 
 SHZ_FORCE_INLINE void shz_dcache_alloc_line_sh4(void* src) SHZ_NOEXCEPT {
     asm volatile(
@@ -1096,7 +1100,7 @@ SHZ_FORCE_INLINE void* shz_memmove_sh4(void* dst, const void* src, size_t bytes)
     if((uintptr_t)dst + bytes <= (uintptr_t)src || (uintptr_t)src + bytes <= (uintptr_t)dst)
         return shz_memcpy(dst, src, bytes);
     else
-        return memmove(dst, src, bytes);
+        return shz_memmove_sh4_(dst, src, bytes);
 }
 
 SHZ_INLINE void shz_memcpy2_8_sh4(      void* SHZ_RESTRICT dst,
@@ -1469,7 +1473,7 @@ SHZ_FORCE_INLINE void* shz_memset_sh4(void*  dst,
 
 #if SHZ_MEMSET_SMALL
     if(!__builtin_constant_p(bytes) || (bytes < 96 && bytes > (dstalign < 4? 32 : 64)))
-        return shz_memset_runtime_sh4_(dst, value, bytes);
+        return (shz_memset)(dst, value, bytes);
 #endif
 
     if(!__builtin_constant_p(bytes) && dstalign < 4 && bytes < 12) {

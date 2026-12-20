@@ -89,11 +89,11 @@ To update only the benchmarks, from the root of the repo, with `KOS_ENV` set to 
 make site-benchmarks VERSION=v1.2.3
 ```
 
-That builds and runs the unit tests and the memcpy and memset benchmarks on the Dreamcast, imports the results with the compiler and flags it used, then builds and checks the site. If a build, a run or a test fails, it stops before changing any site data. Without `VERSION`, the pages show `git describe`.
+That builds and runs the unit tests and the memcpy, memset and memmove benchmarks on the Dreamcast, imports the results with the compiler and flags it used, then builds and checks the site. If a build, a run or a test fails, it stops before changing any site data. Without `VERSION`, the pages show `git describe`.
 
 It uses whatever compiler and flags `environ.sh` sets, so switch to the ones you want to publish first. Then commit `src/data/benchmarks*.json` and `public/benchmarks/`.
 
-A new chart in `test/memcpy/shz_memcpy_plot.py` or `test/memset/shz_memset_plot.py` also needs an entry in `MEMCPY_CHART_GROUPS` or `MEMSET_CHART_GROUPS` in `scripts/gen-benchmarks.mjs`; the import prints a warning for any that are missing.
+A new chart in `test/memcpy/shz_memcpy_plot.py`, `test/memset/shz_memset_plot.py` or `test/memmove/shz_memmove_plot.py` also needs an entry in `MEMCPY_CHART_GROUPS`, `MEMSET_CHART_GROUPS` or `MEMMOVE_CHART_GROUPS` in `scripts/gen-benchmarks.mjs`; the import prints a warning for any that are missing.
 
 ## Deploying
 

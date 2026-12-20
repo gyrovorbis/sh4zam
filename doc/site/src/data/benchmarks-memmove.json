@@ -1,0 +1,1095 @@
+{
+	"version": "development build after v0.11.0",
+	"toolchain": "GCC 17.0.0 20261118 (experimental)",
+	"flags": "-O3 -mlra -fipa-pta -ffast-math -ffp-contract=fast -m4-single -ml -mfsrra -mfsca",
+	"points": [
+		{
+			"kind": "above",
+			"bytes": 8,
+			"align": "a4",
+			"shz_memmove": {
+				"cached": 58,
+				"uncached": 290
+			},
+			"memmove": {
+				"cached": 54,
+				"uncached": 231
+			},
+			"memmove_fast": {
+				"cached": 43,
+				"uncached": 210
+			}
+		},
+		{
+			"kind": "above",
+			"bytes": 8,
+			"align": "off2",
+			"shz_memmove": {
+				"cached": 58,
+				"uncached": 290
+			},
+			"memmove": {
+				"cached": 66,
+				"uncached": 182
+			},
+			"memmove_fast": {
+				"cached": 55,
+				"uncached": 203
+			}
+		},
+		{
+			"kind": "above",
+			"bytes": 8,
+			"align": "odd",
+			"shz_memmove": {
+				"cached": 58,
+				"uncached": 290
+			},
+			"memmove": {
+				"cached": 66,
+				"uncached": 182
+			},
+			"memmove_fast": {
+				"cached": 55,
+				"uncached": 203
+			}
+		},
+		{
+			"kind": "apart",
+			"bytes": 8,
+			"side": "above",
+			"shz_memmove": {
+				"cached": 48,
+				"uncached": 200
+			},
+			"memmove": {
+				"cached": 62,
+				"uncached": 276
+			},
+			"memmove_fast": {
+				"cached": 43,
+				"uncached": 238
+			}
+		},
+		{
+			"kind": "below",
+			"bytes": 8,
+			"align": "a4",
+			"shz_memmove": {
+				"cached": 64,
+				"uncached": 242
+			},
+			"memmove": {
+				"cached": 59,
+				"uncached": 256
+			},
+			"memmove_fast": {
+				"cached": 65,
+				"uncached": 209
+			}
+		},
+		{
+			"kind": "below",
+			"bytes": 8,
+			"align": "off2",
+			"shz_memmove": {
+				"cached": 64,
+				"uncached": 242
+			},
+			"memmove": {
+				"cached": 76,
+				"uncached": 214
+			},
+			"memmove_fast": {
+				"cached": 65,
+				"uncached": 209
+			}
+		},
+		{
+			"kind": "below",
+			"bytes": 8,
+			"align": "odd",
+			"shz_memmove": {
+				"cached": 64,
+				"uncached": 242
+			},
+			"memmove": {
+				"cached": 76,
+				"uncached": 214
+			},
+			"memmove_fast": {
+				"cached": 65,
+				"uncached": 209
+			}
+		},
+		{
+			"kind": "apart",
+			"bytes": 8,
+			"side": "below",
+			"shz_memmove": {
+				"cached": 48,
+				"uncached": 200
+			},
+			"memmove": {
+				"cached": 59,
+				"uncached": 276
+			},
+			"memmove_fast": {
+				"cached": 65,
+				"uncached": 237
+			}
+		},
+		{
+			"kind": "above",
+			"bytes": 16,
+			"align": "a4",
+			"shz_memmove": {
+				"cached": 62,
+				"uncached": 314
+			},
+			"memmove": {
+				"cached": 62,
+				"uncached": 239
+			},
+			"memmove_fast": {
+				"cached": 47,
+				"uncached": 217
+			}
+		},
+		{
+			"kind": "above",
+			"bytes": 16,
+			"align": "off2",
+			"shz_memmove": {
+				"cached": 81,
+				"uncached": 360
+			},
+			"memmove": {
+				"cached": 98,
+				"uncached": 214
+			},
+			"memmove_fast": {
+				"cached": 78,
+				"uncached": 351.5
+			}
+		},
+		{
+			"kind": "above",
+			"bytes": 16,
+			"align": "odd",
+			"shz_memmove": {
+				"cached": 83,
+				"uncached": 296
+			},
+			"memmove": {
+				"cached": 98,
+				"uncached": 214
+			},
+			"memmove_fast": {
+				"cached": 83.5,
+				"uncached": 304.22
+			}
+		},
+		{
+			"kind": "apart",
+			"bytes": 16,
+			"side": "above",
+			"shz_memmove": {
+				"cached": 53,
+				"uncached": 214
+			},
+			"memmove": {
+				"cached": 70,
+				"uncached": 300
+			},
+			"memmove_fast": {
+				"cached": 47,
+				"uncached": 244
+			}
+		},
+		{
+			"kind": "below",
+			"bytes": 16,
+			"align": "a4",
+			"shz_memmove": {
+				"cached": 63,
+				"uncached": 253
+			},
+			"memmove": {
+				"cached": 67,
+				"uncached": 280
+			},
+			"memmove_fast": {
+				"cached": 67,
+				"uncached": 238
+			}
+		},
+		{
+			"kind": "below",
+			"bytes": 16,
+			"align": "off2",
+			"shz_memmove": {
+				"cached": 73,
+				"uncached": 310
+			},
+			"memmove": {
+				"cached": 116,
+				"uncached": 254
+			},
+			"memmove_fast": {
+				"cached": 82,
+				"uncached": 239
+			}
+		},
+		{
+			"kind": "below",
+			"bytes": 16,
+			"align": "odd",
+			"shz_memmove": {
+				"cached": 83.98,
+				"uncached": 259.99
+			},
+			"memmove": {
+				"cached": 116,
+				"uncached": 254
+			},
+			"memmove_fast": {
+				"cached": 114.49,
+				"uncached": 326.98
+			}
+		},
+		{
+			"kind": "apart",
+			"bytes": 16,
+			"side": "below",
+			"shz_memmove": {
+				"cached": 53,
+				"uncached": 214
+			},
+			"memmove": {
+				"cached": 67,
+				"uncached": 300
+			},
+			"memmove_fast": {
+				"cached": 67,
+				"uncached": 256
+			}
+		},
+		{
+			"kind": "above",
+			"bytes": 32,
+			"align": "a4",
+			"shz_memmove": {
+				"cached": 70,
+				"uncached": 344
+			},
+			"memmove": {
+				"cached": 78,
+				"uncached": 287
+			},
+			"memmove_fast": {
+				"cached": 55,
+				"uncached": 252
+			}
+		},
+		{
+			"kind": "above",
+			"bytes": 32,
+			"align": "off2",
+			"shz_memmove": {
+				"cached": 97,
+				"uncached": 396
+			},
+			"memmove": {
+				"cached": 162,
+				"uncached": 301
+			},
+			"memmove_fast": {
+				"cached": 94,
+				"uncached": 399.5
+			}
+		},
+		{
+			"kind": "above",
+			"bytes": 32,
+			"align": "odd",
+			"shz_memmove": {
+				"cached": 115,
+				"uncached": 348
+			},
+			"memmove": {
+				"cached": 162,
+				"uncached": 301
+			},
+			"memmove_fast": {
+				"cached": 111.33,
+				"uncached": 367.22
+			}
+		},
+		{
+			"kind": "apart",
+			"bytes": 32,
+			"side": "above",
+			"shz_memmove": {
+				"cached": 63,
+				"uncached": 224
+			},
+			"memmove": {
+				"cached": 83,
+				"uncached": 322
+			},
+			"memmove_fast": {
+				"cached": 55,
+				"uncached": 252
+			}
+		},
+		{
+			"kind": "below",
+			"bytes": 32,
+			"align": "a4",
+			"shz_memmove": {
+				"cached": 73,
+				"uncached": 283.67
+			},
+			"memmove": {
+				"cached": 80,
+				"uncached": 342.67
+			},
+			"memmove_fast": {
+				"cached": 83,
+				"uncached": 284
+			}
+		},
+		{
+			"kind": "below",
+			"bytes": 32,
+			"align": "off2",
+			"shz_memmove": {
+				"cached": 91,
+				"uncached": 364
+			},
+			"memmove": {
+				"cached": 196,
+				"uncached": 354
+			},
+			"memmove_fast": {
+				"cached": 114,
+				"uncached": 292
+			}
+		},
+		{
+			"kind": "below",
+			"bytes": 32,
+			"align": "odd",
+			"shz_memmove": {
+				"cached": 107.32,
+				"uncached": 307.83
+			},
+			"memmove": {
+				"cached": 196,
+				"uncached": 355
+			},
+			"memmove_fast": {
+				"cached": 148.31,
+				"uncached": 393.64
+			}
+		},
+		{
+			"kind": "apart",
+			"bytes": 32,
+			"side": "below",
+			"shz_memmove": {
+				"cached": 63,
+				"uncached": 224
+			},
+			"memmove": {
+				"cached": 80,
+				"uncached": 322
+			},
+			"memmove_fast": {
+				"cached": 83,
+				"uncached": 272
+			}
+		},
+		{
+			"kind": "above",
+			"bytes": 64,
+			"align": "a4",
+			"shz_memmove": {
+				"cached": 86,
+				"uncached": 380
+			},
+			"memmove": {
+				"cached": 110,
+				"uncached": 339
+			},
+			"memmove_fast": {
+				"cached": 111.63,
+				"uncached": 491.8
+			}
+		},
+		{
+			"kind": "above",
+			"bytes": 64,
+			"align": "off2",
+			"shz_memmove": {
+				"cached": 129,
+				"uncached": 466
+			},
+			"memmove": {
+				"cached": 290,
+				"uncached": 449
+			},
+			"memmove_fast": {
+				"cached": 126,
+				"uncached": 473.5
+			}
+		},
+		{
+			"kind": "above",
+			"bytes": 64,
+			"align": "odd",
+			"shz_memmove": {
+				"cached": 179,
+				"uncached": 430
+			},
+			"memmove": {
+				"cached": 290,
+				"uncached": 449
+			},
+			"memmove_fast": {
+				"cached": 167.33,
+				"uncached": 450.27
+			}
+		},
+		{
+			"kind": "apart",
+			"bytes": 64,
+			"side": "above",
+			"shz_memmove": {
+				"cached": 83,
+				"uncached": 296
+			},
+			"memmove": {
+				"cached": 109,
+				"uncached": 418
+			},
+			"memmove_fast": {
+				"cached": 83,
+				"uncached": 404
+			}
+		},
+		{
+			"kind": "below",
+			"bytes": 64,
+			"align": "a4",
+			"shz_memmove": {
+				"cached": 93,
+				"uncached": 324.5
+			},
+			"memmove": {
+				"cached": 106,
+				"uncached": 386.48
+			},
+			"memmove_fast": {
+				"cached": 115,
+				"uncached": 332.96
+			}
+		},
+		{
+			"kind": "below",
+			"bytes": 64,
+			"align": "off2",
+			"shz_memmove": {
+				"cached": 127,
+				"uncached": 420
+			},
+			"memmove": {
+				"cached": 356,
+				"uncached": 534
+			},
+			"memmove_fast": {
+				"cached": 178,
+				"uncached": 376
+			}
+		},
+		{
+			"kind": "below",
+			"bytes": 64,
+			"align": "odd",
+			"shz_memmove": {
+				"cached": 155.32,
+				"uncached": 379.29
+			},
+			"memmove": {
+				"cached": 356,
+				"uncached": 535
+			},
+			"memmove_fast": {
+				"cached": 214.96,
+				"uncached": 477.8
+			}
+		},
+		{
+			"kind": "apart",
+			"bytes": 64,
+			"side": "below",
+			"shz_memmove": {
+				"cached": 83,
+				"uncached": 296
+			},
+			"memmove": {
+				"cached": 106,
+				"uncached": 418
+			},
+			"memmove_fast": {
+				"cached": 115,
+				"uncached": 362
+			}
+		},
+		{
+			"kind": "above",
+			"bytes": 128,
+			"align": "a4",
+			"shz_memmove": {
+				"cached": 118,
+				"uncached": 456.32
+			},
+			"memmove": {
+				"cached": 174,
+				"uncached": 446.54
+			},
+			"memmove_fast": {
+				"cached": 131.94,
+				"uncached": 551.31
+			}
+		},
+		{
+			"kind": "above",
+			"bytes": 128,
+			"align": "off2",
+			"shz_memmove": {
+				"cached": 193,
+				"uncached": 566
+			},
+			"memmove": {
+				"cached": 546,
+				"uncached": 745
+			},
+			"memmove_fast": {
+				"cached": 174,
+				"uncached": 595.5
+			}
+		},
+		{
+			"kind": "above",
+			"bytes": 128,
+			"align": "odd",
+			"shz_memmove": {
+				"cached": 307,
+				"uncached": 590
+			},
+			"memmove": {
+				"cached": 546,
+				"uncached": 745
+			},
+			"memmove_fast": {
+				"cached": 279.33,
+				"uncached": 598.33
+			}
+		},
+		{
+			"kind": "apart",
+			"bytes": 128,
+			"side": "above",
+			"shz_memmove": {
+				"cached": 114,
+				"uncached": 485
+			},
+			"memmove": {
+				"cached": 161,
+				"uncached": 590
+			},
+			"memmove_fast": {
+				"cached": 107,
+				"uncached": 472
+			}
+		},
+		{
+			"kind": "below",
+			"bytes": 128,
+			"align": "a4",
+			"shz_memmove": {
+				"cached": 133,
+				"uncached": 409.7
+			},
+			"memmove": {
+				"cached": 158,
+				"uncached": 481.16
+			},
+			"memmove_fast": {
+				"cached": 179,
+				"uncached": 438.76
+			}
+		},
+		{
+			"kind": "below",
+			"bytes": 128,
+			"align": "off2",
+			"shz_memmove": {
+				"cached": 199,
+				"uncached": 532
+			},
+			"memmove": {
+				"cached": 676,
+				"uncached": 895.5
+			},
+			"memmove_fast": {
+				"cached": 306,
+				"uncached": 544
+			}
+		},
+		{
+			"kind": "below",
+			"bytes": 128,
+			"align": "odd",
+			"shz_memmove": {
+				"cached": 251.33,
+				"uncached": 515.3
+			},
+			"memmove": {
+				"cached": 676,
+				"uncached": 895.83
+			},
+			"memmove_fast": {
+				"cached": 348.24,
+				"uncached": 641.97
+			}
+		},
+		{
+			"kind": "apart",
+			"bytes": 128,
+			"side": "below",
+			"shz_memmove": {
+				"cached": 114,
+				"uncached": 485
+			},
+			"memmove": {
+				"cached": 158,
+				"uncached": 590
+			},
+			"memmove_fast": {
+				"cached": 179,
+				"uncached": 542
+			}
+		},
+		{
+			"kind": "above",
+			"bytes": 256,
+			"align": "a4",
+			"shz_memmove": {
+				"cached": 199,
+				"uncached": 759.78
+			},
+			"memmove": {
+				"cached": 302,
+				"uncached": 662.79
+			},
+			"memmove_fast": {
+				"cached": 183.87,
+				"uncached": 760.22
+			}
+		},
+		{
+			"kind": "above",
+			"bytes": 256,
+			"align": "off2",
+			"shz_memmove": {
+				"cached": 303,
+				"uncached": 1102.5
+			},
+			"memmove": {
+				"cached": 1058,
+				"uncached": 1337
+			},
+			"memmove_fast": {
+				"cached": 244,
+				"uncached": 739.5
+			}
+		},
+		{
+			"kind": "above",
+			"bytes": 256,
+			"align": "odd",
+			"shz_memmove": {
+				"cached": 470.99,
+				"uncached": 1167
+			},
+			"memmove": {
+				"cached": 1058,
+				"uncached": 1337
+			},
+			"memmove_fast": {
+				"cached": 503.33,
+				"uncached": 895.05
+			}
+		},
+		{
+			"kind": "apart",
+			"bytes": 256,
+			"side": "above",
+			"shz_memmove": {
+				"cached": 158,
+				"uncached": 605
+			},
+			"memmove": {
+				"cached": 265,
+				"uncached": 936.5
+			},
+			"memmove_fast": {
+				"cached": 162,
+				"uncached": 778
+			}
+		},
+		{
+			"kind": "below",
+			"bytes": 256,
+			"align": "a4",
+			"shz_memmove": {
+				"cached": 170.99,
+				"uncached": 614.41
+			},
+			"memmove": {
+				"cached": 262,
+				"uncached": 673.38
+			},
+			"memmove_fast": {
+				"cached": 307,
+				"uncached": 653.78
+			}
+		},
+		{
+			"kind": "below",
+			"bytes": 256,
+			"align": "off2",
+			"shz_memmove": {
+				"cached": 232,
+				"uncached": 706
+			},
+			"memmove": {
+				"cached": 1316,
+				"uncached": 1614
+			},
+			"memmove_fast": {
+				"cached": 562,
+				"uncached": 882
+			}
+		},
+		{
+			"kind": "below",
+			"bytes": 256,
+			"align": "odd",
+			"shz_memmove": {
+				"cached": 355,
+				"uncached": 909
+			},
+			"memmove": {
+				"cached": 1316,
+				"uncached": 1615
+			},
+			"memmove_fast": {
+				"cached": 607.25,
+				"uncached": 970.65
+			}
+		},
+		{
+			"kind": "apart",
+			"bytes": 256,
+			"side": "below",
+			"shz_memmove": {
+				"cached": 158,
+				"uncached": 605
+			},
+			"memmove": {
+				"cached": 262,
+				"uncached": 934
+			},
+			"memmove_fast": {
+				"cached": 307,
+				"uncached": 903
+			}
+		},
+		{
+			"kind": "above",
+			"bytes": 1024,
+			"align": "a4",
+			"shz_memmove": {
+				"cached": 534.12,
+				"uncached": 1447
+			},
+			"memmove": {
+				"cached": 1070,
+				"uncached": 1916.07
+			},
+			"memmove_fast": {
+				"cached": 506.37,
+				"uncached": 1420.95
+			}
+		},
+		{
+			"kind": "above",
+			"bytes": 1024,
+			"align": "off2",
+			"shz_memmove": {
+				"cached": 771.5,
+				"uncached": 1876.5
+			},
+			"memmove": {
+				"cached": 4130,
+				"uncached": 4899.5
+			},
+			"memmove_fast": {
+				"cached": 667,
+				"uncached": 1603.5
+			}
+		},
+		{
+			"kind": "above",
+			"bytes": 1024,
+			"align": "odd",
+			"shz_memmove": {
+				"cached": 1438.16,
+				"uncached": 2553.08
+			},
+			"memmove": {
+				"cached": 4130,
+				"uncached": 4900.33
+			},
+			"memmove_fast": {
+				"cached": 1865.33,
+				"uncached": 2676.29
+			}
+		},
+		{
+			"kind": "apart",
+			"bytes": 1024,
+			"side": "above",
+			"shz_memmove": {
+				"cached": 444,
+				"uncached": 1325
+			},
+			"memmove": {
+				"cached": 889,
+				"uncached": 2997
+			},
+			"memmove_fast": {
+				"cached": 456,
+				"uncached": 1390
+			}
+		},
+		{
+			"kind": "below",
+			"bytes": 1024,
+			"align": "a4",
+			"shz_memmove": {
+				"cached": 478.65,
+				"uncached": 1327.6
+			},
+			"memmove": {
+				"cached": 886,
+				"uncached": 1778.47
+			},
+			"memmove_fast": {
+				"cached": 1094.5,
+				"uncached": 1906.5
+			}
+		},
+		{
+			"kind": "below",
+			"bytes": 1024,
+			"align": "off2",
+			"shz_memmove": {
+				"cached": 678,
+				"uncached": 1474
+			},
+			"memmove": {
+				"cached": 5156,
+				"uncached": 5946
+			},
+			"memmove_fast": {
+				"cached": 2117.5,
+				"uncached": 2902
+			}
+		},
+		{
+			"kind": "below",
+			"bytes": 1024,
+			"align": "odd",
+			"shz_memmove": {
+				"cached": 1166.5,
+				"uncached": 2176.57
+			},
+			"memmove": {
+				"cached": 5156,
+				"uncached": 5947
+			},
+			"memmove_fast": {
+				"cached": 2165.47,
+				"uncached": 2943.99
+			}
+		},
+		{
+			"kind": "apart",
+			"bytes": 1024,
+			"side": "below",
+			"shz_memmove": {
+				"cached": 424,
+				"uncached": 1325
+			},
+			"memmove": {
+				"cached": 886,
+				"uncached": 3001.5
+			},
+			"memmove_fast": {
+				"cached": 1094.5,
+				"uncached": 3063.5
+			}
+		},
+		{
+			"kind": "above",
+			"bytes": 4096,
+			"align": "a4",
+			"shz_memmove": {
+				"cached": 1720.48,
+				"uncached": 4199.86
+			},
+			"memmove": {
+				"cached": 4142,
+				"uncached": 6934.22
+			},
+			"memmove_fast": {
+				"cached": 1732.77,
+				"uncached": 3910.38
+			}
+		},
+		{
+			"kind": "above",
+			"bytes": 4096,
+			"align": "off2",
+			"shz_memmove": {
+				"cached": 2530,
+				"uncached": 4971.5
+			},
+			"memmove": {
+				"cached": 16418,
+				"uncached": 19156.5
+			},
+			"memmove_fast": {
+				"cached": 2319,
+				"uncached": 5087.5
+			}
+		},
+		{
+			"kind": "above",
+			"bytes": 4096,
+			"align": "odd",
+			"shz_memmove": {
+				"cached": 5111,
+				"uncached": 8084.06
+			},
+			"memmove": {
+				"cached": 16418,
+				"uncached": 19156.83
+			},
+			"memmove_fast": {
+				"cached": 7260.83,
+				"uncached": 9808.65
+			}
+		},
+		{
+			"kind": "apart",
+			"bytes": 4096,
+			"side": "above",
+			"shz_memmove": {
+				"cached": 1600,
+				"uncached": 3754
+			},
+			"memmove": {
+				"cached": 3385,
+				"uncached": 11254.5
+			},
+			"memmove_fast": {
+				"cached": 1577,
+				"uncached": 3880.5
+			}
+		},
+		{
+			"kind": "below",
+			"bytes": 4096,
+			"align": "a4",
+			"shz_memmove": {
+				"cached": 1691.26,
+				"uncached": 4197.64
+			},
+			"memmove": {
+				"cached": 3382,
+				"uncached": 6226.13
+			},
+			"memmove_fast": {
+				"cached": 4188.5,
+				"uncached": 6923.56
+			}
+		},
+		{
+			"kind": "below",
+			"bytes": 4096,
+			"align": "off2",
+			"shz_memmove": {
+				"cached": 2454,
+				"uncached": 4573.5
+			},
+			"memmove": {
+				"cached": 20516,
+				"uncached": 23273.5
+			},
+			"memmove_fast": {
+				"cached": 8285.5,
+				"uncached": 11001.5
+			}
+		},
+		{
+			"kind": "below",
+			"bytes": 4096,
+			"align": "odd",
+			"shz_memmove": {
+				"cached": 4391.17,
+				"uncached": 7257.81
+			},
+			"memmove": {
+				"cached": 20516,
+				"uncached": 23275
+			},
+			"memmove_fast": {
+				"cached": 8316.33,
+				"uncached": 10854.16
+			}
+		},
+		{
+			"kind": "apart",
+			"bytes": 4096,
+			"side": "below",
+			"shz_memmove": {
+				"cached": 1576,
+				"uncached": 3770
+			},
+			"memmove": {
+				"cached": 3382,
+				"uncached": 11252
+			},
+			"memmove_fast": {
+				"cached": 4194,
+				"uncached": 11712.5
+			}
+		}
+	]
+}
