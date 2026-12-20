@@ -2528,10 +2528,8 @@ GBL_TEST_CASE(load_apply_unaligned_4x4)
     GBL_TEST_VERIFY(
         (benchmark_cmp<void>)(
             "shz::xmtrx::load_apply(unaligned)", [](const float* a, const float* b) { shz::xmtrx::load_apply(a, b); },
-            "glm_mat4_mul",                      [&](const float* a, const float* b) {
-                                                     glm_mat4_mul(*reinterpret_cast<mat4*>(const_cast<float*>(a)),
-                                                                  *reinterpret_cast<mat4*>(const_cast<float*>(b)),
-                                                                  res.glm);
+            "glm_mat4_mul",                      [&](const float*, const float*) {
+                                                     glm_mat4_mul(mat1.glm, mat2.glm, res.glm);
                                                  },
             static_cast<const float*>(matrix1), static_cast<const float*>(matrix2)
         )

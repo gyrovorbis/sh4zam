@@ -967,6 +967,30 @@ SHZ_FORCE_INLINE void* shz_memcpy_sh4(      void* SHZ_RESTRICT dst,
         }
 
         if(align >= 4) {
+#ifdef __OPTIMIZE_SIZE__
+            if(bytes <= 64 && bytes != 2 && bytes != 4) {
+                const shz_alias_uint32_t* SHZ_RESTRICT s4 = (const shz_alias_uint32_t* SHZ_RESTRICT)src;
+                      shz_alias_uint32_t* SHZ_RESTRICT d4 = (      shz_alias_uint32_t* SHZ_RESTRICT)dst;
+
+                copied = bytes & ~0x3;
+
+                for(size_t i = 0; i < (bytes >> 2); ++i) {
+                    uint32_t tmp = s4[i];
+                    asm("" : "+r"(tmp));
+                    d4[i] = tmp;
+                }
+
+                if(bytes & 0x2) {
+                    *(shz_alias_uint16_t*)(d + copied) = *(const shz_alias_uint16_t*)(s + copied);
+                    copied += 2;
+                }
+
+                if(bytes & 0x1)
+                    d[copied] = s[copied];
+
+                return dst;
+            }
+#endif
             if(bytes <= 64)
                 return __builtin_memcpy(__builtin_assume_aligned(dst, 4),
                                         __builtin_assume_aligned(src, 4),
@@ -1086,7 +1110,9 @@ SHZ_FORCE_INLINE void* shz_memcpy_sh4(      void* SHZ_RESTRICT dst,
 #endif
     }
 
+#if !SHZ_MEMCPY_SMALL
 large:
+#endif
     if(!__builtin_constant_p(bytes))
         return shz_memcpy_large_sh4_(dst, src, bytes);
 

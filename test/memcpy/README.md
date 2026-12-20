@@ -83,7 +83,7 @@ To publish new results on the website for a release, run `make site-benchmarks` 
 
 ## Optimizing for size
 
-`shz_memcpy()` expands inline at every call site. For code that is built with `-Os`, or that isn't performance-critical, define `SHZ_MEMCPY_SMALL` to 1 before including SH4ZAM:
+`shz_memcpy()` expands inline at every call site. `SHZ_MEMCPY_SMALL` makes that code smaller. It is on by default for code that is built with `-Os` or `-Oz`. For other code that isn't performance-critical, define it to 1 before including SH4ZAM:
 
 ```c
 #define SHZ_MEMCPY_SMALL 1
@@ -93,7 +93,7 @@ To publish new results on the website for a release, run `make site-benchmarks` 
 Or set it for individual files in the build system:
 
 ```cmake
-set_source_files_properties(menu.c PROPERTIES COMPILE_OPTIONS "-Os;-DSHZ_MEMCPY_SMALL=1")
+set_source_files_properties(menu.c PROPERTIES COMPILE_OPTIONS "-DSHZ_MEMCPY_SMALL=1")
 ```
 
 | Copy | Effect |
@@ -102,7 +102,7 @@ set_source_files_properties(menu.c PROPERTIES COMPILE_OPTIONS "-Os;-DSHZ_MEMCPY_
 | Misaligned, runtime size, 1 to 32 bytes | Roughly 30-50% slower |
 | Aligned, or compile-time size | No change |
 
-- `-Os` does not turn it on by itself.
+- To keep the faster code in an `-Os` build, define it to 0.
 - Give it a value. A bare `#define SHZ_MEMCPY_SMALL` does not compile.
 - It only affects the files it is defined in, so leave it off for hot code.
 

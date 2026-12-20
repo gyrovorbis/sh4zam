@@ -41,7 +41,7 @@ To publish new results on the website for a release, run `make site-benchmarks` 
 
 ## Optimizing for size
 
-`shz_memset()` expands inline at every call site. For code that is built with `-Os`, or that isn't performance-critical, define `SHZ_MEMSET_SMALL` to 1 before including SH4ZAM:
+`shz_memset()` expands inline at every call site. `SHZ_MEMSET_SMALL` makes that code smaller. It is on by default for code that is built with `-Os` or `-Oz`. For other code that isn't performance-critical, define it to 1 before including SH4ZAM:
 
 ```c
 #define SHZ_MEMSET_SMALL 1
@@ -66,7 +66,7 @@ Cycles with the destination in cache, for a runtime size:
 | 64 | 63 | 70 | 52 | 70 |
 | 256 | 117 | 120 | | |
 
-- `-Os` does not turn it on by itself.
+- To keep the faster code in an `-Os` build, define it to 0.
 - Give it a value. A bare `#define SHZ_MEMSET_SMALL` does not compile.
 - It only affects the files it is defined in, so leave it off for hot code.
 - It is separate from `SHZ_MEMCPY_SMALL`, which only affects `shz_memcpy()`.

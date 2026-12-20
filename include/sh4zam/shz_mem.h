@@ -53,8 +53,9 @@
 /*! \def    SHZ_MEMCPY_SMALL
     \brief  Optimizes shz_memcpy() for size, rather than performance.
 
-    Defaults to 0. Define it to 1 to move the SH4 back-end's inline handling
-    of misaligned, runtime-sized copies of 32 bytes or less out of line, into
+    Defaults to 1 when compiling for size (`-Os` or `-Oz`) and to 0 otherwise.
+    When it is 1, the SH4 back-end moves its inline handling of misaligned,
+    runtime-sized copies of 32 bytes or less out of line, into
     the same routine that already handles larger misaligned copies.
 
     This removes about 24 instructions from every runtime-sized shz_memcpy()
@@ -68,14 +69,19 @@
     \sa shz_memcpy()
 */
 #ifndef SHZ_MEMCPY_SMALL
-#   define SHZ_MEMCPY_SMALL 0
+#   ifndef __OPTIMIZE_SIZE__
+#       define SHZ_MEMCPY_SMALL 0
+#   else
+#       define SHZ_MEMCPY_SMALL 1
+#   endif
 #endif
 
 /*! \def    SHZ_MEMSET_SMALL
     \brief  Optimizes shz_memset() for size, rather than performance.
 
-    Defaults to 0. Define it to 1 to replace the SH4 back-end's inline handling
-    of runtime-sized fills with a call to a single shared routine. The same goes
+    Defaults to 1 when compiling for size (`-Os` or `-Oz`) and to 0 otherwise.
+    When it is 1, the SH4 back-end replaces its inline handling of
+    runtime-sized fills with a call to a single shared routine. The same goes
     for constant-sized fills of 65 to 95 bytes, or of 33 to 95 bytes when the
     pointer type isn't proven 4-byte aligned. Other constant-sized fills are
     unaffected.
@@ -92,7 +98,11 @@
     \sa shz_memset()
 */
 #ifndef SHZ_MEMSET_SMALL
-#   define SHZ_MEMSET_SMALL 0
+#   ifndef __OPTIMIZE_SIZE__
+#       define SHZ_MEMSET_SMALL 0
+#   else
+#       define SHZ_MEMSET_SMALL 1
+#   endif
 #endif
 
  //! Used to prepopulate the cache line mapping to the given address, before it is used.
