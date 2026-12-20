@@ -276,6 +276,20 @@ GBL_TEST_CASE(memmove)
         return ok;
     };
 
+    auto typed = [&]<size_t... Ns>(std::index_sequence<Ns...>) {
+        bool ok = true;
+
+        for(int shift : { -1100, -16, -12, -8, -4, 0, 4, 8, 12, 16, 1100 })
+            for(size_t offset : { 0u, 4u, 8u })
+                ((ok &= verify("typed", offset, shift, Ns,
+                               [](void* d, const void* s) {
+                                   return static_cast<void*>(shz::memmove(static_cast<uint32_t*>(d),
+                                                                          static_cast<const uint32_t*>(s), Ns));
+                               })), ...);
+
+        return ok;
+    };
+
     auto bench = [&]<size_t Bytes, int Shift>(const char* name) {
         return (benchmark_cmp<void*>)(
             name, shz_memmove_,
@@ -297,6 +311,7 @@ GBL_TEST_CASE(memmove)
                             { 0, 1, 2 }, { -1100, -37, -4, -2, -1, 0, 1, 2, 4, 37, 1100 },
                             { 0, 3, 16, 95, 255, 256, 1024, 1280 }));
     GBL_TEST_VERIFY(constant(std::index_sequence<0, 1, 3, 4, 8, 15, 16, 32, 33, 64, 96, 128, 256, 1024, 1280>{}));
+    GBL_TEST_VERIFY(typed(std::index_sequence<4, 8, 12, 16, 20>{}));
 
     bench.template operator()<  64,    8>("shz::memmove backward     64");
     bench.template operator()<  64,   -8>("shz::memmove forward      64");

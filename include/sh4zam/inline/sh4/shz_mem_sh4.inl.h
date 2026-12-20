@@ -1126,6 +1126,25 @@ SHZ_FORCE_INLINE void* shz_memmove_sh4(      void* dst,
                                            size_t  bytes,
                                            size_t  dstalign,
                                            size_t  srcalign) SHZ_NOEXCEPT {
+    if(__builtin_constant_p(bytes) && __builtin_constant_p(dstalign) && __builtin_constant_p(srcalign) &&
+       dstalign >= 4 && srcalign >= 4 && bytes && bytes <= 16 && !(bytes & 0x3)) {
+        const shz_alias_uint32_t* s4 = (const shz_alias_uint32_t*)__builtin_assume_aligned(src, 4);
+              shz_alias_uint32_t* d4 = (      shz_alias_uint32_t*)__builtin_assume_aligned(dst, 4);
+        uint32_t t0, t1, t2, t3;
+
+        t0 = s4[0];
+        if(bytes > 4)  t1 = s4[1];
+        if(bytes > 8)  t2 = s4[2];
+        if(bytes > 12) t3 = s4[3];
+
+        d4[0] = t0;
+        if(bytes > 4)  d4[1] = t1;
+        if(bytes > 8)  d4[2] = t2;
+        if(bytes > 12) d4[3] = t3;
+
+        return dst;
+    }
+
     if(SHZ_MEMMOVE_SMALL || !__builtin_constant_p(bytes))
         return shz_memmove_sh4_(dst, src, bytes);
 
