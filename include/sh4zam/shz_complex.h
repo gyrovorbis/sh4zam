@@ -256,9 +256,17 @@ SHZ_INLINE shz_complex_t shz_cacothf(shz_complex_t c) SHZ_NOEXCEPT;
     Cooley-Tukey FFT algorithm, using an XMTRX-accelerated 2 point
     butterfly DIF.
 
+    \attention
+    For best performance, use the OCRAM split cache mode on the SH4
+    CPU, and store \p s there as 1024 samples, to avoid cache misses
+    during the FFT.
+
     \warning \p size must be a power-of-two!
     \warning \p s must be aligned to 8-byte boundaries!
     \warning This routine clobbers `XMTRX`!
+
+    \param  s       The 8-byte aligned array of complex samples.
+    \param  size    The number of 8-byte samples (power of 2).
 */
 SHZ_INLINE void shz_fft(shz_complex_t* s, size_t size) SHZ_NOEXCEPT;
 

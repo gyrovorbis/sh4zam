@@ -1213,8 +1213,8 @@ void cooley_tukey_fft(shz_complex_t* spectrum, size_t size) {
 }
 
 GBL_TEST_CASE(fft)
-    constexpr float FFT_ERROR_MAX = 1.0f;
-    alignas(8) shz::complex samples[2][1024];
+    constexpr float FFT_ERROR_MAX = 1e-3f;
+    alignas(8) static shz::complex samples[2][2048];
 
     // Use a small, self-contained PRNG with a fixed seed instead of the
     // shared gblRandUniform() stream: gblSeedRand() doesn't actually
@@ -1232,6 +1232,21 @@ GBL_TEST_CASE(fft)
         rngState ^= rngState << 5;
         return (rngState >> 8) * (1.0f / 16777216.0f); // -> [0, 1)
     };
+
+    for(size_t n = 1; n <= 2048; n <<= 1) {
+        for(unsigned s = 0; s < n; ++s) {
+            samples[0][s].real = samples[1][s].real = nextRand();
+            samples[0][s].imag = samples[1][s].imag = nextRand() - 0.5f;
+        }
+
+        shz::fft(samples[0], n);
+        cooley_tukey_fft(samples[1], n);
+
+        for(unsigned s = 0; s < n; ++s) {
+            GBL_TEST_ERRORF(samples[1][s].real, samples[0][s].real, FFT_ERROR_MAX, GBL_TEST_ERROR_FUZZY);
+            GBL_TEST_ERRORF(samples[1][s].imag, samples[0][s].imag, FFT_ERROR_MAX, GBL_TEST_ERROR_FUZZY);
+        }
+    }
 
     for(unsigned s = 0; s < 1024; ++s) {
         samples[0][s].real = samples[1][s].real = nextRand();
