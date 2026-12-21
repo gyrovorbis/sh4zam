@@ -19,7 +19,7 @@
 #include "sh4zam/shz_complex.h"
 #include <assert.h>
 
-void shz_fft_sw(shz_complex_t* spectrum, size_t size) {
+static void shz_fft_run_sw(shz_complex_t* spectrum, size_t size, bool inverse) {
     // Buffer must be nonzero power-of-two size.
     assert(size && !(size & (size - 1)));
 
@@ -42,7 +42,7 @@ void shz_fft_sw(shz_complex_t* spectrum, size_t size) {
     }
 
     for (size_t len = 2; len <= size; len <<= 1) {
-        float angle_rad = -2.0f * SHZ_F_PI / len;
+        float angle_rad = (inverse? 2.0f : -2.0f) * SHZ_F_PI / len;
         shz_sincos_t sincos = shz_sincosf(angle_rad);
         shz_complex_t twiddle_unit = { { { sincos.cos, sincos.sin } } };
 
@@ -67,4 +67,19 @@ void shz_fft_sw(shz_complex_t* spectrum, size_t size) {
             }
         }
     }
+
+    if(inverse) {
+        const float scale = 1.0f / (float)size;
+
+        for(size_t i = 0; i < size; ++i)
+            spectrum[i] = shz_cscalef(spectrum[i], scale);
+    }
+}
+
+void shz_fft_sw(shz_complex_t* spectrum, size_t size) {
+    shz_fft_run_sw(spectrum, size, false);
+}
+
+void shz_ifft_sw(shz_complex_t* spectrum, size_t size) {
+    shz_fft_run_sw(spectrum, size, true);
 }

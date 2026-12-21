@@ -297,8 +297,10 @@ SHZ_INLINE shz_complex_t shz_cacothf(shz_complex_t c) SHZ_NOEXCEPT {
 
 #if SHZ_BACKEND == SHZ_SH4
 void shz_fft_dc(shz_complex_t* s, size_t bytes) SHZ_NOEXCEPT;
+void shz_ifft_dc(shz_complex_t* s, size_t bytes) SHZ_NOEXCEPT;
 #else
 void shz_fft_sw(shz_complex_t* s, size_t bytes) SHZ_NOEXCEPT;
+void shz_ifft_sw(shz_complex_t* s, size_t bytes) SHZ_NOEXCEPT;
 #endif
 
 SHZ_FORCE_INLINE void shz_fft(shz_complex_t* s, size_t bytes) SHZ_NOEXCEPT {
@@ -306,5 +308,13 @@ SHZ_FORCE_INLINE void shz_fft(shz_complex_t* s, size_t bytes) SHZ_NOEXCEPT {
     shz_fft_dc(s, bytes);
 #else
     shz_fft_sw(s, bytes);
+#endif
+}
+
+SHZ_FORCE_INLINE void shz_ifft(shz_complex_t* s, size_t bytes) SHZ_NOEXCEPT {
+#if SHZ_BACKEND == SHZ_SH4
+    shz_ifft_dc(s, bytes);
+#else
+    shz_ifft_sw(s, bytes);
 #endif
 }

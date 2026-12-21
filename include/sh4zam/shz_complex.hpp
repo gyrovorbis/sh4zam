@@ -461,6 +461,11 @@ namespace shz {
         return shz_fft(s, size);
     }
 
+    //! C++ wrapper around shz_ifft(), which computes the inverse FFT of the given buffer. \sa shz_ifft()
+    SHZ_FORCE_INLINE void ifft(shz_complex_t* s, size_t size) noexcept {
+        return shz_ifft(s, size);
+    }
+
     //! @}
 }
 

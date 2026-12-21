@@ -1270,6 +1270,69 @@ GBL_TEST_CASE(fft)
     );
 GBL_TEST_CASE_END
 
+GBL_TEST_CASE(ifft)
+    constexpr float IFFT_ERROR_MAX = 1e-3f;
+    alignas(8) static shz::complex samples[3][2048];
+
+    uint32_t rngState = 0x2545F491u;
+    auto nextRand = [&rngState]() -> float {
+        rngState ^= rngState << 13;
+        rngState ^= rngState >> 17;
+        rngState ^= rngState << 5;
+        return (rngState >> 8) * (1.0f / 16777216.0f);
+    };
+
+    auto reference_ifft = [](shz_complex_t* x, size_t n) {
+        for(size_t i = 0; i < n; ++i)
+            x[i].imag = -x[i].imag;
+
+        cooley_tukey_fft(x, n);
+
+        const float k = 1.0f / n;
+        for(size_t i = 0; i < n; ++i) {
+            x[i].real *=  k;
+            x[i].imag *= -k;
+        }
+    };
+
+    for(size_t n = 1; n <= 2048; n <<= 1) {
+        const uint32_t seed = rngState;
+
+        for(unsigned s = 0; s < n; ++s) {
+            samples[0][s].real = samples[1][s].real = samples[2][s].real = nextRand();
+            samples[0][s].imag = samples[1][s].imag = samples[2][s].imag = nextRand() - 0.5f;
+        }
+
+        shz::ifft(samples[0], n);
+        reference_ifft(samples[1], n);
+
+        for(unsigned s = 0; s < n; ++s) {
+            GBL_TEST_ERRORF(samples[1][s].real, samples[0][s].real, IFFT_ERROR_MAX, GBL_TEST_ERROR_FUZZY);
+            GBL_TEST_ERRORF(samples[1][s].imag, samples[0][s].imag, IFFT_ERROR_MAX, GBL_TEST_ERROR_FUZZY);
+        }
+
+        shz::fft(samples[2], n);
+        shz::ifft(samples[2], n);
+
+        rngState = seed;
+        for(unsigned s = 0; s < n; ++s) {
+            const float real = nextRand();
+            const float imag = nextRand() - 0.5f;
+
+            GBL_TEST_ERRORF(real, samples[2][s].real, IFFT_ERROR_MAX, GBL_TEST_ERROR_FUZZY);
+            GBL_TEST_ERRORF(imag, samples[2][s].imag, IFFT_ERROR_MAX, GBL_TEST_ERROR_FUZZY);
+        }
+    }
+
+    GBL_TEST_VERIFY(
+        (benchmark_cmp<std::nullptr_t>(
+            "shz::ifft",      bench_fn(shz::ifft),
+            "reference_ifft", bench_fn(reference_ifft),
+            samples[0], 1024
+        ))
+    );
+GBL_TEST_CASE_END
+
 GBL_TEST_CASE(op_subscript)
     {
         shz::complex c(0.0f, 0.0f);
@@ -1368,4 +1431,5 @@ GBL_TEST_REGISTER(ctor_default,
                   cacschf,
                   casechf,
                   cacothf,
-                  fft)
+                  fft,
+                  ifft)

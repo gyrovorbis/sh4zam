@@ -30,7 +30,8 @@
 
     The complex number API serves as a replacement for C and C++'s <complex.h>,
     offering fast, accelerated approximations for each routine. The API also
-    features shz_fft(), an SH4 optimized fast-fourier transform.
+    features shz_fft() and shz_ifft(), an SH4 optimized fast-fourier transform
+    and its inverse.
 */
 
 /*! \name  Preprocessor
@@ -267,8 +268,38 @@ SHZ_INLINE shz_complex_t shz_cacothf(shz_complex_t c) SHZ_NOEXCEPT;
 
     \param  s       The 8-byte aligned array of complex samples.
     \param  size    The number of 8-byte samples (power of 2).
+
+    \sa shz_ifft()
 */
 SHZ_INLINE void shz_fft(shz_complex_t* s, size_t size) SHZ_NOEXCEPT;
+
+/*! Inverse Fast Fourier Transform
+
+    Applies an inverse fast fourier transform to convert the complex
+    array of samples, \p s, of the given \p size, from the frequency
+    back to the time domain. The conversion is done in-place, and the
+    result is scaled by 1 / \p size, so shz_ifft() undoes shz_fft().
+
+    \note
+    This shares shz_fft()'s implementation, running its twiddle factors
+    in the opposite direction. The 1 / \p size scale is applied by the
+    last stage's butterflies, at no extra cost.
+
+    \attention
+    For best performance, use the OCRAM split cache mode on the SH4
+    CPU, and store \p s there as 1024 samples, to avoid cache misses
+    during the FFT.
+
+    \warning \p size must be a power-of-two!
+    \warning \p s must be aligned to 8-byte boundaries!
+    \warning This routine clobbers `XMTRX`!
+
+    \param  s       The 8-byte aligned array of complex samples.
+    \param  size    The number of 8-byte samples (power of 2).
+
+    \sa shz_fft()
+*/
+SHZ_INLINE void shz_ifft(shz_complex_t* s, size_t size) SHZ_NOEXCEPT;
 
 //! @}
 

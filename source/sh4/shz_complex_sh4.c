@@ -92,6 +92,38 @@ SHZ_INLINE void shz_xmtrx_update_fft_butterfly(uint32_t twiddle_angle) {
     : "fpul");
 }
 
+/*  Fully initializes XMTRX to be a 2pt butterfly with a twiddle angle of 0, with every element scaled by the given factor.
+
+    WARNING: Leaves FPSCR.SZ => 1, like shz_xmtrx_update_fft_butterfly().
+*/
+SHZ_INLINE void shz_xmtrx_init_scaled_fft_butterfly(float scale) {
+    SHZ_ASSERT_FPSCR_SZ_(0);
+
+    asm volatile(R"(
+        flds    %[k], fpul
+        frchg
+        fsts    fpul, fr0
+        fldi0   fr1
+        fldi0   fr4
+        fsts    fpul, fr5
+        fsts    fpul, fr10
+        fldi0   fr11
+        fneg    fr10
+        fldi0   fr14
+        fsts    fpul, fr15
+        fneg    fr15
+        fschg
+        fmov    dr0, dr2
+        fmov    dr0, dr8
+        fmov    dr4, dr6
+        fmov    dr4, dr12
+        frchg
+    )"
+    :
+    : [k] "f" (scale)
+    : "fpul");
+}
+
 /* ====================== N-POINT BUTTERFLY SPECIALIZATIONS =========================
    The following routines are specializations of the inner-most FFT loops, which perform
    the actual 2-pt butterfly operation, unrolled for N times into N-pt butterflies.
@@ -689,7 +721,7 @@ static void shz_fft_fourth_stage(shz_complex_t* s, size_t stage, uint32_t step) 
 }
 
 // Applies the last stage and the bit-reversal of a DIF FFT together, writing each butterfly straight to its reversed index.
-static void shz_fft_last_stage(shz_complex_t* s, size_t size) {
+static void shz_fft_last_stage(shz_complex_t* s, size_t size, bool inverse) {
     SHZ_ASSERT_FPSCR_SZ_(0);
 
     const unsigned bits = __builtin_ctz(size) - 2;
@@ -704,7 +736,10 @@ static void shz_fft_last_stage(shz_complex_t* s, size_t size) {
     for(size_t k = 1; k < rows; ++k)
         off[k] = (off[k >> 1] >> 1) | ((k & 1) << (hi + 3));
 
-    shz_xmtrx_update_fft_butterfly(0);
+    if(inverse)
+        shz_xmtrx_init_scaled_fft_butterfly(1.0f / (float)size);
+    else
+        shz_xmtrx_update_fft_butterfly(0);
 
     for(size_t a = 0; a < (1u << lo); ++a) {
         const uintptr_t row = (uintptr_t)s + (off[a] >> (hi - lo) << hi);
@@ -757,7 +792,7 @@ static void shz_fft_last_stage(shz_complex_t* s, size_t size) {
    This particular algorithm is a radix-2 decimation in frequency domain (DIF) FFT, where the
    innermost loops of 2-point butterfly operations have been unrolled to N-points per iteration.
 */
-void shz_fft_dc(shz_complex_t* s, size_t size) {
+static void shz_fft_run(shz_complex_t* s, size_t size, bool inverse) {
     // Buffer must be 8-byte aligned and a nonzero power-of-two size.
     assert(size && !(size & (size - 1)));
     SHZ_ASSERT_ALIGNED(s, 8);
@@ -768,6 +803,11 @@ void shz_fft_dc(shz_complex_t* s, size_t size) {
 
         s[0] = shz_caddf(a, b);
         s[1] = shz_csubf(a, b);
+
+        if(inverse) {
+            s[0] = shz_cscalef(s[0], 0.5f);
+            s[1] = shz_cscalef(s[1], 0.5f);
+        }
         return;
     }
 
@@ -777,13 +817,14 @@ void shz_fft_dc(shz_complex_t* s, size_t size) {
     // Loop for each stage of the FFT.
     for(size_t twiddle = size >> 1, pairs = 1; twiddle > 0; twiddle >>= 1, pairs <<= 1) {
         // Twiddle increment for the current stage, as a fraction of a turn in 32-bit fixed-point.
-        const uint32_t twiddle_step = 0x80000000u >> __builtin_ctz(twiddle);
+        const uint32_t twiddle_mag  = 0x80000000u >> __builtin_ctz(twiddle);
+        const uint32_t twiddle_step = inverse? -twiddle_mag : twiddle_mag;
 
         /* Select the unrolled, optimized inner loop implementation,
            based on how many pairs are being processed at the current stage.
         */
         if(twiddle == 1)
-            shz_fft_last_stage(s, size);                    // Last stage, fused with bit-reversal.
+            shz_fft_last_stage(s, size, inverse);           // Last stage, fused with bit-reversal.
         else if(pairs == 8)
             shz_fft_fourth_stage(s, twiddle, twiddle_step); // Fourth stage, pipelined.
         else if(pairs == 4)
@@ -795,4 +836,12 @@ void shz_fft_dc(shz_complex_t* s, size_t size) {
         else
             shz_fft_first_stage(s, twiddle, twiddle_step);  // First stage, pipelined.
     }
+}
+
+void shz_fft_dc(shz_complex_t* s, size_t size) {
+    shz_fft_run(s, size, false);
+}
+
+void shz_ifft_dc(shz_complex_t* s, size_t size) {
+    shz_fft_run(s, size, true);
 }
