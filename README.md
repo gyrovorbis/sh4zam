@@ -189,8 +189,19 @@ Example       | Description
 --------------|------------
 Bruce's Balls | Pushes up to 4.5 million PPS, rendering Bruce's balls.
 PVR DMA       | Real-world, complex renderer using KOS's PVR DMA API.
+Splash        | SH4ZAM's splash screen on its own, with sound when built against AICAflow.
 
 NOTE: <i>If you've installed SH4ZAM through KOS-ports, the examples should get installed to `kos-ports/examples/sh4zam`.</i>
+
+# Splash Screen
+Show off your gainz at boot! The [`splash`](splash/README.md) directory holds `libsh4zam_splash.a`, SH4ZAM's splash screen for KallistiOS programs: the "GAINZ / POWERED BY SH4ZAM" logo as a turning cloud of textured points that gathers into the picture, all of its math done by SH4ZAM, in about 5 seconds.
+```c
+#include <sh4zam/shz_splash.h>
+
+shz_splash_options_t options = SHZ_SPLASH_DEFAULTS;
+shz_splash_run(&options);
+```
+It is KallistiOS-only and off by default: build it with `make -C splash`, or with `kos-cmake -DSHZ_ENABLE_SPLASH=on`. With [AICAflow](https://github.com/dfchil/aicaflow), `libsh4zam_splash_aicaflow.a` adds its sound: a motor that spins up as the points gather, and a clunk as the logo locks into place. See [splash/README.md](splash/README.md).
 
 # Showcase
 The following projects have been successfully accelerated with SH4ZAM and make great references:
