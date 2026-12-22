@@ -148,6 +148,15 @@ endif()
 
 option(SHZ_ENABLE_TESTS "Enable SH4ZAM Unit Tests" OFF)
 
+option(SHZ_ENABLE_SPLASH "Build the SH4ZAM splash screen, libsh4zam_splash.a (KallistiOS only)" OFF)
+
+if(SHZ_ENABLE_SPLASH)
+    if(NOT PLATFORM_DREAMCAST)
+        message(FATAL_ERROR "SHZ_ENABLE_SPLASH: the splash screen is for KallistiOS on the Dreamcast only")
+    endif()
+    add_subdirectory(splash)
+endif()
+
 if(SHZ_ENABLE_TESTS)
     add_subdirectory(test)
 endif()
