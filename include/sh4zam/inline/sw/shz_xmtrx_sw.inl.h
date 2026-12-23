@@ -1291,6 +1291,13 @@ SHZ_FORCE_INLINE void shz_xmtrx_load_apply_unaligned_4x4_sw(const float matrix1[
     shz_xmtrx_apply_unaligned_4x4(matrix2);
 }
 
+SHZ_FORCE_INLINE void shz_xmtrx_load_add_4x4_sw(const shz_mat4x4_t* matrix1,
+                                                const shz_mat4x4_t* matrix2) SHZ_NOEXCEPT {
+    shz_mat4x4_t* xmtrx_state_ = shz_xmtrx_state_();
+    for(int i = 0; i < 16; ++i)
+        xmtrx_state_->elem[i] = matrix1->elem[i] + matrix2->elem[i];
+}
+
 SHZ_FORCE_INLINE void shz_xmtrx_load_apply_3x4_sw(const shz_mat3x4_t* matrix1,
                                                   const shz_mat3x4_t* matrix2) SHZ_NOEXCEPT {
     shz_xmtrx_load_3x4_sw(matrix1);
@@ -1421,6 +1428,13 @@ void shz_xmtrx_blend_4x3_sw(const shz_mat4x3_t* matrix, float weight) SHZ_NOEXCE
 
 SHZ_FORCE_INLINE shz_vec4_t shz_xmtrx_transform_vec4_sw(shz_vec4_t vec) SHZ_NOEXCEPT {
     return shz_mat4x4_transform_vec4(shz_xmtrx_state_(), vec);
+}
+
+SHZ_INLINE void shz_xmtrx_transform_points3_sw(shz_vec3_t* dst, const shz_vec3_t* src, size_t count) SHZ_NOEXCEPT {
+    const shz_mat4x4_t* xmtrx_state_ = shz_xmtrx_state_();
+
+    for(size_t i = 0; i < count; ++i)
+        dst[i] = shz_mat4x4_transform_point3(xmtrx_state_, src[i]);
 }
 
 /* Each result component is the dot product of vec with a column of XMTRX. */
