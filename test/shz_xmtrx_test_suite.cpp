@@ -4564,6 +4564,11 @@ GBL_TEST_CASE(transform_points3)
         return shz_vec3_distance(a, b) <= 0.001f;
     };
 
+    auto xmtrx_unchanged = [&] {
+        shz::xmtrx::store(&after);
+        return std::equal(std::begin(before.elem), std::end(before.elem), std::begin(after.elem));
+    };
+
     load_asymmetric_xmtrx_();
     shz::xmtrx::store(&before);
 
@@ -4596,6 +4601,8 @@ GBL_TEST_CASE(transform_points3)
         }
     }
 
+    GBL_TEST_VERIFY(xmtrx_unchanged());
+
     for(size_t i = 0; i < most; ++i) {
         GBL_TEST_VERIFY(same(src[i],   points[i]));
         GBL_TEST_VERIFY(same(c_src[i], points[i]));
@@ -4608,18 +4615,22 @@ GBL_TEST_CASE(transform_points3)
             c_dst[i] = c_src[i];
         }
 
+        // The copies above may compile to a function call, which may not preserve XMTRX.
+        shz::xmtrx::load(before);
         shz::xmtrx::transform_points(dst.data(), dst.data(), count);
         shz_xmtrx_transform_points3(c_dst, c_dst, count);
+        GBL_TEST_VERIFY(xmtrx_unchanged());
 
         for(size_t i = 0; i < most; ++i) {
-            GBL_TEST_VERIFY(i < count ? close(dst[i],   expected[i]) : same(dst[i],   points[i]));
-            GBL_TEST_VERIFY(i < count ? close(c_dst[i], expected[i]) : same(c_dst[i], points[i]));
+            if(i < count) {
+                GBL_TEST_VERIFY(close(dst[i],   expected[i]));
+                GBL_TEST_VERIFY(close(c_dst[i], expected[i]));
+            } else {
+                GBL_TEST_VERIFY(same(dst[i],   points[i]));
+                GBL_TEST_VERIFY(same(c_dst[i], points[i]));
+            }
         }
     }
-
-    shz::xmtrx::store(&after);
-    for(unsigned i = 0; i < 16; ++i)
-        GBL_TEST_VERIFY(after.elem[i] == before.elem[i]);
 
     (benchmark_cmp<void>)(
         "shz::xmtrx::transform_points", [&] { shz::xmtrx::transform_points(dst.data(), src.data(), most); },
