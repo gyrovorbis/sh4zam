@@ -1324,7 +1324,8 @@ SHZ_INLINE shz_vec3_t shz_xmtrx_transform_point3(shz_vec3_t pt) SHZ_NOEXCEPT;
     \param  count  Number of points, which may be 0.
 
     \note
-    On the SH4, \p src is prefetched, up to 28 bytes past its end.
+    On the SH4, prefetching \p src can bring up to 60 bytes past its end into the data cache. If DMA is filling a buffer
+    there, invalidate that buffer after the transfer.
 
     \sa shz_xmtrx_transform_point3()
 */

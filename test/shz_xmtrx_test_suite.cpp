@@ -4627,6 +4627,14 @@ GBL_TEST_CASE(transform_points3)
             for(size_t i = 0; i < most; ++i)
                 dst[i] = shz::xmtrx::transform_point(src[i]);
         });
+
+    // Three points are a single pass of the SH4 loop, so this is mostly the cost of starting up.
+    (benchmark_cmp<void>)(
+        "transform_points (3 points)", [&] { shz::xmtrx::transform_points(dst.data(), src.data(), 3); },
+        "3 x transform_point",         [&] {
+            for(size_t i = 0; i < 3; ++i)
+                dst[i] = shz::xmtrx::transform_point(src[i]);
+        });
 GBL_TEST_CASE_END
 
 GBL_TEST_CASE(transform_point2)

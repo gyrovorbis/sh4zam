@@ -1808,7 +1808,8 @@ SHZ_FORCE_INLINE void shz_xmtrx_transform_points3(shz_vec3_t* dst, const shz_vec
 #if SHZ_BACKEND == SHZ_SH4
     SHZ_ASSERT_FPSCR_PR_(0);
     SHZ_ASSERT_FPSCR_SZ_(0);
-    shz_xmtrx_transform_points3_sh4(dst, src, count);
+    if(count > 0) // The routine prefetches src before it looks at count.
+        shz_xmtrx_transform_points3_sh4(dst, src, count);
 #else
     shz_xmtrx_transform_points3_sw(dst, src, count);
 #endif

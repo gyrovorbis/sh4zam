@@ -287,6 +287,7 @@ _shz_xmtrx_load_apply_store_3x3_sh4:
     .section .text._shz_xmtrx_transform_points3_sh4, "ax", %progbits
     .globl _shz_xmtrx_transform_points3_sh4
     .align 5
+    .skip 12                ! Offset the entry so the setup ends where a cache line does, and the loop starts the next
 _shz_xmtrx_transform_points3_sh4:
     pref      @r5           ! Prefetch first cache line of src
     mov       r5, r1
@@ -298,6 +299,7 @@ _shz_xmtrx_transform_points3_sh4:
     add       #-12, r4      ! r4 stores points 0 and 2, and starts each pass one point behind
     bf/s      2f            ! Skip to the remaining points if there are fewer than 3
     add       #24, r2       ! r2 stores point 1, and starts each pass at its end
+    .align 5                ! Keep the loop in two cache lines (the .skip above leaves nothing to pad here)
 1:
     ! Load three points, transforming each while loading the next
     pref      @r1           ! Prefetch src
