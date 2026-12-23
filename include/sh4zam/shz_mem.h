@@ -55,12 +55,14 @@
 
     To have calls to memcpy(), memset(), and memmove() in your own code inlined
     as well, you can define them as macros forwarding onto SH4ZAM, after
-    including this header:
+    all of your other includes:
 
         #define memcpy(dst, src, bytes)  shz_memcpy(dst, src, bytes)
         #define memmove(dst, src, bytes) shz_memmove(dst, src, bytes)
         #define memset(dst, val, bytes)  shz_memset(dst, val, bytes)
 
+    Headers included after the macros can fail to compile, since some C and
+    C++ standard library headers declare or call these functions by name.
     The macros only reach calls written by name in the code you compile with
     them. Function pointers, other libraries, and the copies the compiler emits
     for struct assignment still go through the linker symbols above. In C++,
