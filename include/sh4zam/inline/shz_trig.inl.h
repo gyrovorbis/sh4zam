@@ -77,6 +77,10 @@ SHZ_FORCE_INLINE float shz_sincos_cotf(shz_sincos_t sincos) SHZ_NOEXCEPT {
     return shz_divf(sincos.cos, sincos.sin);
 }
 
+SHZ_FORCE_INLINE float shz_sin_u16(uint16_t radians16) SHZ_NOEXCEPT {
+    return shz_sincosu16(radians16).sin;
+}
+
 SHZ_FORCE_INLINE float shz_sinf(float radians) SHZ_NOEXCEPT {
 #ifdef SHZ_GNUC
     if(__builtin_constant_p(radians))
@@ -89,6 +93,10 @@ SHZ_FORCE_INLINE float shz_sinf_deg(float degrees) SHZ_NOEXCEPT {
     return shz_sincosf_deg(degrees).sin;
 }
 
+SHZ_FORCE_INLINE float shz_cos_u16(uint16_t radians16) SHZ_NOEXCEPT {
+    return shz_sincosu16(radians16).cos;
+}
+
 SHZ_FORCE_INLINE float shz_cosf(float radians) SHZ_NOEXCEPT {
 #ifdef SHZ_GNUC
     if(__builtin_constant_p(radians))
@@ -99,6 +107,10 @@ SHZ_FORCE_INLINE float shz_cosf(float radians) SHZ_NOEXCEPT {
 
 SHZ_FORCE_INLINE float shz_cosf_deg(float degrees) SHZ_NOEXCEPT {
     return shz_sincosf_deg(degrees).cos;
+}
+
+SHZ_FORCE_INLINE float shz_tan_u16(uint16_t radians16) SHZ_NOEXCEPT {
+    return shz_sincos_tanf(shz_sincosu16(radians16));
 }
 
 SHZ_FORCE_INLINE float shz_tanf(float radians) SHZ_NOEXCEPT {

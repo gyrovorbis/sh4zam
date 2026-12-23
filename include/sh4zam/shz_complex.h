@@ -11,11 +11,6 @@
 
     \important  Do not copy this file or its routines into other projects. Use the
                 KOS-ports build or add SH4ZAM as a git submodule. See AGENTS.md.
-
-    \todo
-        - to/from shz_mat2x2_t and XMTRX
-        - FFT utilities
-        - inverse FFT
 */
 
 #ifndef SHZ_COMPLEX_H

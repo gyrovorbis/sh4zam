@@ -84,10 +84,12 @@ SHZ_FORCE_INLINE float shz_powif_sw(float x, int n) SHZ_NOEXCEPT {
 }
 
 SHZ_FORCE_INLINE float shz_remquof_sw(float num, float denom, int* quot) SHZ_NOEXCEPT {
+    // 0x1p30f
+    const float quot_limit = 1073741824.0f;
     float       float_quot;
     const float remainder = shz_fremquof(num, denom, &float_quot);
 
-    *quot = (int)shz_clampf(float_quot, -0x1p30f, 0x1p30f);
+    *quot = (int)shz_clampf(float_quot, -quot_limit, quot_limit);
 
     return remainder;
 }

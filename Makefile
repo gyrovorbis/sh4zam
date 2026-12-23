@@ -32,7 +32,7 @@ all: lib tests
 
 # Runs unit tests using KOS's default loader.
 run: tests
-	${KOS_LOADER} $(CMAKE_BUILD_DIR)/test/Sh4zamTests.elf
+	${KOS_LOADER} $(CMAKE_BUILD_DIR)/test/Sh4zamTests.elf -f
 
 # Rebuilds and reruns unit tests with KOS's default loader.
 rerun: clean run

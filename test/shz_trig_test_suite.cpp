@@ -10,6 +10,22 @@ namespace {
     SHZ_NO_FAST_MATH SHZ_NO_INLINE float ref_sinf(float x) { return ::sinf(x); }
     SHZ_NO_FAST_MATH SHZ_NO_INLINE float ref_cosf(float x) { return ::cosf(x); }
     SHZ_NO_FAST_MATH SHZ_NO_INLINE float ref_tanf(float x) { return ::tanf(x); }
+
+    SHZ_NO_FAST_MATH SHZ_NO_INLINE double u16_to_radians(uint16_t angle) {
+        return static_cast<double>(angle) * (2.0 * std::numbers::pi / (UINT16_MAX + 1));
+    }
+
+    SHZ_NO_FAST_MATH SHZ_NO_INLINE float ref_sinf_u16(uint16_t angle) {
+        return static_cast<float>(std::sin(u16_to_radians(angle)));
+    }
+
+    SHZ_NO_FAST_MATH SHZ_NO_INLINE float ref_cosf_u16(uint16_t angle) {
+        return static_cast<float>(std::cos(u16_to_radians(angle)));
+    }
+
+    SHZ_NO_FAST_MATH SHZ_NO_INLINE float ref_tanf_u16(uint16_t angle) {
+        return static_cast<float>(std::tan(u16_to_radians(angle)));
+    }
 }
 
 #define GBL_SELF_TYPE   shz_trig_test_suite
@@ -56,14 +72,6 @@ GBL_TEST_CASE(sincos_from_radians)
 GBL_TEST_CASE_END
 
 GBL_TEST_CASE(sincos_from_u16)
-    auto ref_sinf_u16 = [](uint16_t angle) SHZ_NO_FAST_MATH SHZ_NO_INLINE {
-        return static_cast<float>(std::sin(static_cast<double>(angle) * (2.0 * std::numbers::pi / (UINT16_MAX + 1))));
-    };
-
-    auto ref_cosf_u16 = [](uint16_t angle) SHZ_NO_FAST_MATH SHZ_NO_INLINE {
-        return static_cast<float>(std::cos(static_cast<double>(angle) * (2.0 * std::numbers::pi / (UINT16_MAX + 1))));
-    };
-
     auto test = [&](uint16_t angle) {
         const auto  sincos = shz::sincos::from_radians(angle);
         const auto  pair   = shz::sincosu16(angle);
@@ -157,6 +165,43 @@ GBL_TEST_CASE(cosf)
     GBL_TEST_ERRORF(shz::cosf(11.0f), ref_cosf(11.0f), SHZ_FSCA_ERROR_APPROX, GBL_TEST_ERROR_FUZZY);
     GBL_TEST_ERRORF(shz::cosf(-2.0f), ref_cosf(-2.0f), SHZ_FSCA_ERROR_APPROX, GBL_TEST_ERROR_FUZZY);
     GBL_TEST_VERIFY((benchmark_cmp<float>)("shz::cosf", bench_fn(shz::cosf), "cosf", bench_fn(ref_cosf), gblRandUniform(-shz::pi_f, shz::pi_f)));
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(sin_u16)
+    for(unsigned a = 0; a <= UINT16_MAX; a += 64)
+        GBL_TEST_ERRORF(shz::sin_u16(volatile_cast(static_cast<uint16_t>(a))), ref_sinf_u16(static_cast<uint16_t>(a)),
+                        SHZ_FSCA_ERROR_APPROX, GBL_TEST_ERROR_ABSOLUTE);
+
+    for(uint16_t a : { uint16_t{1}, uint16_t{16384}, uint16_t{32768}, uint16_t{49152}, uint16_t{65535} })
+        GBL_TEST_ERRORF(shz::sin_u16(volatile_cast(a)), ref_sinf_u16(a), SHZ_FSCA_ERROR_APPROX, GBL_TEST_ERROR_ABSOLUTE);
+
+    GBL_TEST_VERIFY((benchmark_cmp<float>)("shz::sin_u16", bench_fn(shz::sin_u16), "sinf", [](uint16_t a) { return ref_sinf(static_cast<float>(a) * (SHZ_F_TAU / 65536.0f)); }, uint16_t{0x1234}));
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(cos_u16)
+    for(unsigned a = 0; a <= UINT16_MAX; a += 64)
+        GBL_TEST_ERRORF(shz::cos_u16(volatile_cast(static_cast<uint16_t>(a))), ref_cosf_u16(static_cast<uint16_t>(a)),
+                        SHZ_FSCA_ERROR_APPROX, GBL_TEST_ERROR_ABSOLUTE);
+
+    for(uint16_t a : { uint16_t{1}, uint16_t{16384}, uint16_t{32768}, uint16_t{49152}, uint16_t{65535} })
+        GBL_TEST_ERRORF(shz::cos_u16(volatile_cast(a)), ref_cosf_u16(a), SHZ_FSCA_ERROR_APPROX, GBL_TEST_ERROR_ABSOLUTE);
+
+    GBL_TEST_VERIFY((benchmark_cmp<float>)("shz::cos_u16", bench_fn(shz::cos_u16), "cosf", [](uint16_t a) { return ref_cosf(static_cast<float>(a) * (SHZ_F_TAU / 65536.0f)); }, uint16_t{0x1234}));
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(tan_u16)
+    for(unsigned a = 0; a <= UINT16_MAX; a += 64) {
+        if((a & 0x7fff) >= 15360 && (a & 0x7fff) <= 17408)
+            continue;
+
+        GBL_TEST_ERRORF(shz::tan_u16(volatile_cast(static_cast<uint16_t>(a))), ref_tanf_u16(static_cast<uint16_t>(a)),
+                        SHZ_FSCA_ERROR_APPROX, GBL_TEST_ERROR_FUZZY);
+    }
+
+    for(uint16_t a : { uint16_t{1}, uint16_t{8192}, uint16_t{32768}, uint16_t{40960}, uint16_t{65535} })
+        GBL_TEST_ERRORF(shz::tan_u16(volatile_cast(a)), ref_tanf_u16(a), SHZ_FSCA_ERROR_APPROX, GBL_TEST_ERROR_FUZZY);
+
+    GBL_TEST_VERIFY((benchmark_cmp<float>)("shz::tan_u16", bench_fn(shz::tan_u16), "tanf", [](uint16_t a) { return ref_tanf(static_cast<float>(a) * (SHZ_F_TAU / 65536.0f)); }, uint16_t{0x1234}));
 GBL_TEST_CASE_END
 
 GBL_TEST_CASE(atanf)
@@ -471,6 +516,9 @@ GBL_TEST_REGISTER(constants,
                   sincos_from_u16,
                   sinf,
                   cosf,
+                  sin_u16,
+                  cos_u16,
+                  tan_u16,
                   atanf,
                   asinf,
                   acosf,

@@ -125,16 +125,23 @@ SHZ_FORCE_INLINE float shz_hypotf(float x, float y) SHZ_NOEXCEPT {
     if(__builtin_constant_p(x) && __builtin_constant_p(y))
         return __builtin_hypotf(x, y);
 #endif
-    if(SHZ_UNLIKELY(shz_fmaxf(shz_fabsf(x), shz_fabsf(y)) > 0x1p62f)) {
-        volatile float scaled_x = x * 0x1p-66f;
-        volatile float scaled_y = y * 0x1p-66f;
+    // 0x1p62f
+    const float overflow_limit = 4611686018427387904.0f;
+    // 0x1p-66f
+    const float scale_down     = 1.35525271560688054250931600e-20f;
+    // 0x1p66f
+    const float scale_up       = 73786976294838206464.0f;
+
+    if(SHZ_UNLIKELY(shz_fmaxf(shz_fabsf(x), shz_fabsf(y)) > overflow_limit)) {
+        volatile float scaled_x = x * scale_down;
+        volatile float scaled_y = y * scale_down;
         volatile float root;
 
         x    = scaled_x;
         y    = scaled_y;
         root = shz_sqrtf((x * x) + (y * y));
 
-        return root * 0x1p66f;
+        return root * scale_up;
     }
 
     return shz_sqrtf((x * x) + (y * y));
@@ -178,8 +185,10 @@ SHZ_FORCE_INLINE float shz_fmodf_reduce_slow(float num, float denom) SHZ_NOEXCEP
     float    step, step_hi, step_lo;
     float    scale  = 1.0f;
     unsigned chunks = 0;
+    // 0x1p127f
+    const float max_pow2 = 170141183460469231731687303715884105728.0f;
 
-    if(num >= 0x1p127f) {
+    if(num >= max_pow2) {
         num   *= 0.5f;
         denom *= 0.5f;
         scale  = 2.0f;

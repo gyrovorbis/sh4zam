@@ -380,13 +380,10 @@
 #ifdef __cplusplus
 template<typename T>
 constexpr unsigned shz_alignof_() noexcept {
-    if constexpr(std::is_void_v<T>)
-        return 1;
-    else
-        return alignof(T);
+    return alignof(typename std::conditional<std::is_void<T>::value, char, T>::type);
 }
 //! Returns the alignment of the type pointed to by \p ptr, treating `void` as 1.
-#   define SHZ_ALIGNOF_DEREF(ptr)   (shz_alignof_<std::remove_cv_t<std::remove_pointer_t<std::decay_t<decltype(ptr)>>>>())
+#   define SHZ_ALIGNOF_DEREF(ptr)   (shz_alignof_<typename std::remove_cv<typename std::remove_pointer<typename std::decay<decltype(ptr)>::type>::type>::type>())
 #elif defined(SHZ_GNUC)
 #   define SHZ_ALIGNOF_DEREF(ptr)   __alignof__(*(ptr))
 #else

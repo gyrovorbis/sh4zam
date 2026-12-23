@@ -24,19 +24,19 @@ namespace shz {
     namespace libc {
         //! C++ wrapper around shz_memmove().
         template<typename D, typename S>
-        SHZ_FORCE_INLINE void* memmove(D* dst, const S* src, size_t bytes) noexcept {
+        SHZ_FORCE_INLINE void* (memmove)(D* dst, const S* src, size_t bytes) noexcept {
             return shz_memmove(dst, src, bytes);
         }
 
         //! C++ wrapper around shz_memcpy().
         template<typename D, typename S>
-        SHZ_FORCE_INLINE void* memcpy(D* SHZ_RESTRICT dst, const S* SHZ_RESTRICT src, size_t bytes) noexcept {
+        SHZ_FORCE_INLINE void* (memcpy)(D* SHZ_RESTRICT dst, const S* SHZ_RESTRICT src, size_t bytes) noexcept {
             return shz_memcpy(dst, src, bytes);
         }
 
         //! C++ wrapper around shz_memset().
         template<typename D>
-        SHZ_FORCE_INLINE void* memset(D* dst, int value, size_t bytes) noexcept {
+        SHZ_FORCE_INLINE void* (memset)(D* dst, int value, size_t bytes) noexcept {
             return shz_memset(dst, value, bytes);
         }
     }

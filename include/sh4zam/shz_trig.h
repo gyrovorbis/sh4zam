@@ -112,7 +112,7 @@ typedef struct shz_sincos {
 //! Alternate C shz_sincos_t typedef for those who hate POSIX style.
 typedef shz_sincos_t shz_sincos;
 
-/*! \name  Sin/Cos Pairs
+/*! \name  Sine and Cosine Pairs
     \brief Routines involving precomputed sine + cosine pairs.
     @{
 */
@@ -145,17 +145,26 @@ SHZ_INLINE float shz_sincos_cotf(shz_sincos_t sincos) SHZ_NOEXCEPT;
     @{
 */
 
+//! One-off routine for returning only sinf() from a 16-bit angle in radians.
+SHZ_INLINE float shz_sin_u16(uint16_t radians16) SHZ_NOEXCEPT;
+
 //! One-off routine for returning only sinf() from an angle in radians.
 SHZ_INLINE float shz_sinf(float radians) SHZ_NOEXCEPT;
 
 //! One-off routine for returning only sinf() from an angle in degrees.
 SHZ_INLINE float shz_sinf_deg(float degrees) SHZ_NOEXCEPT;
 
+//! One-off routine for returning only cosf() from a 16-bit angle in radians.
+SHZ_INLINE float shz_cos_u16(uint16_t radians16) SHZ_NOEXCEPT;
+
 //! One-off routine for returning only cosf() from an angle in radians.
 SHZ_INLINE float shz_cosf(float radians) SHZ_NOEXCEPT;
 
 //! One-off routine for returning only cosf() from an angle in degrees.
 SHZ_INLINE float shz_cosf_deg(float degrees) SHZ_NOEXCEPT;
+
+//! One-off routine for returning only tanf() from a 16-bit angle in radians.
+SHZ_INLINE float shz_tan_u16(uint16_t radians16) SHZ_NOEXCEPT;
 
 //! One-off routine for returning only tanf() from an angle in radians.
 SHZ_INLINE float shz_tanf(float radians) SHZ_NOEXCEPT;

@@ -113,14 +113,20 @@ namespace shz {
         @{
     */
 
+    //! C++ wrapper around shz_sin_u16().
+    SHZ_FORCE_INLINE float sin_u16(uint16_t radians16) noexcept { return shz_sin_u16(radians16); }
     //! C++ wrapper around shz_sinf().
     SHZ_FORCE_INLINE float sinf(float radians) noexcept { return shz_sinf(radians); }
     //! C++ wrapper around shz_sinf_deg().
     SHZ_FORCE_INLINE float sinf_deg(float degrees) noexcept { return shz_sinf_deg(degrees); }
+    //! C++ wrapper around shz_cos_u16().
+    SHZ_FORCE_INLINE float cos_u16(uint16_t radians16) noexcept { return shz_cos_u16(radians16); }
     //! C++ wrapper around shz_cosf().
     SHZ_FORCE_INLINE float cosf(float radians) noexcept { return shz_cosf(radians); }
     //! C++ wrapper around shz_cosf_deg().
     SHZ_FORCE_INLINE float cosf_deg(float degrees) noexcept { return shz_cosf_deg(degrees); }
+    //! C++ wrapper around shz_tan_u16().
+    SHZ_FORCE_INLINE float tan_u16(uint16_t radians16) noexcept { return shz_tan_u16(radians16); }
     //! C++ wrapper around shz_tanf().
     SHZ_FORCE_INLINE float tanf(float radians) noexcept { return shz_tanf(radians); }
     //! C++ wrapper around shz_tanf_deg().

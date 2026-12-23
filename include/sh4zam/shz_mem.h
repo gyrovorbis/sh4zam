@@ -23,6 +23,10 @@
 #include <stdbool.h>
 #include <stddef.h>
 
+#ifdef __cplusplus
+#   include <cstring>
+#endif
+
 /*! \defgroup memory Memory
     \brief    Routines for managing memory.
 
@@ -48,6 +52,21 @@
     C library's routines, so they would end up calling themselves forever.
     Calling shz_memcpy(), shz_memset(), and shz_memmove() directly is still the
     fastest option for hot code, since they can be inlined.
+
+    To have calls to memcpy(), memset(), and memmove() in your own code inlined
+    as well, you can define them as macros forwarding onto SH4ZAM, after
+    including this header:
+
+        #define memcpy(dst, src, bytes)  shz_memcpy(dst, src, bytes)
+        #define memmove(dst, src, bytes) shz_memmove(dst, src, bytes)
+        #define memset(dst, val, bytes)  shz_memset(dst, val, bytes)
+
+    The macros only reach calls written by name in the code you compile with
+    them. Function pointers, other libraries, and the copies the compiler emits
+    for struct assignment still go through the linker symbols above. In C++,
+    qualified calls such as std::memcpy() no longer compile with these macros
+    defined; parenthesize the name, as in (std::memcpy)(), to call the C
+    library instead.
  */
 
 /*! \def    SHZ_MEMCPY_SMALL

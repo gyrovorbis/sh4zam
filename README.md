@@ -226,9 +226,20 @@ Project                                                   | Description
 [Balatro](https://www.youtube.com/watch?v=xvFDMIq4j2U) | DC port by Espouaisso, using SH4ZAM for math.
 [Scud Race](https://www.youtube.com/watch?v=zrLSY8KUcjY) | Christian Fernando Perucchi's DC port uses SH4ZAM + SH4DER-PVR for effects.
 [Final Fantasy X](https://www.youtube.com/watch?v=ccAMXXQWPpo) | SpecialK's DC port of the PS2 exclusive, using SH4ZAM for FPS GAINZ.
-[Halo DCE](https://www.youtube.com/watch?v=g1uwqZxtitE&t=485s) | Jilted Valkyrie's insane Halo: Dreamcast Evolved port is SH4ZAM'd up.
+[Halo DCE](https://github.com/JiltedValkyrie/dc-halo) | Jilted Valkyrie's Halo: Dreamcast Evolved port is SH4ZAM'd up with many juicy extras.
 [Global Rally Overdrive](https://www.youtube.com/watch?v=9nQG_IkO_B0) | Freakdave's incredibly ambitious DC racing homebrew, SH4ZAM accelerated.
 [DreamKarts](https://github.com/richstokes/dreamcast-homebrew) | Mario Kart-style racer with online play, using SH4ZAM XMTRX transforms.
+[KLANG!](https://github.com/itsajebby/klang_dc) | Halo: CE DC port with a focus on staying faithful to the original with SH4ZAM math.
+[DreamShell](https://github.com/DC-SWAT/DreamShell) | DCSWAT's ultimate KOS-based operating system for the Sega Dreamcast.
+[dcsplat](https://github.com/MaverickUK/dcsplat) | Beautiful tech demo of Gaussian Splat rendering with SH4ZAM handling all SH4 math.
+[Super Smash Bros 64](https://github.com/beigeceleron/ssb64-dc) | bigceleron's incredibly polished DC port uses SH4ZAM for matrix transforms.
+[Daytona USA](https://github.com/dfchil/daytona-arcade-recomp/tree/falco-build) | dRxL's DC native port of the arcade classic, heavily SH4ZAM'd.
+[Legend of Zelda: Majora's Mask](https://github.com/EvilFrenchie/mm-dc) | SH4ZAM math for all FP operations on this beautiful port.
+[Legend of Zelda: Ocarina of Time](https://github.com/jnmartin84/oot-dc) | Bruce and jnmartin's SH4ZAM'd up N64-to-DC masterpiece port.
+[Pilotwings 64](https://github.com/TechProGabe/wings64-dc) | TechProGabe brings the N64 flight sim classic to the DC with SH4ZAM math.
+[Bloom](https://github.com/pcercuei/bloom) | Paul's Bleem-inspired PS1 emu can optionally use SH4ZAM to override KOS memory routines.
+[Jet Set Radio](https://github.com/reshaped/jet-set-radio) | Reshaped's decomp swapped Ninja math out for SH4ZAM to boost FPS over original.
+[Quake 3 Arena Redux](https://github.com/maximqaxd/Q3DC-Redux) | SH4ZAM'd GPL Q3A PC codebase re-ported back to the Dreamcast.
 
 # Conventions
 The following conventions are used throughout the API by default, unless otherwise specified:

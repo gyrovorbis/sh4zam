@@ -753,8 +753,21 @@ const headerScan = [];
 for (const mod of MODULES) {
 	const lines = srcLines(path.join(INC, mod.file));
 	let inCpp = false;
+	let depth = 0;
+	let cppDepth = -1;
 	lines.forEach((l, i) => {
-		if (/^#\s*ifdef\s+__cplusplus|^#\s*else\s*\/\/\s*C\+\+/.test(l)) inCpp = true;
+		if (/^\s*#\s*if/.test(l)) depth++;
+		if (/^#\s*ifdef\s+__cplusplus|^#\s*else\s*\/\/\s*C\+\+/.test(l)) {
+			inCpp = true;
+			if (cppDepth < 0) cppDepth = depth;
+		}
+		if (/^\s*#\s*endif/.test(l)) {
+			if (depth === cppDepth) {
+				inCpp = false;
+				cppDepth = -1;
+			}
+			depth--;
+		}
 		const fm = l.match(/^\s*(?:SHZ_\w+\s+)*(?:const\s+)?[\w]+\s*\*?\s+\*?(shz_[a-z0-9_]+)\s*\(/);
 		if (fm && !doxyNames.has(fm[1]) && !SKIP_NAME.test(fm[1]) && !inCpp) headerScan.push({ name: fm[1], mod, line: i + 1, kind: 'function' });
 		const dm = l.match(/^\s*#\s*define\s+((?:SHZ|shz)_[A-Za-z0-9_]+)/);
