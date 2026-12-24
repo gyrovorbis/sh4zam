@@ -4560,8 +4560,11 @@ GBL_TEST_CASE(transform_points3)
     auto same = [](const shz_vec3_t& a, const shz_vec3_t& b) {
         return a.x == b.x && a.y == b.y && a.z == b.z;
     };
+    // Not shz_vec3_distance(): sh-elf-gcc 17.0.0 20261118 compiles that here without loading a.y and a.z.
     auto close = [](const shz_vec3_t& a, const shz_vec3_t& b) {
-        return shz_vec3_distance(a, b) <= 0.001f;
+        return shz::fabsf(a.x - b.x) <= 0.001f &&
+               shz::fabsf(a.y - b.y) <= 0.001f &&
+               shz::fabsf(a.z - b.z) <= 0.001f;
     };
 
     auto xmtrx_unchanged = [&] {
