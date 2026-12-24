@@ -4552,8 +4552,8 @@ GBL_TEST_CASE(transform_points3)
     constexpr size_t most  = 70;
     constexpr float  guard = 7777.0f;
     alignas(32) static std::array<shz::vec3, most>     src, expected;
-    alignas(32) static std::array<shz::vec3, most + 2> dst;
-    alignas(32) static shz_vec3_t c_src[most], c_dst[most + 2];
+    alignas(32) static std::array<shz::vec3, most + 9> dst;
+    alignas(32) static shz_vec3_t c_src[most], c_dst[most + 9];
     static shz_vec3_t points[most];
     alignas(32) shz_mat4x4_t before, after;
 
@@ -4565,6 +4565,13 @@ GBL_TEST_CASE(transform_points3)
         return shz::fabsf(a.x - b.x) <= 0.001f &&
                shz::fabsf(a.y - b.y) <= 0.001f &&
                shz::fabsf(a.z - b.z) <= 0.001f;
+    };
+
+    // The SH4 routine allocates lines of its output without reading them, which only shows if they aren't cached.
+    auto empty_dcache = [] {
+#if SHZ_TARGET == SHZ_SH4
+        dcache_purge_all();
+#endif
     };
 
     auto xmtrx_unchanged = [&] {
@@ -4583,28 +4590,32 @@ GBL_TEST_CASE(transform_points3)
         expected[i] = shz::xmtrx::transform_point(src[i]);
     }
 
-    // Every count, from C++ and C arrays, with a guard point on either side of the output.
+    // Every count, from C++ and C arrays, with guard points on either side of the output. Starting it at one of 8 points
+    // puts it at every alignment to a cache line, for a count with each remainder of 3.
     for(size_t count = 0; count <= most; ++count) {
+        const size_t first = 1 + count % 8;
+
         for(size_t i = 0; i < dst.size(); ++i) {
             dst[i]   = shz::vec3(guard);
             c_dst[i] = shz_vec3_fill(guard);
         }
 
-        shz::xmtrx::transform_points(&dst[1], src.data(), count);
-        shz_xmtrx_transform_points3(&c_dst[1], c_src, count);
+        empty_dcache();
+        shz::xmtrx::load(before);
+        shz::xmtrx::transform_points(&dst[first], src.data(), count);
+        shz_xmtrx_transform_points3(&c_dst[first], c_src, count);
+        GBL_TEST_VERIFY(xmtrx_unchanged());
 
         for(size_t i = 0; i < dst.size(); ++i) {
-            if(i >= 1 && i <= count) {
-                GBL_TEST_VERIFY(close(dst[i],   expected[i - 1]));
-                GBL_TEST_VERIFY(close(c_dst[i], expected[i - 1]));
+            if(i >= first && i < first + count) {
+                GBL_TEST_VERIFY(close(dst[i],   expected[i - first]));
+                GBL_TEST_VERIFY(close(c_dst[i], expected[i - first]));
             } else {
                 GBL_TEST_VERIFY(same(dst[i],   shz_vec3_fill(guard)));
                 GBL_TEST_VERIFY(same(c_dst[i], shz_vec3_fill(guard)));
             }
         }
     }
-
-    GBL_TEST_VERIFY(xmtrx_unchanged());
 
     for(size_t i = 0; i < most; ++i) {
         GBL_TEST_VERIFY(same(src[i],   points[i]));
@@ -4619,6 +4630,7 @@ GBL_TEST_CASE(transform_points3)
         }
 
         // The copies above may compile to a function call, which may not preserve XMTRX.
+        empty_dcache();
         shz::xmtrx::load(before);
         shz::xmtrx::transform_points(dst.data(), dst.data(), count);
         shz_xmtrx_transform_points3(c_dst, c_dst, count);

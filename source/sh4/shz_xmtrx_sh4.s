@@ -284,24 +284,76 @@ _shz_xmtrx_load_apply_store_3x3_sh4:
 ! A pass takes 36 bytes and prefetches one line, so one line in nine is left to miss. With the prefetch two lines ahead,
 ! that is always on the pass's last load, once its prefetch has had time to finish.
 !
+! The first loop also allocates one line of dst per pass with MOVCA.L, as it would otherwise be read from memory only to be
+! overwritten. MOVCA.L leaves the rest of the line undefined, so it is only used on lines that will be stored to completely:
+! never the first or last line if dst only covers part of it, and never in place, where the line still holds input.
+!
     .section .text._shz_xmtrx_transform_points3_sh4, "ax", %progbits
     .globl _shz_xmtrx_transform_points3_sh4
     .align 5
-    .skip 12                ! Offset the entry so the setup ends where a cache line does, and the loop starts the next
+    .skip 6                 ! Offset the entry so the setup ends where a cache line does, and the loop starts the next
 _shz_xmtrx_transform_points3_sh4:
     pref      @r5           ! Prefetch first cache line of src
     mov       r5, r1
-    add       #-3, r6       ! Count 3 points short, so r6 is negative once fewer than 3 remain
+    add       #-5, r6       ! Count 5 points short, so r6 is negative once fewer than 5 remain
     mov       r4, r2
-    cmp/pz    r6
+    cmp/eq    r4, r5
     add       #64, r1       ! r1 prefetches src, two cache lines ahead
     fldi1     fr3           ! Set W of point 0
     add       #-12, r4      ! r4 stores points 0 and 2, and starts each pass one point behind
-    bf/s      2f            ! Skip to the remaining points if there are fewer than 3
+    bt/s      2f            ! Skip the MOVCA.L loop in place
     add       #24, r2       ! r2 stores point 1, and starts each pass at its end
-    .align 5                ! Keep the loop in two cache lines (the .skip above leaves nothing to pad here)
+    cmp/pz    r6
+    bf/s      2f            ! Skip the MOVCA.L loop if there are fewer than 5 points
+    mov       #-32, r3      ! r3 rounds down to a cache line
+    .align 5                ! Start the loop on a cache line (the .skip above leaves nothing to pad here)
 1:
     ! Load three points, transforming each while loading the next
+    pref      @r1           ! Prefetch src
+    add       #36, r1       ! Advance src prefetch by three points
+    fmov.s    @r5+, fr0
+    add       #24, r4       ! Advance r4 to the end of point 0
+    fmov.s    @r5+, fr1
+    mov       r4, r7
+    fmov.s    @r5+, fr2
+    add       #19, r7       ! The pass's first output, 12 bytes behind r4, plus 31
+    fldi1     fr7
+    and       r3, r7        ! r7 is the first line to start in this pass, which ends within 5 points of the pass's start
+    fmov.s    @r5+, fr4
+    add       #-3, r6
+    fmov.s    @r5+, fr5
+    ftrv      xmtrx, fv0
+    fmov.s    @r5+, fr6
+    cmp/pz    r6            ! T is set if at least 5 more points remain
+    fldi1     fr11
+    fmov.s    @r5+, fr8
+    fmov.s    @r5+, fr9
+    ftrv      xmtrx, fv4
+    fmov.s    @r5+, fr10
+
+    ! Allocate the line of dst, then store the three points, each from Z down to X
+    movca.l   r0, @r7       ! This pass overwrites whatever r0 holds
+    fmov.s    fr2, @-r4
+    fmov.s    fr1, @-r4
+    fmov.s    fr0, @-r4
+    ftrv      xmtrx, fv8
+    fldi1     fr3           ! Set W of the next pass's point 0
+    add       #36, r4       ! Advance r4 to the end of point 2
+    fmov.s    fr6, @-r2
+    fmov.s    fr5, @-r2
+    fmov.s    fr4, @-r2
+    fmov.s    fr10, @-r4
+    add       #48, r2       ! Advance r2 to the end of the next pass's point 1
+    fmov.s    fr9, @-r4
+    bt/s      1b
+    fmov.s    fr8, @-r4
+2:
+    add       #2, r6        ! Count 3 points short from here on
+    cmp/pz    r6
+    bf        4f            ! Skip to the remaining points if there are fewer than 3
+    .align 2
+3:
+    ! The same loop without MOVCA.L
     pref      @r1           ! Prefetch src
     add       #36, r1       ! Advance src prefetch by three points
     fmov.s    @r5+, fr0
@@ -334,13 +386,13 @@ _shz_xmtrx_transform_points3_sh4:
     fmov.s    fr10, @-r4
     add       #48, r2       ! Advance r2 to the end of the next pass's point 1
     fmov.s    fr9, @-r4
-    bt/s      1b
+    bt/s      3b
     fmov.s    fr8, @-r4
-2:
+4:
     add       #3, r6
     tst       r6, r6
-    bt        4f            ! Exit if no points remain
-3:
+    bt        6f            ! Exit if no points remain
+5:
     ! Transform the last one or two points, one at a time
     fmov.s    @r5+, fr0
     fmov.s    @r5+, fr1
@@ -351,8 +403,8 @@ _shz_xmtrx_transform_points3_sh4:
     fmov.s    fr2, @-r4
     fmov.s    fr1, @-r4
     fldi1     fr3
-    bf/s      3b
+    bf/s      5b
     fmov.s    fr0, @-r4
-4:
+6:
     rts
     nop
