@@ -1539,6 +1539,15 @@ SHZ_INLINE void shz_xmtrx_load_apply_store_4x4(shz_mat4x4_t* out,
 #endif
 }
 
+SHZ_FORCE_INLINE void shz_xmtrx_load_add_4x4(const shz_mat4x4_t* matrix1,
+                                             const shz_mat4x4_t* matrix2) SHZ_NOEXCEPT {
+#if SHZ_BACKEND == SHZ_SH4
+    shz_xmtrx_load_add_4x4_sh4(matrix1, matrix2);
+#else
+    shz_xmtrx_load_add_4x4_sw(matrix1, matrix2);
+#endif
+}
+
 SHZ_FORCE_INLINE void shz_xmtrx_load_apply_3x4(const shz_mat3x4_t* matrix1,
                                                const shz_mat3x4_t* matrix2) SHZ_NOEXCEPT {
 #if SHZ_BACKEND == SHZ_SH4
@@ -1793,6 +1802,17 @@ SHZ_FORCE_INLINE shz_vec2_t shz_xmtrx_transform_point2(shz_vec2_t pt) SHZ_NOEXCE
 
 SHZ_FORCE_INLINE shz_vec3_t shz_xmtrx_transform_point3(shz_vec3_t pt) SHZ_NOEXCEPT {
     return shz_xmtrx_transform_vec4(shz_vec3_vec4(pt, 1.0f)).xyz;
+}
+
+SHZ_FORCE_INLINE void shz_xmtrx_transform_points3(shz_vec3_t* dst, const shz_vec3_t* src, size_t count) SHZ_NOEXCEPT {
+#if SHZ_BACKEND == SHZ_SH4
+    SHZ_ASSERT_FPSCR_PR_(0);
+    SHZ_ASSERT_FPSCR_SZ_(0);
+    if(count > 0) // The routine prefetches src before it looks at count.
+        shz_xmtrx_transform_points3_sh4(dst, src, count);
+#else
+    shz_xmtrx_transform_points3_sw(dst, src, count);
+#endif
 }
 
 SHZ_FORCE_INLINE shz_vec4_t shz_xmtrx_transform_vec4_transpose(shz_vec4_t vec) SHZ_NOEXCEPT {

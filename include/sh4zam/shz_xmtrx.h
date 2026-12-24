@@ -21,6 +21,8 @@
 #ifndef SHZ_XMTRX_H
 #define SHZ_XMTRX_H
 
+#include <stddef.h>
+
 #include "shz_vector.h"
 
 /*! \defgroup xmtrx XMTRX
@@ -1181,6 +1183,20 @@ SHZ_INLINE void shz_xmtrx_load_apply_store_unaligned_4x4(float out[16],
                                                          const float matrix1[16],
                                                          const float matrix2[16]) SHZ_NOEXCEPT;
 
+/*! Loads XMTRX with the sum of \p matrix1 and \p matrix2.
+
+    This operation is equivalent to:
+        shz_xmtrx_load_4x4(matrix1);
+        shz_xmtrx_add_4x4(matrix2);
+
+    However, it has been optimized and pipelined for performing the loads
+    and additions in parallel.
+
+    \sa shz_xmtrx_load_4x4(), shz_xmtrx_add_4x4(), shz_xmtrx_load_apply_4x4()
+*/
+SHZ_INLINE void shz_xmtrx_load_add_4x4(const shz_mat4x4_t* matrix1,
+                                       const shz_mat4x4_t* matrix2) SHZ_NOEXCEPT;
+
 /*! Loads XMTRX with the result of applying \p matrix2 onto \p matrix1.
 
     This operation is equivalent to:
@@ -1298,6 +1314,22 @@ SHZ_INLINE shz_vec2_t shz_xmtrx_transform_point2(shz_vec2_t pt) SHZ_NOEXCEPT;
 
 //! Returns the 3D point that is the result of transforming \p pt by XMTRX.
 SHZ_INLINE shz_vec3_t shz_xmtrx_transform_point3(shz_vec3_t pt) SHZ_NOEXCEPT;
+
+/*! Transforms an array of 3D points by XMTRX.
+
+    Each output is what shz_xmtrx_transform_point3() returns for the same input.
+
+    \param  dst    Output points: either \p src itself, or an array that doesn't overlap it.
+    \param  src    Points to transform.
+    \param  count  Number of points, which may be 0.
+
+    \note
+    On the SH4, prefetching \p src can bring up to 60 bytes past its end into the data cache. If DMA is filling a buffer
+    there, invalidate that buffer after the transfer.
+
+    \sa shz_xmtrx_transform_point3()
+*/
+SHZ_INLINE void shz_xmtrx_transform_points3(shz_vec3_t* dst, const shz_vec3_t* src, size_t count) SHZ_NOEXCEPT;
 
 /*! Transforms a 4D vector by the transpose of XMTRX.
 

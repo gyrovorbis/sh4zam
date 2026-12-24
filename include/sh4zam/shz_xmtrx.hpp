@@ -20,6 +20,7 @@
 #define SHZ_XMTRX_HPP
 
 #include <array>
+#include <type_traits>
 
 #include "shz_xmtrx.h"
 #include "shz_vector.hpp"
@@ -1264,6 +1265,11 @@ struct xmtrx {
         shz_xmtrx_load_apply_3x4(&mat1, &mat2);
     }
 
+    //! C++ wrapper around shz_xmtrx_load_add_4x4().
+    SHZ_FORCE_INLINE static void load_add(const shz_mat4x4_t& mat1, const shz_mat4x4_t& mat2) noexcept {
+        shz_xmtrx_load_add_4x4(&mat1, &mat2);
+    }
+
     //! C++ wrapper around shz_xmtrx_apply_store_4x4().
     SHZ_FORCE_INLINE static void apply_store(shz_mat4x4_t* out, const shz_mat4x4_t& in) noexcept {
         shz_xmtrx_apply_store_4x4(out, &in);
@@ -1396,6 +1402,21 @@ struct xmtrx {
     //! C++ wrapper around shz_xmtrx_transform_point2().
     SHZ_FORCE_INLINE static vec2 transform_point(const vec2& pt) noexcept {
         return shz_xmtrx_transform_point2(pt);
+    }
+
+    //! C++ equivalent of shz_xmtrx_transform_points3(), for arrays of shz::vec3.
+    SHZ_FORCE_INLINE static void transform_points(vec3* dst, const vec3* src, size_t count) noexcept {
+        static_assert(std::is_standard_layout_v<vec3> && sizeof(vec3) == sizeof(shz_vec3_t) && alignof(vec3) == alignof(shz_vec3_t),
+                      "An array of shz::vec3 must be laid out like one of shz_vec3_t!");
+#if SHZ_BACKEND == SHZ_SH4
+        shz_xmtrx_transform_points3(dst, src, count);
+#else
+        // An array of vec3 can't be indexed through a shz_vec3_t pointer in C++, so this can't call the C routine.
+        const shz_mat4x4_t* xmtrx_state_ = shz_xmtrx_state_();
+
+        for(size_t i = 0; i < count; ++i)
+            dst[i] = vec3(shz_mat4x4_transform_point3(xmtrx_state_, src[i]));
+#endif
     }
 
     //! C++ wrapper around shz_xmtrx_transform_point3_transpose().

@@ -26,6 +26,8 @@ void shz_xmtrx_load_apply_store_4x4_sh4(shz_mat4x4_t* out, const shz_mat4x4_t* m
 void shz_xmtrx_load_apply_store_3x4_sh4(shz_mat3x4_t* out, const shz_mat3x4_t* mat1, const shz_mat3x4_t* mat2);
 void shz_xmtrx_load_apply_store_3x3_sh4(shz_mat3x3_t* out, const shz_mat3x3_t* mat1, const shz_mat3x3_t* mat2);
 
+void shz_xmtrx_transform_points3_sh4(shz_vec3_t* dst, const shz_vec3_t* src, size_t count);
+
 SHZ_FORCE_INLINE float shz_xmtrx_read_sh4(shz_xmtrx_reg_t xf) SHZ_NOEXCEPT {
     SHZ_ASSERT_FPSCR_PR_(0);
     float value;
@@ -550,6 +552,61 @@ SHZ_INLINE void shz_xmtrx_load_apply_4x4_sh4(const shz_mat4x4_t* matrix1,
     : "m" (*matrix1), "m" (*matrix2)
     : "fr0", "fr1", "fr2", "fr3", "fr4", "fr5", "fr6", "fr7",
       "fr8", "fr9", "fr10", "fr11", "fr12", "fr13", "fr14", "fr15");
+}
+
+/* The first column is summed in the caller's bank. FRCHG then brings XMTRX's bank to the front, where the other three
+   are summed in place, using FV0 as scratch. The first column moves into FV0 last. */
+SHZ_INLINE void shz_xmtrx_load_add_4x4_sh4(const shz_mat4x4_t* matrix1,
+                                           const shz_mat4x4_t* matrix2) SHZ_NOEXCEPT {
+    SHZ_ASSERT_FPSCR_PR_(0);
+    SHZ_ASSERT_FPSCR_SZ_(0);
+    asm volatile(R"(
+        fschg
+        fmov.d  @%[m1]+, dr4
+        add     #24, %[m1]
+        fmov.d  @%[m2]+, dr8
+        pref    @%[m1]
+        add     #-24, %[m1]
+        fadd    fr8, fr4
+        fadd    fr9, fr5
+        fmov.d  @%[m1]+, dr6
+        fmov.d  @%[m2]+, dr8
+        fadd    fr8, fr6
+        fadd    fr9, fr7
+        frchg
+
+        fmov.d  @%[m1]+, dr4
+        fmov.d  @%[m2]+, dr0
+        fmov.d  @%[m1]+, dr6
+        fadd    fr0, fr4
+        fmov.d  @%[m2]+, dr2
+        fadd    fr1, fr5
+        fmov.d  @%[m1]+, dr8
+        fadd    fr2, fr6
+        fmov.d  @%[m2]+, dr0
+        fadd    fr3, fr7
+        fmov.d  @%[m1]+, dr10
+        fadd    fr0, fr8
+        fmov.d  @%[m2]+, dr2
+        fadd    fr1, fr9
+        fmov.d  @%[m1]+, dr12
+        fadd    fr2, fr10
+        fmov.d  @%[m2]+, dr0
+        fadd    fr3, fr11
+        fmov.d  @%[m1]+, dr14
+        fadd    fr0, fr12
+        fmov.d  @%[m2]+, dr2
+        fadd    fr1, fr13
+        fmov    xd4, dr0
+        fadd    fr2, fr14
+        fadd    fr3, fr15
+        fmov    xd6, dr2
+        fschg
+        frchg
+    )"
+    : [m1] "+&r" (matrix1), [m2] "+&r" (matrix2)
+    : "m" (*matrix1), "m" (*matrix2)
+    : "fr4", "fr5", "fr6", "fr7", "fr8", "fr9");
 }
 
 SHZ_INLINE void shz_xmtrx_load_apply_3x4_sh4(const shz_mat3x4_t* matrix1,

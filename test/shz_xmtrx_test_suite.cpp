@@ -3753,6 +3753,31 @@ GBL_TEST_CASE(add_4x4)
         });
 GBL_TEST_CASE_END
 
+GBL_TEST_CASE(load_add_4x4)
+    alignas(32) shz_mat4x4_t lhs, rhs, sum;
+    init_add_sub_operands_(lhs, rhs);
+    randomize_xmtrx_();
+    shz::xmtrx::load_add(lhs, rhs);
+    shz::xmtrx::store(&sum);
+
+    for(unsigned i = 0; i < 16; ++i)
+        GBL_TEST_VERIFY(sum.elem[i] == lhs.elem[i] + rhs.elem[i]);
+
+    // Both operands may be the same matrix.
+    shz::xmtrx::load_add(lhs, lhs);
+    shz::xmtrx::store(&sum);
+
+    for(unsigned i = 0; i < 16; ++i)
+        GBL_TEST_VERIFY(sum.elem[i] == lhs.elem[i] + lhs.elem[i]);
+
+    (benchmark_cmp<void>)(
+        "shz::xmtrx::load_add", [&] { shz::xmtrx::load_add(lhs, rhs); },
+        "load + add",           [&] {
+            shz::xmtrx::load(lhs);
+            shz::xmtrx::add(rhs);
+        });
+GBL_TEST_CASE_END
+
 GBL_TEST_CASE(sub_4x4)
     alignas(32) shz_mat4x4_t lhs, rhs, difference;
     init_add_sub_operands_(lhs, rhs);
@@ -4521,6 +4546,121 @@ GBL_TEST_CASE(transform_point3)
 
     float dist = vout.distance(expected);
     GBL_TEST_VERIFY(dist <= 0.005f);
+GBL_TEST_CASE_END
+
+GBL_TEST_CASE(transform_points3)
+    constexpr size_t most  = 70;
+    constexpr float  guard = 7777.0f;
+    alignas(32) static std::array<shz::vec3, most>     src, expected;
+    alignas(32) static std::array<shz::vec3, most + 9> dst;
+    alignas(32) static shz_vec3_t c_src[most], c_dst[most + 9];
+    static shz_vec3_t points[most];
+    alignas(32) shz_mat4x4_t before, after;
+
+    auto same = [](const shz_vec3_t& a, const shz_vec3_t& b) {
+        return a.x == b.x && a.y == b.y && a.z == b.z;
+    };
+    // Not shz_vec3_distance(): sh-elf-gcc 17.0.0 20261118 compiles that here without loading a.y and a.z.
+    auto close = [](const shz_vec3_t& a, const shz_vec3_t& b) {
+        return shz::fabsf(a.x - b.x) <= 0.001f &&
+               shz::fabsf(a.y - b.y) <= 0.001f &&
+               shz::fabsf(a.z - b.z) <= 0.001f;
+    };
+
+    // The SH4 routine allocates lines of its output without reading them, which only shows if they aren't cached.
+    auto empty_dcache = [] {
+#if SHZ_TARGET == SHZ_SH4
+        dcache_purge_all();
+#endif
+    };
+
+    auto xmtrx_unchanged = [&] {
+        shz::xmtrx::store(&after);
+        return std::equal(std::begin(before.elem), std::end(before.elem), std::begin(after.elem));
+    };
+
+    load_asymmetric_xmtrx_();
+    shz::xmtrx::store(&before);
+
+    // Computed before the first call, in case one changes XMTRX or its input.
+    for(size_t i = 0; i < most; ++i) {
+        points[i]   = shz_vec3_init(gblRandUniform(-50.0f, 50.0f), gblRandUniform(-50.0f, 50.0f), gblRandUniform(-50.0f, 50.0f));
+        c_src[i]    = points[i];
+        src[i]      = shz::vec3(points[i]);
+        expected[i] = shz::xmtrx::transform_point(src[i]);
+    }
+
+    // Every count, from C++ and C arrays, with guard points on either side of the output. Starting it at one of 8 points
+    // puts it at every alignment to a cache line, for a count with each remainder of 3.
+    for(size_t count = 0; count <= most; ++count) {
+        const size_t first = 1 + count % 8;
+
+        for(size_t i = 0; i < dst.size(); ++i) {
+            dst[i]   = shz::vec3(guard);
+            c_dst[i] = shz_vec3_fill(guard);
+        }
+
+        empty_dcache();
+        shz::xmtrx::load(before);
+        shz::xmtrx::transform_points(&dst[first], src.data(), count);
+        shz_xmtrx_transform_points3(&c_dst[first], c_src, count);
+        GBL_TEST_VERIFY(xmtrx_unchanged());
+
+        for(size_t i = 0; i < dst.size(); ++i) {
+            if(i >= first && i < first + count) {
+                GBL_TEST_VERIFY(close(dst[i],   expected[i - first]));
+                GBL_TEST_VERIFY(close(c_dst[i], expected[i - first]));
+            } else {
+                GBL_TEST_VERIFY(same(dst[i],   shz_vec3_fill(guard)));
+                GBL_TEST_VERIFY(same(c_dst[i], shz_vec3_fill(guard)));
+            }
+        }
+    }
+
+    for(size_t i = 0; i < most; ++i) {
+        GBL_TEST_VERIFY(same(src[i],   points[i]));
+        GBL_TEST_VERIFY(same(c_src[i], points[i]));
+    }
+
+    // In place, for a count with each remainder of 3.
+    for(size_t count = most - 2; count <= most; ++count) {
+        for(size_t i = 0; i < most; ++i) {
+            dst[i]   = src[i];
+            c_dst[i] = c_src[i];
+        }
+
+        // The copies above may compile to a function call, which may not preserve XMTRX.
+        empty_dcache();
+        shz::xmtrx::load(before);
+        shz::xmtrx::transform_points(dst.data(), dst.data(), count);
+        shz_xmtrx_transform_points3(c_dst, c_dst, count);
+        GBL_TEST_VERIFY(xmtrx_unchanged());
+
+        for(size_t i = 0; i < most; ++i) {
+            if(i < count) {
+                GBL_TEST_VERIFY(close(dst[i],   expected[i]));
+                GBL_TEST_VERIFY(close(c_dst[i], expected[i]));
+            } else {
+                GBL_TEST_VERIFY(same(dst[i],   points[i]));
+                GBL_TEST_VERIFY(same(c_dst[i], points[i]));
+            }
+        }
+    }
+
+    (benchmark_cmp<void>)(
+        "shz::xmtrx::transform_points", [&] { shz::xmtrx::transform_points(dst.data(), src.data(), most); },
+        "70 x transform_point",         [&] {
+            for(size_t i = 0; i < most; ++i)
+                dst[i] = shz::xmtrx::transform_point(src[i]);
+        });
+
+    // Three points are a single pass of the SH4 loop, so this is mostly the cost of starting up.
+    (benchmark_cmp<void>)(
+        "transform_points (3 points)", [&] { shz::xmtrx::transform_points(dst.data(), src.data(), 3); },
+        "3 x transform_point",         [&] {
+            for(size_t i = 0; i < 3; ++i)
+                dst[i] = shz::xmtrx::transform_point(src[i]);
+        });
 GBL_TEST_CASE_END
 
 GBL_TEST_CASE(transform_point2)
@@ -6093,6 +6233,7 @@ GBL_TEST_REGISTER(read_write_registers,
                   trace,
                   invert_rigid,
                   add_4x4,
+                  load_add_4x4,
                   sub_4x4,
                   negate,
                   load_3x3,
@@ -6112,6 +6253,7 @@ GBL_TEST_REGISTER(read_write_registers,
                   transform_vec3,
                   transform_vec2,
                   transform_point3,
+                  transform_points3,
                   transform_point2,
                   transform_vec4_transpose,
                   transform_vec3_transpose,
